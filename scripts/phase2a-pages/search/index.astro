@@ -1,0 +1,7 @@
+---
+import Catalog from '../../components/Catalog.astro';
+import { catalogPage } from '../../catalog/live';
+export const prerender = false;
+const page = await catalogPage(Astro, 'search');
+---
+<Catalog {...page} />

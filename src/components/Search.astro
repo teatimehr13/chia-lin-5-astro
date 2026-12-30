@@ -1,0 +1,11 @@
+---
+import { localPath, type Lang } from '../catalog/model';
+import { labels } from '../catalog/labels';
+interface Props { lang: Lang; query?: string }
+const { lang, query } = Astro.props;
+const ui = labels(lang);
+---
+<form role="search" method="get" action={localPath(lang, '/search/')}>
+  <input type="search" name="q" value={query} aria-label={ui.hint} placeholder={ui.hint} />
+  <button type="submit">{ui.search}</button>
+</form>

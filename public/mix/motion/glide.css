@@ -1,0 +1,12 @@
+/* glide：側向滑入。負的 --motion-x 讓元素從左側進場。 */
+.motion-ready [data-motion="glide"].is-visible {
+  animation:
+    starter-motion-glide-fade var(--motion-fade, .9s) ease var(--motion-wait) backwards,
+    starter-motion-glide var(--motion-duration, 1.2s) var(--motion-ease, cubic-bezier(.22, 1, .36, 1)) var(--motion-wait) backwards;
+}
+@keyframes starter-motion-glide-fade {
+  from { opacity: 0; }
+}
+@keyframes starter-motion-glide {
+  from { translate: var(--motion-x, 1.75rem) 0; }
+}

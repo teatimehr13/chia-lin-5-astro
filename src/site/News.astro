@@ -1,0 +1,69 @@
+---
+import Icon from './Icon.astro'
+import type {SitePage} from './resolve'
+import { photoAttrs } from '../images/pictures'
+interface Props {site:SitePage}
+const {page,en,urls,privacy,archive,story}=Astro.props.site
+const t=(zh:string,english:string)=>en?english:zh
+const active=['story','news','privacy','missing'].includes(page)
+const topics=new Map(Astro.props.site.topics.map(x=>[x.key,x.label]))
+const {topic,items,last,pos,num:n,rows}=archive
+const link=(url:string,key=topic,num=n)=>{
+  const params=new URLSearchParams()
+  if(key && url===urls.news)url+='category/'+encodeURIComponent(key)+'/'
+  else if(key)params.set('news_topic',key)
+  if(num>1)params.set('news_page',String(num))
+  return url+(params.size?'?'+params:'')
+}
+const title=t('最新消息','News')
+const listUrl=link(urls.news)
+const ago=items[pos+1],next=pos>0?items[pos-1]:undefined
+const heading=page==='privacy'?privacy.title:page==='missing'?t('找不到頁面','Page not found'):title
+const single=page!=='news'
+---
+<main id="newsroom" tabindex="-1" data-style="A" class:list={{'nr-single':single}} hidden={!active}>
+{active&&<div class="nr-shell">
+  {!single&&<div class="title page-banner"><h1 class="company-name"><small lang="en">{t('News','Latest')}</small>{title}</h1>
+    <nav class="crumb" aria-label={t('麵包屑','Breadcrumb')}><a href={urls.home}>{t('首頁','Home')}</a><Icon name="chevron-right"/>{title}</nav></div>}
+  {single&&<nav class="crumb" aria-label={t('麵包屑','Breadcrumb')}><a href={urls.home}>{t('首頁','Home')}</a><Icon name="chevron-right"/>
+    {story?<><a href={listUrl}>{title}</a><Icon name="chevron-right"/><span aria-current="page">{story.title}</span></>:heading}</nav>}
+  <div class="nr-grid">
+    {!single&&<>
+      {topics.size>0&&<nav class="nr-filters" aria-label={t('消息分類','News categories')}><h2>{t('消息分類','News categories')}</h2>
+        {[[ '',t('全部消息','All news')],...topics].map(([key,label])=><a href={link(urls.news,key,1)} aria-current={key===topic?'true':undefined}>{label}<Icon name="chevron-right"/></a>)}
+      </nav>}
+      <div class="nr-content">
+        {items.length?<ul class="nr-rows">{rows.map(item=>
+          <li><a class="nr-story" data-item={item.id} href={link(item.url)}>{item.cover.url&&<img class="nr-thumb" {...photoAttrs(item.cover.url,'news')} alt={en?item.title:item.cover.alt||item.title}/>}<div class="nr-copy">
+            <div class="nr-meta"><time datetime={item.date.replaceAll('.','-')}>{item.date}</time>{item.topics.length>0&&<span class="nr-tag">{topics.get(topic)||item.topics[0]?.label}</span>}</div>
+            <h2>{item.title}</h2><p>{item.summary}</p></div><Icon name="arrow-right"/></a></li>)}</ul>:<p>{t('目前沒有消息。','No news')}</p>}
+        {last>1&&<nav class="nr-pages" aria-label={t('消息分頁','News pages')}>
+          {n>1?<a href={link(urls.news,topic,n-1)} aria-label={t('上一頁','Previous')}><Icon name="chevron-left"/></a>:<span aria-hidden="true"><Icon name="chevron-left"/></span>}
+          {Array.from({length:Math.min(last,3)},(_,i)=>Math.max(1,Math.min(n-1,last-2))+i).map(i=><a href={link(urls.news,topic,i)} aria-current={n===i?'page':undefined}>{i}</a>)}
+          {n<last?<a href={link(urls.news,topic,n+1)} aria-label={t('下一頁','Next')}><Icon name="chevron-right"/></a>:<span aria-hidden="true"><Icon name="chevron-right"/></span>}
+        </nav>}
+      </div>
+    </>}
+    {single&&<article class="nr-content">
+      <header class="nr-story-head">
+        {story&&<div class="nr-meta"><time datetime={story.date.replaceAll('.','-')}>{story.date}</time>{story.topics.length>0&&<span class="nr-tag">{topics.get(topic)||story.topics[0]?.label}</span>}</div>}
+        <h1>{story?.title||heading}</h1>
+      </header>
+      {story?.cover.url&&<img class="nr-photo" {...photoAttrs(story.cover.url,'story',true)} alt={en?story.title:story.cover.alt||story.title}/>}
+      <div class="nr-reader" set:html={story?.content||(page==='privacy'?privacy.content:'')}></div>
+      {story&&<nav class="nr-adjacent" aria-label={t('其他消息','Other news')}>
+        {ago&&<a class="nr-left" href={link(ago.url)}><span><Icon name="arrow-left"/>{t('上一則','Previous')}</span>{ago.title}</a>}
+        {next&&<a class="nr-right" href={link(next.url)}><span><Icon name="arrow-right"/>{t('下一則','Next')}</span>{next.title}</a>}
+      </nav>}
+      <a class="nr-back" href={story?listUrl:urls.home}><Icon name="arrow-left"/>{story?t('返回消息列表','Back to news'):t('回到首頁','Home')}</a>
+    </article>}
+  </div>
+</div>}
+</main>
+
+<style>
+.nr-story:has(.nr-thumb){display:flex;align-items:center;gap:clamp(10px,2vw,22px)}
+.nr-story:has(.nr-thumb) .nr-copy{min-width:0;flex:1}
+.nr-thumb{width:min(30%,240px);aspect-ratio:4/3;object-fit:contain}
+.nr-photo{width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;margin:1em 0}
+</style>

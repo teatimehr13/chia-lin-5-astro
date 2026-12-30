@@ -1,0 +1,47 @@
+---
+import Icon from '../site/Icon.astro'
+import Head from '../site/Head.astro'
+import Header from '../site/Header.astro'
+import Home from '../site/Home.astro'
+import Catalogue from '../site/Catalogue.astro'
+import Inquiry from '../site/Inquiry.astro'
+import News from '../site/News.astro'
+import Footer from '../site/Footer.astro'
+import {resolveSite} from '../site/resolve'
+export const prerender=false
+const s=await resolveSite(Astro.url)
+const {page,lang,en,front,urls,payload,home,info,news,catalog,contactTitle}=s
+if(page==='missing')Astro.response.status=404
+Astro.response.headers.set('Cache-Control','private, no-store')
+const js=front?'catalog-data icons layouts briefing site scenery about services products area footer motion/entrance':'icons catalog-data layouts catalog inquiry product footer'
+const skip=front?'about':page==='catalog'?'listing':page==='product'?'product':page==='inquiry'?'inquiry':'newsroom'
+const json=JSON.stringify(payload).replaceAll('<','\\u003c').replaceAll('>','\\u003e').replaceAll('&','\\u0026')
+const nonce = import.meta.env.PROD ? crypto.randomUUID().replaceAll('-', '') : undefined
+if (nonce) Astro.response.headers.set('Content-Security-Policy', [
+  "default-src 'self'", "base-uri 'none'", "object-src 'none'", "form-action 'self'", "frame-ancestors 'self'",
+  "script-src 'self' 'nonce-" + nonce + "' https://challenges.cloudflare.com",
+  "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:", "font-src 'self' data:",
+  "connect-src 'self' https://challenges.cloudflare.com", "frame-src 'self' https://challenges.cloudflare.com"
+].join('; '))
+---
+<!doctype html>
+<html lang={en?'en':'zh-TW'} class={front?'briefing noto cl-reading english-headings mixed-widths aligned-widths caption-above':'briefing noto english-headings caption-above aligned-widths cl-inner'} data-rhythm="I" data-facts={front?'FI':undefined}>
+<head><Head site={s} {nonce}/></head>
+<body id="top" class:list={{scrolled:!front}}>
+  <a class="skip" href={'#'+skip}>{en?'Skip to content':'跳至主要內容'}</a>
+  <Header site={s}/>
+  {front ? <Home {lang} {home} {info} {urls} {news} {catalog}/> : <>
+    <Catalogue site={s}/>
+    <News site={s}/>
+    <Inquiry active={page==='inquiry'} {lang} {info} {urls} {contactTitle}/>
+  </>}
+  <Footer site={s}/>
+  <dialog id={front?undefined:'panel'} aria-labelledby="dialogTitle">
+    <button id="close" aria-label={en?'Close':'關閉'}><Icon name="x"/></button>
+    <h2 id="dialogTitle"></h2>
+    <div id="content"></div>
+  </dialog>
+  <script is:inline {nonce} set:html={`window.ChiaWP=${json}; const edition='briefing'; const pageOptions=new URLSearchParams('hero=briefing');`}></script>
+  <script is:inline src="/mix/pictures.js"></script>
+  <script is:inline src="/mix/boot.js" data-files={js}></script>
+</body></html>

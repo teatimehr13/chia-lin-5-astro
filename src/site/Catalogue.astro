@@ -1,0 +1,49 @@
+---
+import Icon from './Icon.astro'
+import {photoAttrs} from '../images/pictures.ts'
+import type { SitePage } from './resolve'
+import Product from './Product.astro'
+interface Props {site:SitePage}
+const {page,urls,en,catalog,listing}=Astro.props.site
+const active=page==='catalog'
+const category=catalog.tree.find(c=>c.slug===(listing.subgroup||listing.category))?.label
+const t=(zh:string,english:string)=>en?english:zh
+const link=(n:number)=>{
+  const q = new URLSearchParams(Astro.url.search)
+  q.delete('page')
+  q.set('catalog_page',String(n))
+  if(!q.has('size')&&listing.size!==12)q.set('size',String(listing.size))
+  return Astro.url.pathname.replace(/\/page\/\d+\/?$/,'/')+'?'+q
+}
+---
+<main id="listing" tabindex="-1" hidden={!active} data-view={active?'G':undefined} class:list={{'with-rail':active,'with-cards':active}}>
+  <div class="catalog-shell">
+    <div class="intro"><div class="title page-banner">
+      {active&&<h1 class="company-name"><small lang="en">{t('Products','Catalog')}</small>{t('產品介紹','Products')}</h1>}
+      <nav aria-label={t('麵包屑','Breadcrumb')} class="crumb"><a href={urls.home}>{t('首頁','Home')}</a><Icon name="chevron-right"/>{t('產品介紹','Products')}</nav>
+    </div></div>
+    <div class="catalog-filters">
+      <label class="search-box"><Icon name="search"/><input id="query" name="q" type="search" value={listing.q} autocomplete="off" aria-label={t('搜尋品名、廠牌、規格、分類或品號','Search products')}/></label>
+      <label class="select-box"><select id="group" aria-label={t('產品分類','Category')}></select><Icon name="chevron-down"/></label>
+      <label class="select-box subgroup-box" hidden><select id="subgroup" aria-label={t('產品子分類','Subcategory')}></select><Icon name="chevron-down"/></label>
+    </div>
+    <nav id="categories" aria-label={t('產品分類','Categories')}>{active&&<details data-branch={listing.category&&catalog.tree.some(c=>c.parentSlug&&c.rootSlug===listing.category)?'':undefined}><summary>{t('產品分類','Product categories')}</summary>{catalog.tree.map(c=><a href={c.url}>{c.parent?'↳ ':''}{c.option}</a>)}</details>}</nav>
+    <div class="summary">
+      <div class="summary-title"><h2 id="group-title">{category||(listing.q?t('搜尋結果','Search results'):t('全部產品','All products'))}</h2><span id="count" role="status">{en?listing.total+' products':'共 '+listing.total+' 項'}</span></div>
+      <label class="sort"><select id="order" aria-label={t('產品排序','Sort products')}><option value="default">{t('預設排序','Default order')}</option><option value="name">{t('依品名排序','Name')}</option><option value="brand">{t('依廠牌排序','Brand')}</option><option value="oldest">{t('由舊到新','Oldest first')}</option></select><Icon name="chevron-down"/></label>
+    </div>
+    <div id="inspection" hidden></div>
+    <div id="results">{active&&listing.rows.map((p,i)=><article data-code={p.code}>
+      <a href={p.url} data-product={p.code} class="inspect">
+        <span class="category">{category?(listing.subgroup?category:(p.groupSlug===listing.category&&p.subgroup)||category):p.group}</span>
+        <span class="pack">{p.photo&&<img {...photoAttrs(p.photo,'card',i<2)} alt={p.alt}/>}</span>
+        <span class="name"><span class="maker">{p.brand}</span><strong>{p.name}</strong></span>
+      </a>
+      <div class="cap-row"><span class="spec">{t('規格　','Package ')}{p.spec}</span></div>
+    </article>)}
+    {active&&!listing.rows.length&&<div class="empty"><h3>{t('找不到符合的產品','No matching products')}</h3></div>}
+    </div>
+    <nav id="pages" aria-label={t('產品分頁','Pages')}>{active&&Array.from({length:Math.ceil(listing.total/listing.size)},(_,i)=><a href={link(i+1)}>{i+1}</a>)}</nav>
+  </div>
+</main>
+<Product site={Astro.props.site}/>

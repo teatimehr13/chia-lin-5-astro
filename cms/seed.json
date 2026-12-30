@@ -1,0 +1,867 @@
+{
+  "version": "1",
+  "defaultLocale": "zh-TW",
+  "meta": {
+    "name": "嘉林藥品",
+    "description": "共用雙語覆核。分類與選品順序跟隨同一筆資料的修訂。"
+  },
+  "settings": {
+    "title": "嘉林藥品",
+    "timezone": "Asia/Taipei",
+    "staging": true
+  },
+  "collections": [
+    {
+      "slug": "products",
+      "label": "商品",
+      "labelSingular": "商品",
+      "sortOrder": 1,
+      "titleField": "title_zh",
+      "admin": {
+        "listColumns": [
+          "code",
+          "nhi",
+          "rank",
+          "english_enabled"
+        ]
+      },
+      "supports": [
+        "drafts",
+        "revisions",
+        "preview"
+      ],
+      "urlPattern": "/products/{slug}/",
+      "fields": [
+        {
+          "slug": "code",
+          "label": "品號",
+          "type": "string",
+          "required": true,
+          "indexed": true,
+          "searchable": true
+        },
+        {
+          "slug": "nhi",
+          "label": "健保碼",
+          "type": "string",
+          "searchable": true
+        },
+        {
+          "slug": "rank",
+          "label": "排序",
+          "type": "integer",
+          "indexed": true
+        },
+        {
+          "slug": "categories",
+          "label": "共用｜藥品分類（含主分類與子分類）",
+          "type": "json",
+          "defaultValue": [],
+          "widget": "chia-lin-product-editor:categories"
+        },
+        {
+          "slug": "related",
+          "label": "共用｜相關商品",
+          "type": "json",
+          "defaultValue": [],
+          "widget": "chia-lin-product-editor:related"
+        },
+        {
+          "slug": "photo",
+          "label": "共用｜主圖",
+          "type": "image"
+        },
+        {
+          "slug": "gallery",
+          "label": "共用｜商品相簿",
+          "type": "repeater",
+          "validation": {
+            "subFields": [
+              {
+                "slug": "photo",
+                "label": "圖片",
+                "type": "image",
+                "required": true
+              }
+            ]
+          }
+        },
+        {
+          "slug": "packs",
+          "label": "共用｜包裝",
+          "type": "repeater",
+          "validation": {
+            "subFields": [
+              {
+                "slug": "amount",
+                "label": "數量",
+                "type": "number",
+                "required": true
+              },
+              {
+                "slug": "unit",
+                "label": "單位",
+                "type": "string",
+                "required": true
+              },
+              {
+                "slug": "capacity",
+                "label": "容量原值（選填）",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "slug": "title_zh",
+          "label": "中文｜品名",
+          "type": "string",
+          "required": true,
+          "searchable": true
+        },
+        {
+          "slug": "description_zh",
+          "label": "中文｜商品說明",
+          "type": "text"
+        },
+        {
+          "slug": "ingredient_zh",
+          "label": "中文｜成分",
+          "type": "text",
+          "searchable": true
+        },
+        {
+          "slug": "specification_zh",
+          "label": "中文｜規格原文",
+          "type": "text",
+          "searchable": true
+        },
+        {
+          "slug": "indication_zh",
+          "label": "中文｜適應症",
+          "type": "text"
+        },
+        {
+          "slug": "dosage_zh",
+          "label": "中文｜用法用量",
+          "type": "text"
+        },
+        {
+          "slug": "notes_zh",
+          "label": "中文｜備註",
+          "type": "text"
+        },
+        {
+          "slug": "alt_zh",
+          "label": "中文｜主圖替代文字",
+          "type": "string"
+        },
+        {
+          "slug": "seo_title_zh",
+          "label": "中文｜搜尋標題",
+          "type": "string"
+        },
+        {
+          "slug": "seo_description_zh",
+          "label": "中文｜搜尋摘要",
+          "type": "text"
+        },
+        {
+          "slug": "english_enabled",
+          "label": "啟用英文版",
+          "type": "boolean",
+          "defaultValue": false
+        },
+        {
+          "slug": "title_en",
+          "label": "英文｜品名",
+          "type": "string",
+          "searchable": true
+        },
+        {
+          "slug": "description_en",
+          "label": "英文｜商品說明",
+          "type": "text"
+        },
+        {
+          "slug": "ingredient_en",
+          "label": "英文｜成分",
+          "type": "text",
+          "searchable": true
+        },
+        {
+          "slug": "specification_en",
+          "label": "英文｜規格原文",
+          "type": "text",
+          "searchable": true
+        },
+        {
+          "slug": "indication_en",
+          "label": "英文｜適應症",
+          "type": "text"
+        },
+        {
+          "slug": "dosage_en",
+          "label": "英文｜用法用量",
+          "type": "text"
+        },
+        {
+          "slug": "notes_en",
+          "label": "英文｜備註",
+          "type": "text"
+        },
+        {
+          "slug": "alt_en",
+          "label": "英文｜主圖替代文字",
+          "type": "string"
+        },
+        {
+          "slug": "seo_title_en",
+          "label": "英文｜搜尋標題",
+          "type": "string"
+        },
+        {
+          "slug": "seo_description_en",
+          "label": "英文｜搜尋摘要",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "slug": "product_categories",
+      "label": "藥品分類",
+      "labelSingular": "藥品分類",
+      "sortOrder": 2,
+      "titleField": "title_zh",
+      "admin": {
+        "listColumns": [
+          "title_en",
+          "rank"
+        ]
+      },
+      "supports": [
+        "drafts",
+        "revisions"
+      ],
+      "fields": [
+        {
+          "slug": "title_zh",
+          "label": "中文名稱",
+          "type": "string",
+          "required": true,
+          "searchable": true
+        },
+        {
+          "slug": "title_en",
+          "label": "英文名稱",
+          "type": "string",
+          "searchable": true
+        },
+        {
+          "slug": "rank",
+          "label": "排序",
+          "type": "integer",
+          "indexed": true
+        },
+        {
+          "slug": "parent",
+          "label": "上層分類（主分類留空）",
+          "type": "json",
+          "defaultValue": [],
+          "widget": "chia-lin-product-editor:parent"
+        }
+      ]
+    },
+    {
+      "slug": "site_settings",
+      "label": "網站設定",
+      "labelSingular": "網站設定",
+      "sortOrder": 3,
+      "titleField": "title_zh",
+      "supports": [
+        "drafts",
+        "revisions"
+      ],
+      "admin": {
+        "listColumns": [
+          "phone",
+          "email"
+        ]
+      },
+      "fields": [
+        {
+          "slug": "title_zh",
+          "label": "站名",
+          "type": "string",
+          "required": true
+        },
+        {
+          "slug": "logo",
+          "label": "網站標誌（留空沿用核定圖）",
+          "type": "image",
+          "required": false
+        },
+        {
+          "slug": "phone",
+          "label": "電話",
+          "type": "string",
+          "required": true
+        },
+        {
+          "slug": "fax",
+          "label": "傳真",
+          "type": "string",
+          "required": false
+        },
+        {
+          "slug": "email",
+          "label": "公開信箱",
+          "type": "string",
+          "required": true
+        },
+        {
+          "slug": "address",
+          "label": "地址",
+          "type": "string",
+          "required": true
+        },
+        {
+          "slug": "address_en",
+          "label": "英文地址（留空不顯示）",
+          "type": "string",
+          "required": false
+        },
+        {
+          "slug": "navigation",
+          "label": "主選單（拖曳調整順序）",
+          "type": "repeater",
+          "required": false,
+          "validation": {
+            "subFields": [
+              {
+                "slug": "section",
+                "label": "目標區塊",
+                "type": "select",
+                "required": true,
+                "options": [
+                  "about",
+                  "service",
+                  "products",
+                  "area",
+                  "news",
+                  "contact"
+                ]
+              },
+              {
+                "slug": "label_zh",
+                "label": "中文｜選單名稱",
+                "type": "string",
+                "required": true
+              },
+              {
+                "slug": "label_en",
+                "label": "英文｜選單名稱",
+                "type": "string",
+                "required": false
+              }
+            ],
+            "maxItems": 6
+          }
+        }
+      ]
+    },
+    {
+      "slug": "homepages",
+      "label": "首頁",
+      "labelSingular": "首頁",
+      "sortOrder": 4,
+      "titleField": "title_zh",
+      "supports": [
+        "drafts",
+        "revisions"
+      ],
+      "admin": {
+        "listColumns": []
+      },
+      "fields": [
+        {
+          "slug": "title_zh",
+          "label": "頁面名稱",
+          "type": "string",
+          "required": true
+        },
+        {
+          "slug": "heading_zh",
+          "label": "中文｜主標題",
+          "type": "text",
+          "required": true
+        },
+        {
+          "slug": "heading_en",
+          "label": "英文｜主標題",
+          "type": "text",
+          "required": false
+        },
+        {
+          "slug": "summary_zh",
+          "label": "中文｜主視覺說明",
+          "type": "text",
+          "required": false
+        },
+        {
+          "slug": "summary_en",
+          "label": "英文｜主視覺說明",
+          "type": "text",
+          "required": false
+        },
+        {
+          "slug": "slides",
+          "label": "主視覺輪播（手機圖留空時沿用桌機圖）",
+          "type": "repeater",
+          "required": false,
+          "validation": {
+            "subFields": [
+              {
+                "slug": "scene",
+                "label": "畫面",
+                "type": "select",
+                "required": true,
+                "options": [
+                  "briefing",
+                  "family",
+                  "consult",
+                  "park",
+                  "partners"
+                ]
+              },
+              {
+                "slug": "desktop",
+                "label": "桌機圖",
+                "type": "image",
+                "required": false
+              },
+              {
+                "slug": "mobile",
+                "label": "手機圖",
+                "type": "image",
+                "required": false
+              },
+              {
+                "slug": "alt_zh",
+                "label": "中文｜替代文字",
+                "type": "string",
+                "required": false
+              },
+              {
+                "slug": "alt_en",
+                "label": "英文｜替代文字",
+                "type": "string",
+                "required": false
+              }
+            ],
+            "maxItems": 5
+          }
+        },
+        {
+          "slug": "about_1_zh",
+          "label": "中文｜公司簡介第一段",
+          "type": "text",
+          "required": false
+        },
+        {
+          "slug": "about_1_en",
+          "label": "英文｜公司簡介第一段",
+          "type": "text",
+          "required": false
+        },
+        {
+          "slug": "about_2_zh",
+          "label": "中文｜公司簡介第二段",
+          "type": "text",
+          "required": false
+        },
+        {
+          "slug": "about_2_en",
+          "label": "英文｜公司簡介第二段",
+          "type": "text",
+          "required": false
+        },
+        {
+          "slug": "about_image_left",
+          "label": "公司簡介左圖",
+          "type": "image",
+          "required": false
+        },
+        {
+          "slug": "about_image_right",
+          "label": "公司簡介右圖",
+          "type": "image",
+          "required": false
+        },
+        {
+          "slug": "about_button_text_zh",
+          "label": "中文｜公司簡介按鈕",
+          "type": "string",
+          "required": false
+        },
+        {
+          "slug": "about_button_text_en",
+          "label": "英文｜公司簡介按鈕",
+          "type": "string",
+          "required": false
+        },
+        {
+          "slug": "services",
+          "label": "服務項目",
+          "type": "repeater",
+          "required": false,
+          "validation": {
+            "subFields": [
+              {
+                "slug": "art",
+                "label": "插圖",
+                "type": "select",
+                "required": true,
+                "options": [
+                  "stock",
+                  "nutrition",
+                  "sachets",
+                  "lab"
+                ]
+              },
+              {
+                "slug": "title_zh",
+                "label": "中文｜名稱",
+                "type": "string",
+                "required": true
+              },
+              {
+                "slug": "title_en",
+                "label": "英文｜名稱",
+                "type": "string",
+                "required": false
+              },
+              {
+                "slug": "eyebrow_zh",
+                "label": "中文｜副標題",
+                "type": "string",
+                "required": false
+              },
+              {
+                "slug": "eyebrow_en",
+                "label": "英文｜副標題",
+                "type": "string",
+                "required": false
+              },
+              {
+                "slug": "summary_zh",
+                "label": "中文｜說明",
+                "type": "text",
+                "required": false
+              },
+              {
+                "slug": "summary_en",
+                "label": "英文｜說明",
+                "type": "text",
+                "required": false
+              }
+            ],
+            "maxItems": 4
+          }
+        },
+        {
+          "slug": "regions",
+          "label": "服務據點（總部地址取自網站設定）",
+          "type": "repeater",
+          "required": false,
+          "validation": {
+            "subFields": [
+              {
+                "slug": "region",
+                "label": "區域",
+                "type": "select",
+                "required": true,
+                "options": [
+                  "北部",
+                  "中部",
+                  "南部"
+                ]
+              },
+              {
+                "slug": "city_zh",
+                "label": "中文｜地名",
+                "type": "string",
+                "required": false
+              },
+              {
+                "slug": "city_en",
+                "label": "英文｜地名",
+                "type": "string",
+                "required": false
+              },
+              {
+                "slug": "name_zh",
+                "label": "中文｜據點名稱",
+                "type": "string",
+                "required": true
+              },
+              {
+                "slug": "name_en",
+                "label": "英文｜據點名稱",
+                "type": "string",
+                "required": false
+              },
+              {
+                "slug": "description_zh",
+                "label": "中文｜說明",
+                "type": "text",
+                "required": false
+              },
+              {
+                "slug": "description_en",
+                "label": "英文｜說明",
+                "type": "text",
+                "required": false
+              },
+              {
+                "slug": "short_zh",
+                "label": "中文｜手機短版說明",
+                "type": "string",
+                "required": false
+              },
+              {
+                "slug": "short_en",
+                "label": "英文｜手機短版說明",
+                "type": "string",
+                "required": false
+              }
+            ],
+            "maxItems": 3
+          }
+        },
+        {
+          "slug": "featured",
+          "label": "精選品項（依順序顯示前八件）",
+          "type": "json",
+          "defaultValue": [],
+          "widget": "chia-lin-product-editor:featured"
+        }
+      ]
+    },
+    {
+      "slug": "site_pages",
+      "label": "聯絡與隱私",
+      "labelSingular": "聯絡與隱私",
+      "sortOrder": 5,
+      "titleField": "title_zh",
+      "supports": [
+        "drafts",
+        "revisions"
+      ],
+      "admin": {
+        "listColumns": [
+          "title_en"
+        ]
+      },
+      "fields": [
+        {
+          "slug": "title_zh",
+          "label": "中文｜聯絡頁標題",
+          "type": "string",
+          "required": true
+        },
+        {
+          "slug": "title_en",
+          "label": "英文｜聯絡頁標題",
+          "type": "string",
+          "required": false
+        },
+        {
+          "slug": "privacy_title_zh",
+          "label": "中文｜隱私頁標題",
+          "type": "string",
+          "required": false
+        },
+        {
+          "slug": "privacy_title_en",
+          "label": "英文｜隱私頁標題",
+          "type": "string",
+          "required": false
+        },
+        {
+          "slug": "privacy_body_zh",
+          "label": "中文｜隱私權政策",
+          "type": "portableText",
+          "required": false
+        },
+        {
+          "slug": "privacy_body_en",
+          "label": "英文｜隱私權政策",
+          "type": "portableText",
+          "required": false
+        }
+      ]
+    },
+    {
+      "slug": "news",
+      "label": "最新消息",
+      "labelSingular": "最新消息",
+      "sortOrder": 6,
+      "titleField": "title_zh",
+      "supports": [
+        "drafts",
+        "revisions"
+      ],
+      "admin": {
+        "listColumns": [
+          "article_date",
+          "english_enabled"
+        ]
+      },
+      "fields": [
+        {
+          "slug": "title_zh",
+          "label": "中文｜文章標題",
+          "type": "string",
+          "required": true,
+          "searchable": true
+        },
+        {
+          "slug": "title_en",
+          "label": "英文｜文章標題",
+          "type": "string",
+          "required": false,
+          "searchable": true
+        },
+        {
+          "slug": "article_date",
+          "label": "顯示日期",
+          "type": "datetime",
+          "required": true
+        },
+        {
+          "slug": "english_enabled",
+          "label": "啟用英文版",
+          "type": "boolean",
+          "required": false,
+          "defaultValue": false
+        },
+        {
+          "slug": "topics",
+          "label": "消息分類",
+          "type": "repeater",
+          "required": false,
+          "validation": {
+            "subFields": [
+              {
+                "slug": "key",
+                "label": "分類代碼",
+                "type": "string",
+                "required": true
+              },
+              {
+                "slug": "label_zh",
+                "label": "中文｜分類名稱",
+                "type": "string",
+                "required": false
+              },
+              {
+                "slug": "label_en",
+                "label": "英文｜分類名稱",
+                "type": "string",
+                "required": false
+              }
+            ]
+          }
+        },
+        {
+          "slug": "summary_zh",
+          "label": "中文｜摘要（空白時取自內文）",
+          "type": "text",
+          "required": false
+        },
+        {
+          "slug": "summary_en",
+          "label": "英文｜摘要（空白時取自內文）",
+          "type": "text",
+          "required": false
+        },
+        {
+          "slug": "body_zh",
+          "label": "中文｜文章內文",
+          "type": "portableText",
+          "required": false
+        },
+        {
+          "slug": "body_en",
+          "label": "英文｜文章內文",
+          "type": "portableText",
+          "required": false
+        },
+        {
+          "slug": "original_id_zh",
+          "label": "中文｜原站文章編號（新文章留空）",
+          "type": "integer",
+          "required": false
+        },
+        {
+          "slug": "original_id_en",
+          "label": "英文｜原站文章編號（新文章留空）",
+          "type": "integer",
+          "required": false
+        },
+        {
+          "slug": "original_slug_zh",
+          "label": "中文｜原站網址末段（新文章留空）",
+          "type": "string",
+          "required": false
+        },
+        {
+          "slug": "original_slug_en",
+          "label": "英文｜原站網址末段（新文章留空）",
+          "type": "string",
+          "required": false
+        },
+        {
+          "slug": "topic_key",
+          "label": "消息分類",
+          "type": "string",
+          "widget": "chia-lin-product-editor:topic"
+        },
+        {
+          "slug": "cover_image",
+          "label": "消息圖片",
+          "type": "image"
+        }
+      ]
+    },
+    {
+      "slug": "news_categories",
+      "label": "消息分類",
+      "labelSingular": "消息分類",
+      "titleField": "title_zh",
+      "supports": [
+        "drafts",
+        "revisions"
+      ],
+      "fields": [
+        {
+          "slug": "title_zh",
+          "label": "中文分類名稱",
+          "type": "string",
+          "required": true
+        },
+        {
+          "slug": "title_en",
+          "label": "英文分類名稱",
+          "type": "string"
+        },
+        {
+          "slug": "rank",
+          "label": "排序（小至大，空白置後）",
+          "type": "integer"
+        }
+      ]
+    }
+  ]
+}

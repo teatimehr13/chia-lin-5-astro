@@ -1,0 +1,109 @@
+/* Without the tab strip, the native long form is always visible. */
+[data-cl-sections] ~ #cl-product-fields > [data-cl-hidden] { display: none !important; }
+body:has([data-cl-conflict]) #cl-product-fields { padding-bottom: 11rem; }
+#cl-product-fields [data-editorial-field] { scroll-margin-top: 7rem; }
+[data-cl-sections] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem;
+  position: sticky;
+  top: var(--emdash-editor-sticky-top, 0px);
+  z-index: 5;
+  padding-block: .5rem;
+  background: var(--color-kumo-elevated, Canvas);
+}
+[data-cl-section], [data-cl-conflict] button {
+  font-size: .875rem;
+  line-height: 1.4;
+  border: 1px solid var(--color-kumo-line, #bbb);
+  border-radius: .375rem;
+  padding: .45rem .6rem;
+  cursor: pointer;
+}
+[data-cl-section][aria-selected="true"] {
+  background: var(--color-kumo-default, CanvasText);
+  color: var(--color-kumo-elevated, Canvas);
+}
+[data-cl-conflict] {
+  position: fixed;
+  inset: auto 0 .8rem;
+  z-index: 100;
+  width: min(38rem, 96vw);
+  margin-inline: auto;
+  padding: .875rem 1rem;
+  border: 2px solid #ae3424;
+  border-radius: .5rem;
+  background: #fff5ef;
+  color: #772110;
+  font-size: .95rem;
+  line-height: 1.55;
+  box-shadow: 0 3px 15px #0002;
+}
+[data-cl-conflict] button {
+  margin: .5rem .5rem 0 0;
+  background: white;
+  border-color: currentColor;
+}
+[data-cl-version], [data-cl-list-review] {
+  display:flex; align-items:center; flex-wrap:wrap; gap:.65rem;
+  font-size:.875rem; padding-block:.5rem;
+}
+[data-cl-list-review] { padding-inline:1rem; }
+/* These list actions do not carry the version that was reviewed. Scope the
+   rule to a marked list. The HTTP guard remains required without this CSS. */
+[data-cl-list-review] + table :is(th,td):first-child:has([role="checkbox"],input[type="checkbox"]),
+body:has([data-cl-conflict="CONFLICT"]) [data-emdash-editor-canvas] fieldset > [role="alert"] button {
+  display:none;
+}
+[data-cl-discard] {
+  width:min(40rem, 94vw); max-height:90dvh; margin:auto; padding:1.25rem;
+  border-radius:.5rem; background:var(--color-kumo-elevated, Canvas); color:var(--color-kumo-default, CanvasText);
+}
+[data-cl-discard]::backdrop { background:#0006; }
+[data-cl-discard] h2 { font-size:1.15rem; font-weight:600; margin-bottom:.5rem; }
+[data-cl-discard] > div {
+  max-height:50dvh; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere;
+  margin-block:1rem; padding:.75rem; border:1px solid var(--color-kumo-line, #bbb);
+  border-radius:.375rem; font-size:.9rem; line-height:1.75;
+}
+[data-cl-version] button, [data-cl-discard] button {
+  cursor:pointer; padding:.4rem .65rem; border:1px solid currentColor; border-radius:.375rem;
+}
+[data-cl-discard] [data-cl-action="confirm-discard"] { color:white; background:#962e1f; margin-inline-start:.6rem; }
+[data-cl-discard] button:disabled, [data-cl-version] button:disabled { opacity:.55; cursor:default; }
+[data-cl-published] { margin: .5rem 0; font-size: .875rem }
+[data-cl-published] summary { display:list-item; cursor:pointer; font-weight:600; padding-block:.5rem }
+[data-cl-published] > div:first-of-type { display:flex; gap:.35rem; flex-wrap:wrap; align-items:center }
+[data-cl-published] button { cursor:pointer; padding:.35rem .6rem; border:1px solid #8598a5; border-radius:.35rem }
+[data-cl-published] button[aria-pressed=true] { color:white; background:#145e7b; border-color:#145e7b }
+[data-cl-published] a { text-decoration:underline; margin-left:.4rem }
+[data-cl-published] p { margin:.6rem 0 }
+[data-cl-published] [data-viewport] { overflow:hidden; border:1px solid #becbd3; background:#f2f6f8 }
+[data-cl-published] iframe { max-width:none; margin:0 auto; transform-origin:left top; display:block; border:none }
+
+#chia-order{position:fixed;bottom:1.3rem;right:1.35rem;z-index:22;padding:.58rem 1rem;background:#13564c;color:white;border-radius:.5rem;box-shadow:0 3px 12px #003c3433;font:600 14px/1.35 system-ui;text-decoration:none}
+#chia-order:hover,#chia-order:focus-visible{background:#093730}
+
+[data-editorial-field="navigation"]{display:none!important}
+[data-editorial-field="topics"]:has(~ [data-editorial-field="topic_key"] [data-cl-topics]),
+[data-editorial-field="topic_key"]:has([data-cl-topics]) ~ [data-editorial-field="topics"] { display:none!important }
+[data-cl-picker], [data-cl-topics], [data-cl-review] { font-size:.875rem; line-height:1.5; overflow-wrap:anywhere; }
+[data-cl-picker] > div, [data-cl-topics], [data-cl-picker] li {
+  display:flex; align-items:center; gap:.5rem; flex-wrap:wrap;
+}
+[data-cl-picker] > div, [data-cl-topics] { padding-inline-end:1.5rem; }
+[data-cl-picker] label, [data-cl-topics] label { font-weight:600; }
+[data-cl-picker] label, [data-cl-picker] li > span, [data-cl-topics] select { flex:1 1 12rem; min-width:0; }
+[data-cl-picker] li { padding:.55rem 0; border-bottom:1px solid var(--color-kumo-line,#ddd); }
+[data-cl-picker] summary { display:list-item; cursor:pointer; font-weight:600; padding-top:.75rem; }
+[data-cl-picker] input, [data-cl-topics] select, [data-cl-picker] button, [data-cl-topics] button, [data-cl-review] {
+  padding:.4rem .6rem; border:1px solid var(--color-kumo-line,#bbb); border-radius:.375rem; background:var(--color-kumo-elevated,Canvas);
+}
+[data-cl-picker] input { width:100%; margin:.6rem 0; }
+[data-cl-choices] { max-height:17rem; overflow:auto; margin-top:.45rem; }
+[data-cl-choices] button { display:block; width:100%; text-align:start; margin-bottom:.25rem; }
+[data-cl-picker] button, [data-cl-topics] button, [data-cl-review] { cursor:pointer; }
+[data-cl-picker] button:hover:enabled, [data-cl-topics] button:hover:enabled, [data-cl-review]:hover { border-color:currentColor; }
+[data-cl-picker] button:disabled, [data-cl-topics] button:disabled { opacity:.45; cursor:default; }
+[data-cl-picker] [role=alert], [data-cl-topics] [role=alert] { color:#922f12; background:#fff3eb; }
+[data-cl-topics] a { text-decoration:underline; }

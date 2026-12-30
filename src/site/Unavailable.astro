@@ -1,0 +1,29 @@
+---
+interface Props {en:boolean}
+const {en}=Astro.props
+const heading=en?'Temporarily unavailable':'暫時無法讀取資料'
+---
+<!doctype html>
+<html lang={en?'en':'zh-TW'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>{heading}</title>
+    <link rel="stylesheet" href="/mix/site.css"/>
+  </head>
+  <body>
+    <main>
+      <img alt={en?'Chia Lin Pharmaceuticals':'嘉林藥品'} width="170" src="/mix/common/identity.png"/>
+      <h1>{heading}</h1>
+      <p>{en?'Please try again in one minute.':'請稍候一分鐘，再試一次。'}</p>
+      <a class="primary" href={en?'/en/':'/'}>{en?'Home':'回到首頁'}</a>
+      <a href={en?'/en/products/':'/products/'}>{en?'Products':'產品介紹'}</a>
+    </main>
+  </body>
+</html>
+<style>
+  main{margin:14vh auto 5vh;width:min(84%,55rem);color:var(--ink,#173750)}
+  img{margin-bottom:3rem}h1{font-size:clamp(1.8rem,5vw,3rem)}
+  p{margin-block:1rem 2rem}a{margin-right:1.5rem}
+</style>

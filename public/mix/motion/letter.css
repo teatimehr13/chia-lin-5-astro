@@ -1,0 +1,14 @@
+/* letter：短標題逐字浮現。每個字用一個行內元素，保留原本字距與斷行。 */
+.motion-ready [data-motion="letter"].is-visible {
+  position: relative;
+  animation:
+    starter-motion-letter-fade var(--motion-fade, .65s) ease var(--motion-wait) backwards,
+    starter-motion-letter var(--motion-duration, .95s) var(--motion-ease, cubic-bezier(.22, 1, .36, 1)) var(--motion-wait) backwards;
+}
+@keyframes starter-motion-letter-fade {
+  from { opacity: 0; }
+}
+@keyframes starter-motion-letter {
+  from { top: .52em; }
+  to { top: 0; }
+}

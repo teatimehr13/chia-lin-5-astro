@@ -1,0 +1,473 @@
+/* A and C — type hierarchy. Leave the body, header, product labels and links intact. */
+:is([data-rhythm=A],[data-rhythm=C]) #top .company-name {
+  font-size:clamp(32px,2.91667vw,54px);
+}
+:is([data-rhythm=A],.english-headings) .sv-stories h3 {
+  font-size:clamp(24px,1.945vw,34px);
+  font-weight:500;
+}
+@media (min-width:761px) and (min-height:536px) {
+  :is([data-rhythm=A],[data-rhythm=C]) .briefing-copy h1 {
+    font-size:clamp(40px,4.30556vw,88px);
+    line-height:1.28;
+  }
+}
+@media (max-width:760px) {
+  :is([data-rhythm=A],[data-rhythm=C]) #top .company-name {font-size:27px}
+  :is([data-rhythm=A],.english-headings) .sv-stories h3 {font-size:22px}
+}
+@media (max-width:760px) and (orientation:portrait) {
+  :is([data-rhythm=A],[data-rhythm=C]) #hero .briefing-copy h1 {
+    font-size:clamp(30px,9.23vw,42px);
+    line-height:1.27;
+  }
+}
+@media (min-width:601px) and (max-width:760px) and (orientation:portrait) {
+  :is([data-rhythm=A],[data-rhythm=C]) #hero .briefing-copy h1 {font-size:5.85vw}
+}
+
+/* B–D — let the delivery photo reach the right edge of the viewport. */
+:is([data-rhythm=B],[data-rhythm=C],[data-rhythm=D]) #about[data-profile=A] {
+  overflow-x:clip;
+  --photo-edge:var(--gutter);
+}
+:is([data-rhythm=B],[data-rhythm=C],[data-rhythm=D]) .company-pair .company-photos {
+  margin-inline-end:calc(-1 * var(--photo-edge));
+  grid-template-columns:minmax(0,46%) minmax(0,1fr);
+}
+:is([data-rhythm=B],[data-rhythm=C],[data-rhythm=D]) .company-photos figcaption {
+  padding-inline-end:min(var(--photo-edge),16%);
+}
+:is([data-rhythm=B],[data-rhythm=C],[data-rhythm=D]) .company-photos figure img {aspect-ratio:1.22}
+:is([data-rhythm=B],[data-rhythm=C]) #service[data-scenes] .sv-inner {
+  width:min(1280px,clamp(78%,980px,88%));
+}
+:is([data-rhythm=B],[data-rhythm=C],[data-rhythm=D],.mixed-widths) .pd-inner {width:min(94%,1600px)}
+:is([data-rhythm=B],[data-rhythm=C]) .nw-inner {
+  width:min(1200px,clamp(74%,925px,88%));
+}
+@media (max-width:1080px) {
+  :is([data-rhythm=B],[data-rhythm=C]) #about[data-profile=A] {--photo-edge:5.5vw}
+}
+@media (max-width:820px) {
+  :is([data-rhythm=B],[data-rhythm=C]) #about[data-profile=A] {--photo-edge:calc((100vw - var(--width))/2)}
+}
+@media (max-width:760px) {
+  :is([data-rhythm=B],[data-rhythm=C]) #service[data-scenes] .sv-inner,
+  :is([data-rhythm=B],[data-rhythm=C]) .nw-inner {width:84%}
+  :is([data-rhythm=B],[data-rhythm=C],[data-rhythm=D]) .pd-head {margin-inline:3.5vw}
+  /* The two side captions travel a little more than one product width. */
+  :is([data-rhythm=B],.english-headings) #products[data-caption="3"] {--pd-slot:32.6%}
+}
+
+/* C–I — one English-led title treatment for all six homepage sections. */
+.english-headings #top main .company-name {
+  display:grid;
+  grid-template-columns:clamp(24px,2.2vw,38px) auto;
+  justify-content:start;
+  align-items:center;
+  gap:clamp(10px,.95vw,16px) 14px;
+  font-size:clamp(19px,1.53vw,26px);
+  line-height:1.4;
+  letter-spacing:.12em;
+}
+.english-headings .company-intro .company-name {margin-bottom:1.4em}
+.english-headings #top main .company-name::before {
+  content:"";
+  grid-area:2 / 1;
+  height:2px;
+  background:var(--accent);
+}
+.english-headings #top main .company-name small {
+  grid-area:1 / 1 / 2 / -1;
+  margin:0;
+  font-size:clamp(46px,4.72vw,var(--english-title-limit,82px));
+  font-weight:600;
+  line-height:1.1;
+  letter-spacing:-.045em;
+  text-transform:capitalize;
+  color:var(--marine);
+  align-items:baseline;
+  white-space:nowrap;
+}
+.english-headings main .company-name small::before {display:none}
+@media (max-width:760px) {
+  .english-headings #top main .company-name {
+    font-size:17px;
+    gap:8px 10px;
+  }
+  .english-headings #top main .company-name small {
+    font-size:clamp(27px,8.8vw,46px);
+    gap:9px;
+  }
+}
+
+/* D — wide sections with a shorter measure for reading the news. */
+:is([data-rhythm=D],[data-rhythm=F]) {
+  --content-gutter:max(5vw,(100vw - 1560px)/2);
+}
+[data-rhythm=D] #about[data-profile=A] {--photo-edge:var(--content-gutter)}
+[data-rhythm=D] :is(.company-pair,#area .wrap,.ct-inner),
+:is([data-rhythm=D],[data-rhythm=F]) #service .sv-inner {
+  width:calc(100% - 2 * var(--content-gutter));
+}
+[data-rhythm=D] .nw-inner {width:min(1200px,clamp(76%,960px,88%))}
+@media (min-width:821px) {
+  [data-rhythm=D] .company-intro p {max-width:25em}
+}
+@media (min-width:761px) and (min-height:536px) {
+  :is([data-rhythm=D],[data-rhythm=E],.mixed-widths) #hero .briefing-copy h1 {font-size:clamp(36px,3.33333vw,52px)}
+}
+@media (max-width:760px) and (orientation:portrait) {
+  :is([data-rhythm=D],[data-rhythm=E],.mixed-widths) #hero .briefing-copy h1 {font-size:clamp(24px,7vw,34px)}
+}
+/* I — keep the hero introduction distinct from the 16px page copy. */
+[data-rhythm=I] #hero .briefing-copy p {font-size:var(--type-body)}
+@media (min-width:761px) and (min-height:536px) {
+  [data-rhythm=I] #hero .briefing-copy h1 {font-size:min(60px,7.4vw)}
+  [data-rhythm=I] #hero .briefing-copy p {font-size:20px;margin-top:17.6px}
+}
+@media (max-width:760px) and (orientation:portrait) {
+  [data-rhythm=I] #hero .briefing-copy h1 {font-size:36px}
+}
+/* Hold the shade behind the first line as the photo gets shorter. */
+@media (min-width:1081px) and (min-height:536px) {
+  [data-rhythm=I]:not([data-hero-copy],[data-hero-type],[data-editorial]) #hero {
+    --briefing-shade:max(24%,192px);
+    --briefing-clear:max(54%,345px);
+  }
+}
+@media (max-width:1080px) and (min-height:536px) {
+  [data-rhythm=I]:not([data-hero-copy],[data-hero-type],[data-editorial]) #hero .consultation::after {
+    background:linear-gradient(0deg,rgb(4 25 46 / .8),rgb(6 28 48 / .54) max(26%,118px),
+      rgb(6 28 48 / .45) max(31%,198px),transparent max(56%,295px));
+  }
+}
+@media (max-width:1080px) and (max-height:535px) and (orientation:landscape) {
+  [data-rhythm=I]:not([data-hero-copy],[data-hero-type],[data-editorial]) #hero {
+    height:max(246px,calc(100svh - var(--offset)));
+  }
+  [data-rhythm=I]:not([data-hero-copy],[data-hero-type],[data-editorial]) #hero .briefing-copy {margin-bottom:max(16px,4svh)}
+  [data-rhythm=I]:not([data-hero-copy],[data-hero-type],[data-editorial]) #hero .consultation::after {
+    background:linear-gradient(0deg,rgb(4 25 46 / .8),rgb(6 28 48 / .55) max(26%,106px),transparent max(56%,190px));
+  }
+}
+@media (max-width:760px) {
+  :is([data-rhythm=D],.mixed-widths) #service .sv-entry:nth-child(even) .sv-scene {transform:translateX(5%)}
+  :is([data-rhythm=D],.mixed-widths) #service .sv-entry:nth-child(odd) .sv-scene {transform:translateX(-5%)}
+  [data-rhythm=D] .pd-head {margin-inline:2vw}
+  [data-rhythm=D] .nw-inner {width:86%}
+}
+
+/* E — First Trade's main column, inset reading area and independent product rail. */
+[data-rhythm=E] {
+  --section-width:min(89%,1272px);
+  --section-inset:clamp(0px,25vw - 256px,84px);
+  --english-title-limit:68px;
+}
+[data-rhythm=E] :is(.company-pair,.sv-inner,.pd-head,.nw-inner,.ct-inner) {
+  width:var(--section-width);
+  margin-inline:auto;
+}
+[data-rhythm=E] .company-pair {
+  padding-inline-start:var(--section-inset);
+  grid-template-columns:42% minmax(0,1fr);
+  column-gap:clamp(40px,6vw,84px);
+}
+[data-rhythm=E] .company-intro p {max-width:25em}
+[data-rhythm=E] #area .wrap {width:calc(var(--section-width) - 2 * var(--section-inset))}
+[data-rhythm=E] .pd-inner {width:100%}
+[data-rhythm=E] #products :is(.pd-arc,.pd-band) {
+  width:min(94%,1680px);
+  margin-inline:auto;
+}
+@media (min-width:761px) {
+  [data-rhythm=E] .sv-follow {grid-template-columns:minmax(0,51%) minmax(0,42.5%)}
+  [data-rhythm=E] .sv-display {padding-inline-start:var(--section-inset)}
+  [data-rhythm=E] .sv-display .company-name {margin-inline-start:calc(-1 * var(--section-inset))}
+  [data-rhythm=E] .sv-stories {margin-inline-end:var(--section-inset)}
+  [data-rhythm=E] .sv-info p {max-width:460px;text-wrap:balance}
+  [data-rhythm=E] :is(.nw-inner,.ct-directory) {grid-template-columns:30% minmax(0,1fr);column-gap:4%}
+  [data-rhythm=E] .nw-lines {max-width:840px}
+  [data-rhythm=E] #contact .ct-directory .company-name {margin-inline-start:var(--section-inset)}
+  [data-rhythm=E] .ct-directory .ct-records {margin-inline-end:var(--section-inset)}
+}
+@media (max-width:760px) {
+  [data-rhythm=E] .sv-info {padding-inline:2vw}
+}
+
+/* F–I share the same service columns, news type and centred product title. */
+.mixed-widths .sv-follow {grid-template-columns:repeat(2,minmax(0,46%))}
+.mixed-widths .sv-info p {max-width:32em;text-wrap:balance}
+.mixed-widths #news .nw-subject {font-size:clamp(16px,1.11vw,18px)}
+
+/* Keep the title on the centreline of the active pack, independent of the pager. */
+.mixed-widths .pd-head {
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:center;
+}
+.mixed-widths #top #products .company-name {
+  grid-column:2;
+  grid-template-columns:1fr max-content 1fr;
+}
+.mixed-widths #products .company-name small {justify-content:center}
+.mixed-widths #top #products .company-name::before {
+  width:clamp(24px,2.2vw,38px);
+  justify-self:end;
+}
+.mixed-widths #products .company-name::after {
+  content:"";
+  grid-area:2 / 3;
+  width:clamp(24px,2.2vw,38px);
+  height:2px;
+  background:var(--accent);
+}
+.mixed-widths .pd-head .pd-pager {justify-self:end}
+@media (max-width:600px) {
+  .mixed-widths #products .pd-head {grid-template-columns:1fr;justify-items:center;gap:12px}
+  .mixed-widths #top #products .company-name {grid-column:1}
+  .mixed-widths .pd-head .pd-pager {justify-self:center}
+  .mixed-widths #products .pd-arc {margin-top:12px}
+}
+
+/* G–I align five headings and let the service artwork span the wider grid. */
+.aligned-widths {--section-width:min(86%,1410px)}
+.aligned-widths :is(.company-pair,#area .wrap,.nw-inner,.ct-inner,#service .sv-inner) {
+  width:var(--section-width);
+}
+@media (min-width:761px) {
+  .aligned-widths #service {
+    container-type:inline-size;
+    --service-width:min(94cqi,1600px);
+  }
+  .aligned-widths #service .sv-inner {width:var(--service-width)}
+  .aligned-widths .sv-display .company-name {
+    margin-inline-start:calc((var(--service-width) - min(86cqi,1410px)) / 2);
+  }
+}
+@media (max-width:760px) {
+  .aligned-widths {--section-width:87%}
+}
+
+/* H and I — keep the English word on its grid line, with Chinese above its right edge. */
+.caption-above #top main .company-name {
+  position:relative;
+  display:flex;
+  flex-direction:column-reverse;
+  align-items:flex-end;
+  width:max-content;
+  gap:clamp(4px,.4vw,8px);
+  color:var(--marine);
+  font-size:clamp(13px,1vw,16px);
+  font-weight:550;
+  letter-spacing:.12em;
+}
+.caption-above #top main .company-name::before,
+.caption-above #top main .company-name::after {display:none}
+.caption-above #top main .company-name small {
+  font-weight:450;
+  letter-spacing:var(--english-title-spacing,-.04em);
+  line-height:1.06;
+}
+.caption-above .company-intro .company-name {margin-bottom:clamp(24px,2.14vw,36px)}
+@media (max-width:760px) {
+  [data-rhythm=H] #top main .company-name {font-size:12px;gap:3px}
+}
+
+/* Resolve the responsive spacing to pixels for the Locations scroll trigger. */
+@property --section-extra {
+  syntax:"<length>";
+  inherits:true;
+  initial-value:0px;
+}
+
+/* I — page copy, menus and product lookup share the same scale. */
+[data-rhythm=I] {
+  --section-extra:clamp(10px,1.25vw,20px);
+  --english-title-spacing:.02em;
+  --type-note:14px;
+  --type-body:16px;
+  --type-emphasis:18px;
+  --type-title:24px;
+}
+
+/* Navigation, actions and reading text */
+[data-rhythm=I] .skip,
+[data-rhythm=I] #mast :is(.rail nav,#mobile,#catalogLinks,.primary,.more),
+[data-rhythm=I] #about .company-intro p,
+[data-rhythm=I] #service .sv-info p,
+[data-rhythm=I] #products .pd-band .primary,
+[data-rhythm=I] #area .territory > p,
+[data-rhythm=I] #area #branch p,
+[data-rhythm=I] #news .nw-subject,
+[data-rhythm=I] #top main .company-link,
+[data-rhythm=I] #footer .ft-brand :is(address,address a),
+[data-rhythm=I] dialog :is(p,input,textarea,.results,.options button,.more) {
+  font-size:var(--type-body);
+}
+
+/* Balance short descriptions at the marked phrase boundaries. */
+[data-rhythm=I] :is(.company-intro,.sv-info) p:has(wbr) {
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+}
+
+/* Labels, dates, indices, inactive product names and credits */
+[data-rhythm=I] #mast .lang,
+[data-rhythm=I] #about figcaption,
+[data-rhythm=I] #service :is(.sv-chapters button,.sv-stories h3 small,.sv-stories h3 small b),
+[data-rhythm=I] #products :is(.pd-pager output,.pd-slot button),
+[data-rhythm=I] #area .map button span,
+[data-rhythm=I] #news :is(.nw-meta time,.nw-tag),
+[data-rhythm=I] #contact .ct-records > div > span,
+[data-rhythm=I] #footer[data-footer] > div:last-child,
+[data-rhythm=I] #footer[data-footer] > div:last-child > a,
+[data-rhythm=I] dialog :is(label,[role=status],.results button) {
+  font-size:var(--type-note);
+}
+
+/* Section captions and selected or prominent information */
+[data-rhythm=I] #top main .company-name,
+[data-rhythm=I] #about figcaption b,
+[data-rhythm=I] #products .pd-slot :is(h3,h3 a),
+[data-rhythm=I] #area #cities button,
+[data-rhythm=I] #contact .ct-records .company-link {
+  font-size:var(--type-emphasis);
+}
+[data-rhythm=I] #mega h2,
+[data-rhythm=I] #contact .ct-records .ct-call,
+[data-rhythm=I] #dialogTitle {
+  font-size:var(--type-title);
+}
+[data-rhythm=I] #service .sv-stories h3 {
+  font-size:28px;
+  font-weight:550;
+}
+[data-rhythm=I] #service .sv-stories h3 small {font-weight:500}
+/* Reserve three lines for the longest product without moving the catalogue link. */
+@media (max-width:1120px) {
+  [data-rhythm=I] #products[data-caption="3"] .pd-center {min-height:86px}
+}
+@media (max-width:760px) {
+  /* Mobile C: centre the bilingual headings and short summaries. */
+  [data-rhythm=I] {
+    --mobile-gutter:min(6.5vw,24px);
+    --section-width:calc(100% - 2 * var(--mobile-gutter));
+  }
+  [data-rhythm=I] #mast .rail {
+    padding-inline:calc(var(--mobile-gutter) - 2px) calc(var(--mobile-gutter) - 10px);
+  }
+  [data-rhythm=I] #footer[data-footer] {--ft-width:var(--section-width)}
+  [data-rhythm=I] #top main .company-name {
+    font-size:var(--type-note);
+    gap:3px;
+    margin-inline:auto;
+    align-items:center;
+    text-align:center;
+  }
+  [data-rhythm=I] .company-intro p {text-wrap:pretty}
+  [data-rhythm=I] #service[data-services=I] .sv-entry .sv-scene {transform:none}
+  [data-rhythm=I] #service .sv-info,
+  [data-rhythm=I] #area .territory {text-align:center}
+  [data-rhythm=I] #service .sv-info h3 small {justify-content:center}
+  [data-rhythm=I] #service .sv-info p {margin-inline:auto}
+  [data-rhythm=I] #service .sv-stories h3 {font-size:var(--type-title)}
+  [data-rhythm=I] #area .map {justify-self:center}
+  [data-rhythm=I] #news[data-news=D] .nw-inner {
+    display:grid;
+    grid-template-columns:100%;
+    gap:26px;
+  }
+  [data-rhythm=I] #news[data-news=D] .nw-head {display:contents}
+  [data-rhythm=I] #news[data-news=D] .nw-head .company-link {grid-row:3;justify-self:center}
+  [data-rhythm=I] #products .pd-slot :is(h3,h3 a),
+  [data-rhythm=I] #area #cities button,
+  [data-rhythm=I] #contact .ct-records .company-link {font-size:var(--type-body)}
+  [data-rhythm=I] #contact .ct-records .ct-call {font-size:var(--type-emphasis)}
+}
+@media (max-width:360px) {
+  [data-rhythm=I] #products .pd-slot h3 .pd-term {white-space:normal}
+  [data-rhythm=I] #hero .briefing-copy p {letter-spacing:normal}
+  [data-rhythm=I] #area #branch p {letter-spacing:normal}
+}
+@media (max-width:860px) and (max-height:535px) and (orientation:landscape) {
+  [data-rhythm=I] #hero .briefing-copy p span {display:block}
+}
+
+/* Preserve the original 56/16 reference in the two opt-in comparison pages. */
+@media (min-width:761px) and (min-height:536px) {
+  :is([data-hero-copy],[data-hero-type]) #hero .briefing-copy h1 {font-size:clamp(42px,3.88889vw,60px)}
+  [data-hero-type] #hero .briefing-copy p {font-size:var(--type-body)}
+}
+@media (max-width:760px) and (orientation:portrait) {
+  :is([data-hero-copy],[data-hero-type]) #hero .briefing-copy h1 {font-size:clamp(30px,8.8vw,38px)}
+}
+/* Compare only the paragraph, keeping the desktop headline and its gap in place. */
+[data-hero-copy] #hero .briefing-copy p {
+  font-size:var(--hero-copy-size);
+  text-wrap:balance;
+}
+@media (min-width:761px) and (min-height:536px) {
+  [data-hero-copy] #hero .briefing-copy p {
+    margin-bottom:calc((16px - var(--hero-copy-size)) * 3.4);
+  }
+}
+@media (max-width:760px) and (orientation:portrait) {
+  [data-hero-copy] #hero .briefing-copy p {margin-top:15.2px}
+  [data-hero-copy="20"] #hero .briefing-copy p span {display:inline}
+}
+
+/* Opt-in hero studies on I. A is the unmodified reference. */
+@media (min-width:761px) and (min-height:536px) {
+  [data-hero-type=B] #hero .briefing-copy h1 {
+    font-size:clamp(40px,3.61111vw,56px);
+    font-weight:500;
+    letter-spacing:.075em;
+  }
+  [data-hero-type=C] #hero .briefing-copy h1 {
+    font-size:clamp(46px,4.44444vw,68px);
+    font-weight:600;
+    letter-spacing:.035em;
+    line-height:1.22;
+  }
+  [data-hero-type=D] #hero .briefing-copy h1 {font-size:clamp(28px,2.5vw,40px)}
+  [data-hero-type=D] #hero .briefing-copy h1 span {font-size:clamp(44px,4.16667vw,64px)}
+  [data-hero-type=D] #hero .consultation::before {
+    content:"";position:absolute;inset:0;z-index:2;
+    background:radial-gradient(ellipse 58% 62% at 12% 74%,rgb(3 27 50 / .36),transparent);
+  }
+}
+@media (max-width:760px) and (orientation:portrait) {
+  /* Anchor the dark part to the copy, even when the phone is short. */
+  [data-rhythm=I]:not([data-hero-copy],[data-hero-type],[data-editorial]) #hero .consultation::after,
+  [data-hero-type]:not([data-hero-type=A]) #hero .consultation::after {
+    background:linear-gradient(0deg,rgb(4 25 46 / .82),rgb(5 26 47 / .52) max(27%,132px),
+      rgb(5 26 47 / .44) max(33%,214px),transparent max(56%,310px));
+  }
+  [data-hero-type=B] #hero .briefing-copy h1 {
+    font-size:clamp(32px,9.23vw,38px);
+    line-height:1.28;
+  }
+  [data-hero-type=C] #hero .briefing-copy h1 {
+    font-size:clamp(35px,10.5vw,44px);
+    font-weight:600;
+    letter-spacing:.035em;
+    line-height:1.21;
+  }
+  [data-hero-type=D] #hero .briefing-copy {
+    text-align:left;
+    margin-inline:clamp(14px,6vw,36px) 3%;
+  }
+  [data-hero-type=D] #hero .briefing-copy h1 {font-size:clamp(23px,6.67vw,30px)}
+  [data-hero-type=D] #hero .briefing-copy h1 span {font-size:clamp(32px,9.74vw,42px)}
+}
+@media (orientation:portrait), (min-width:761px) and (min-height:536px) {
+  [data-hero-type=D] #hero .briefing-copy h1 {font-weight:500;line-height:1.35}
+  [data-hero-type=D] #hero .briefing-copy h1 span {
+    display:block;
+    font-weight:600;
+    letter-spacing:.035em;
+    margin-top:.1em;
+  }
+}

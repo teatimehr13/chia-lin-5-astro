@@ -1,0 +1,24 @@
+/* Shared constraints for legacy URLs in the integrated design. */
+.single-photo { display: contents }
+[hidden] { display:none!important }
+#newsroom .nr-reader { overflow-wrap:anywhere }
+#newsroom .nr-reader a { text-decoration:underline }
+.notice { border-left:4px solid currentColor; padding:.8em 1em }
+html:lang(en) #mast .rail nav a,html:lang(en) #browse { white-space:nowrap }
+html:lang(en) .product-info dt,html:lang(en) .product-specs dt { letter-spacing:0;overflow-wrap:normal }
+html:lang(en) #results article,html:lang(en) .related article,html:lang(en) #newsroom,html:lang(en) .product-summary { overflow-wrap:anywhere }
+html:lang(en) .with-cards .category { text-overflow:ellipsis; overflow:hidden; white-space:nowrap }
+html:lang(en) .with-cards .name strong { letter-spacing:0 }
+html:lang(en) .with-cards .spec { white-space:normal }
+html:lang(en) #mast .lang { white-space:nowrap }
+@media(max-width:760px){
+ html:lang(en) #mast .tools { min-width:0 }
+ html:lang(en) .product-info dt { width:auto }
+ html:lang(en) .product-nav a { font-size:14px }
+}
+@media(max-width:380px){ html:lang(en) #footer address { overflow-wrap:anywhere } }
+html:lang(en) #product .product-specs>div { grid-template-columns:7.8em minmax(0,1fr) }
+html:lang(en) #product .product-info dl>div { grid-template-columns:10.5em minmax(0,1fr) }
+html:lang(en) #product dl dt { letter-spacing:0;overflow-wrap:anywhere;padding-right:0.6em }
+html:lang(en) #product dl dd { min-width:0; overflow-wrap:anywhere }
+@media(max-width:360px){ html:lang(en) #product .product-specs>div { display:block } }

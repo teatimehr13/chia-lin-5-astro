@@ -1,0 +1,85 @@
+/* Local copies from dev-tools/motion so the mock also works on its own. */
+@import "base.css";
+@import "fade.css";
+@import "wipe.css";
+@import "glide.css";
+@import "blur.css";
+@import "letter.css";
+@import "trace.css";
+
+html.motion-ready {
+  --motion-ease:cubic-bezier(.22,1,.36,1);
+  --motion-ink:var(--marine);
+  overflow-x:clip;
+}
+.motion-ready #hero .briefing-copy {animation:none;--motion-ink:white}
+.motion-ready #footer {overflow:clip}
+.motion-ready .entry-wait {opacity:0;pointer-events:none}
+.motion-ready [data-motion=fade] {--motion-duration:.9s;--motion-ease:ease}
+.motion-ready [data-motion=fade].entry-photo {--motion-duration:1.2s}
+.motion-ready [data-motion=wipe] {--motion-ease:cubic-bezier(.86,0,.07,1)}
+.motion-ready [data-motion=blur] {--motion-duration:.85s;--motion-ease:ease-out}
+.motion-ready [data-motion=glide]:is(h1,h2) {--motion-x:-1.6rem}
+.motion-ready #service .sv-info[data-motion=glide] {--motion-x:min(1.75rem,2.5vw)}
+.motion-ready [data-motion=rise].is-visible {
+  animation:cl-fade .9s ease var(--motion-wait) backwards,
+    cl-rise var(--motion-duration,1.2s) var(--motion-ease) var(--motion-wait) backwards;
+}
+@keyframes cl-fade {from {opacity:0}}
+@keyframes cl-rise {from {translate:0 var(--entry-distance,3rem)}}
+.motion-ready [data-motion=mask].is-visible {
+  animation:cl-mask 1.1s var(--motion-ease) var(--motion-wait) backwards;
+}
+@keyframes cl-mask {
+  from {translate:0 110%;clip-path:inset(0 -.2em 110%)}
+  to {translate:0 0;clip-path:inset(-.14em -.2em -.08em)}
+}
+/* Keep the existing English/Chinese alignment and mobile line break. */
+.motion-ready #top [data-word] {
+  display:inline-block;vertical-align:bottom;white-space:nowrap;
+  position:relative;inset:auto;font:inherit;letter-spacing:inherit;color:inherit;
+}
+.motion-ready #top [data-word] [data-motion=letter] {
+  display:inline;position:relative;inset:auto;font:inherit;letter-spacing:inherit;color:inherit;
+  text-transform:none;
+}
+.motion-ready #hero [data-motion=trace] {text-shadow:none}
+
+/* Only the scene opacity changes when switching services. */
+[data-rhythm=I] #service[data-art=I1] .sv-turntable .sv-object {
+  translate:none;
+  transition:none;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .motion-ready .map[data-motion=pins]::before {
+    animation:cl-ring 1.15s var(--motion-ease) backwards;
+  }
+
+  /* Keep the two island layers, the selected county and the clickable pins aligned. */
+  .motion-ready .map[data-motion=pins] {animation:cl-fade .85s ease backwards}
+  .motion-ready .map[data-motion=pins] [data-city="0"] {--pin-delay:.22s;--label-x:-9px}
+  .motion-ready .map[data-motion=pins] [data-city="1"] {--pin-delay:.42s}
+  .motion-ready .map[data-motion=pins] [data-city="2"] {--pin-delay:.62s}
+  .motion-ready .map[data-motion=pins] button::before {
+    animation:cl-disc .65s var(--motion-ease) var(--pin-delay) backwards;
+  }
+  .motion-ready .map[data-motion=pins] button {
+    animation:cl-fade .5s ease var(--pin-delay) backwards;
+  }
+  .motion-ready .map[data-motion=pins] button span {
+    animation:cl-pin-label .78s var(--motion-ease) calc(var(--pin-delay) + .1s) backwards;
+  }
+}
+@keyframes cl-disc {from {opacity:0;scale:.78}}
+@keyframes cl-ring {from {opacity:0;scale:.86;rotate:-10deg}}
+@keyframes cl-pin-label {from {opacity:0;translate:var(--label-x,9px) 0}}
+@media (max-width:760px) {
+  .motion-ready [data-motion=glide] {--motion-x:1rem}
+}
+@media (max-width:760px), (max-height:535px) {
+  /* Leave the slide controls clear while the second line comes in. */
+  .motion-ready #hero .briefing-copy p[data-motion=rise] {--entry-distance:.5rem}
+}
+@media (prefers-reduced-motion:reduce) {
+  .motion-ready .entry-wait,.motion-ready [data-motion] {animation:none!important;opacity:1!important}
+}

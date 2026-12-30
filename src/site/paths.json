@@ -1,0 +1,2445 @@
+{
+  "products": [
+    {
+      "code": "233",
+      "slug": "product-233",
+      "id": 412,
+      "enId": 2726,
+      "zh": "/drug/%e5%be%b7%e5%9c%8b-%e9%81%94%e7%88%bed3vitamin-c-1000mg%e7%99%bc%e6%b3%a1%e9%8c%a0/",
+      "en": "/en/drug/germany-vitamin-d3-vitamin-c-1000mg-effervescent-tablets/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "234",
+      "slug": "product-234",
+      "id": 410,
+      "enId": 2725,
+      "zh": "/drug/%e5%be%b7%e5%9c%8b-%e4%bf%9d%e9%a0%90k2d3-800iu-%e8%bb%9f%e8%86%a0%e5%9b%8a/",
+      "en": "/en/drug/germany-vitamin-k2-d3-800iu-softgels/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "235",
+      "slug": "product-235",
+      "id": 408,
+      "enId": 2724,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e7%9b%8a%e6%98%8e%e7%b6%a0%e8%9c%82%e8%86%a0-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/chia-lin-lutein-green-propolis-capsules-compound/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "236",
+      "slug": "product-236",
+      "id": 406,
+      "enId": 2723,
+      "zh": "/drug/%e6%98%8e%e5%a4%a7-%e6%83%a0%e5%88%a9%e6%95%8f%e9%8c%a0-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/ming-ta-pseudoephedrine-carbinoxamine-tablets-compound/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "237",
+      "slug": "product-237",
+      "id": 404,
+      "enId": 2722,
+      "zh": "/drug/%e8%a1%9b%e9%81%94-%e5%a4%9a%e5%80%ab%e9%8c%a0-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/wei-ta-orphenadrine-acetaminophen-tablets-compound/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "238",
+      "slug": "product-238",
+      "id": 402,
+      "enId": 2721,
+      "zh": "/drug/%e8%a1%9b%e9%81%94-%e5%8f%af%e6%b2%bb%e5%86%92%e9%8c%a0-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/wei-ta-cold-relief-tablets-compound/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "239",
+      "slug": "product-239",
+      "id": 400,
+      "enId": 2720,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e4%ba%9e%e9%ba%bb%e6%b2%b9%e6%b6%b2%e6%99%b6%e8%86%a0%e5%9b%8a-%e8%a4%87%e6%96%b9-2/",
+      "en": "/en/drug/chia-lin-flaxseed-oil-softgels-compound-2/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "240",
+      "slug": "product-240",
+      "id": 398,
+      "enId": 2719,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e7%be%8e%e5%a6%8dc%e8%86%9c%e8%a1%a3%e9%8c%a01000mg-2/",
+      "en": "/en/drug/chia-lin-vitamin-c-film-coated-tablets-1000mg-2/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "241",
+      "slug": "product-241",
+      "id": 396,
+      "enId": 2718,
+      "zh": "/drug/%e4%bb%99%e5%8f%b0-%e7%ba%96%e6%a8%82%e7%be%8e%e8%86%a0%e5%9b%8a120mg/",
+      "en": "/en/drug/sentai-orlistat-capsules-120mg/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "242",
+      "slug": "product-242",
+      "id": 394,
+      "enId": 2717,
+      "zh": "/drug/%e8%a1%9b%e9%81%94-%e5%89%9b%e5%8a%9b%e5%a3%ab%e8%86%9c%e8%a1%a3%e9%8c%a0100mg-2/",
+      "en": "/en/drug/wei-ta-sildenafil-film-coated-tablets-100mg-2/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "232",
+      "slug": "product-232",
+      "id": 392,
+      "enId": 2716,
+      "zh": "/drug/%e8%a1%9b%e9%81%94-%e6%a8%82%e8%83%83%e5%a6%82%e8%86%a0%e5%9b%8a30mg/",
+      "en": "/en/drug/wei-ta-lansoprazole-capsules-30mg/",
+      "nhi": {
+        "zh": "AC55563100",
+        "en": "AC55563100"
+      }
+    },
+    {
+      "code": "231",
+      "slug": "product-231",
+      "id": 390,
+      "enId": 2715,
+      "zh": "/drug/%e7%9a%87%e4%bd%b3-%e7%9b%8a%e6%99%ae%e6%b6%88%e8%86%9c%e8%a1%a3%e9%8c%a0600mg/",
+      "en": "/en/drug/huang-chia-ibuprofen-film-coated-tablets-600mg/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "244",
+      "slug": "product-244",
+      "id": 388,
+      "enId": 2714,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e6%ad%a2%e7%97%9b%e5%8a%a0%e5%bc%b7%e9%8c%a0/",
+      "en": "/en/drug/chia-lin-extra-strength-pain-relief-tablets/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "245",
+      "slug": "product-245",
+      "id": 386,
+      "enId": 2713,
+      "zh": "/drug/%e8%a1%9b%e9%81%94-%e6%a8%82%e8%88%92%e8%96%87%e7%94%9f%e9%ab%ae%e6%b6%b25/",
+      "en": "/en/drug/wei-ta-minoxidil-hair-solution-5/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "246",
+      "slug": "product-246",
+      "id": 384,
+      "enId": 2712,
+      "zh": "/drug/%e8%a1%9b%e9%81%94-%e5%8b%81%e5%8a%9b%e5%a3%ab%e8%86%9c%e8%a1%a3%e9%8c%a05mg/",
+      "en": "/en/drug/wei-ta-tadalafil-film-coated-tablets-5mg/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "203",
+      "slug": "product-203",
+      "id": 382,
+      "enId": 2711,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e9%9d%92%e8%8d%89%e4%b8%80%e6%a2%9d%e6%a0%b9%e8%88%92%e7%b7%a9%e8%b2%bc/",
+      "en": "/en/drug/chia-lin-herbal-soothing-patch-yi-tiao-gen/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "204",
+      "slug": "product-204",
+      "id": 380,
+      "enId": 2710,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e5%85%8b%e7%96%bc%e8%b2%bc%e5%b8%83-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/chia-lin-herbal-pain-relief-plaster-compound/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "205",
+      "slug": "product-205",
+      "id": 378,
+      "enId": 2709,
+      "zh": "/drug/%e4%bb%99%e5%8f%b0-%e5%84%aa%e9%ab%ae%e9%ba%97%e6%b4%97%e9%ab%ae%e7%b2%be20mg2/",
+      "en": "/en/drug/sentai-ketoconazole-shampoo-20mg-2/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "206",
+      "slug": "product-206",
+      "id": 376,
+      "enId": 2708,
+      "zh": "/drug/%e4%bb%99%e5%8f%b0-%e5%84%aa%e5%af%86%e5%a4%96%e7%94%a8%e6%ba%b6%e6%b6%b250mg5/",
+      "en": "/en/drug/sentai-minoxidil-topical-solution-50mg-5/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "207",
+      "slug": "product-207",
+      "id": 374,
+      "enId": 2707,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e5%ae%89%e6%96%bd%e5%85%8b%e5%8f%a3%e5%85%a7%e8%86%8f1mg1/",
+      "en": "/en/drug/chia-lin-triamcinolone-acetonide-oral-paste-1mg-1/",
+      "nhi": {
+        "zh": "AC36858423",
+        "en": "AC36858423"
+      }
+    },
+    {
+      "code": "208",
+      "slug": "product-208",
+      "id": 372,
+      "enId": 2706,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e6%8a%91%e9%bb%b4%e8%88%92%e4%b9%b3%e8%86%8f-%e8%a4%87%e6%96%b9%e6%96%b0%e5%9b%9b%e8%81%af-2/",
+      "en": "/en/drug/chia-lin-antifungal-cream-compound-new-four-in-one-2/",
+      "nhi": {
+        "zh": "AC58828338",
+        "en": "AC58828338"
+      }
+    },
+    {
+      "code": "209",
+      "slug": "product-209",
+      "id": 370,
+      "enId": 2705,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e5%98%89%e8%81%af%e4%b9%b3%e8%86%8f-%e8%a4%87%e6%96%b9%e5%9b%9b%e8%81%af/",
+      "en": "/en/drug/chia-lin-four-in-one-cream-compound-2/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "210",
+      "slug": "product-210",
+      "id": 368,
+      "enId": 2704,
+      "zh": "/drug/%e8%a1%9b%e9%81%94-%e5%8f%af%e5%bf%85%e6%b7%a8%e4%b9%b3%e8%86%8f-%e8%a4%87%e6%96%b9%e4%b8%89%e8%81%af/",
+      "en": "/en/drug/wei-ta-clotrimazole-betamethasone-gentamicin-cream-compound-three-in-one/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "93",
+      "slug": "product-93",
+      "id": 366,
+      "enId": 2703,
+      "zh": "/drug/%e6%ba%ab%e5%a3%ab%e9%a0%93-%e6%ad%90%e7%ba%96%e8%86%a0%e5%9b%8a60mg-2/",
+      "en": "/en/drug/winston-orlistat-capsules-60mg-2/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "211",
+      "slug": "product-211",
+      "id": 364,
+      "enId": 2702,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e8%82%89%e9%85%b8%e8%86%a0%e5%9b%8a250mg-2/",
+      "en": "/en/drug/chia-lin-l-carnitine-capsules-250mg-2/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "212",
+      "slug": "product-212",
+      "id": 362,
+      "enId": 2701,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e9%86%a3%e7%a9%a9%e8%8b%a6%e7%93%9c%e8%83%9c%e8%82%bdex%e8%a4%87%e6%96%b9%e8%86%a0%e5%9b%8a-2/",
+      "en": "/en/drug/chia-lin-bitter-melon-peptide-ex-capsules-compound-2/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "213",
+      "slug": "product-213",
+      "id": 360,
+      "enId": 2700,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e9%ba%97%e5%a7%bf%e8%86%a0%e5%9b%8a-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/chia-lin-citrus-slim-capsules-compound/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "214",
+      "slug": "product-214",
+      "id": 358,
+      "enId": 2699,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e5%84%aa%e7%ba%96%e9%ba%97%e8%86%a0%e5%9b%8a-%e8%a4%87%e6%96%b9-2/",
+      "en": "/en/drug/chia-lin-slim-fiber-capsules-compound-2/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "215",
+      "slug": "product-215",
+      "id": 356,
+      "enId": 2698,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e6%b4%bb%e5%8a%9b%e9%88%a3d3%e5%8a%a0%e5%bc%b7%e9%8c%a0/",
+      "en": "/en/drug/chia-lin-calcium-d3-extra-chewable-tablets/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "216",
+      "slug": "product-216",
+      "id": 354,
+      "enId": 2697,
+      "zh": "/drug/%e8%a1%9b%e9%81%94-%e7%a9%a9%e9%8d%b5%e8%86%9c%e8%a1%a3%e9%8c%a0/",
+      "en": "/en/drug/wei-ta-joint-support-film-coated-tablets/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "217",
+      "slug": "product-217",
+      "id": 352,
+      "enId": 2696,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e7%b4%8d%e8%b1%86%e7%b4%85%e9%ba%b4%e8%bb%9f%e8%86%a0%e5%9b%8a-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/chia-lin-nattokinase-red-yeast-rice-softgels-compound/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "218",
+      "slug": "product-218",
+      "id": 350,
+      "enId": 2695,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e5%98%89%e9%81%a9%e5%af%b6%e8%86%a0%e5%9b%8a-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/chia-lin-lutein-eye-care-capsules-compound/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "219",
+      "slug": "product-219",
+      "id": 348,
+      "enId": 2694,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e6%b4%bb%e5%8a%9b%e5%af%b6b-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/chia-lin-vitality-b-capsules-compound/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "220",
+      "slug": "product-220",
+      "id": 346,
+      "enId": 2693,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e5%9b%ba%e8%80%8c%e5%ba%b7%e8%86%a0%e5%9b%8a25mg-2/",
+      "en": "/en/drug/chia-lin-wild-yam-dhea-capsules-25mg-2/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "221",
+      "slug": "product-221",
+      "id": 344,
+      "enId": 2692,
+      "zh": "/drug/%e4%bb%99%e5%8f%b0-%e7%8f%8d%e7%8f%a0%e8%86%a0%e5%8e%9f%e8%9b%8b%e7%99%bd%e7%b2%896g%e7%9b%92/",
+      "en": "/en/drug/sentai-pearl-collagen-powder-6g/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "222",
+      "slug": "product-222",
+      "id": 342,
+      "enId": 2691,
+      "zh": "/drug/%e5%af%8c%e7%94%9f-%e5%96%9c%e5%a4%9a%e5%8f%a3%e5%90%ab%e9%8c%a0500mg/",
+      "en": "/en/drug/fu-sheng-vitamin-c-chewable-tablets-500mg/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "223",
+      "slug": "product-223",
+      "id": 340,
+      "enId": 2690,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e5%af%b6%e8%b2%9d%e6%a8%82%e7%9b%8a%e7%94%9f%e8%8f%8c/",
+      "en": "/en/drug/chia-lin-kids-probiotics/",
+      "nhi": {
+        "zh": "",
+        "en": ""
+      }
+    },
+    {
+      "code": "224",
+      "slug": "product-224",
+      "id": 338,
+      "enId": 2689,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e6%a8%82%e5%81%a5%e7%b6%ad%e4%bb%96%e5%91%bd-%e8%a4%87%e6%96%b9-%e7%99%bc%e6%b3%a1%e9%8c%a0/",
+      "en": "/en/drug/chia-lin-multivitamin-effervescent-tablets-compound/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "225",
+      "slug": "product-225",
+      "id": 336,
+      "enId": 2688,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e9%9d%a2%e8%86%9c/",
+      "en": "/en/drug/chia-lin-facial-mask/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "226",
+      "slug": "product-226",
+      "id": 334,
+      "enId": 2687,
+      "zh": "/drug/%e8%a1%9b%e9%81%94-%e9%9b%99%e7%8d%85%e5%a4%a7%e5%8b%87%e5%a3%ab%e8%86%9c%e8%a1%a3%e9%8c%a050mg/",
+      "en": "/en/drug/wei-ta-sildenafil-film-coated-tablets-50mg/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "94",
+      "slug": "product-94",
+      "id": 332,
+      "enId": 2686,
+      "zh": "/drug/%e8%a1%9b%e9%81%94-%e5%89%9b%e5%8a%9b%e5%a3%ab%e8%86%9c%e8%a1%a3%e9%8c%a0100mg/",
+      "en": "/en/drug/wei-ta-sildenafil-film-coated-tablets-100mg/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "227",
+      "slug": "product-227",
+      "id": 330,
+      "enId": 2685,
+      "zh": "/drug/%e8%a1%9b%e9%81%94-%e7%a6%8f%e7%a5%bf%e8%8a%ac%e7%b3%96%e8%a1%a3%e9%8c%a050mg/",
+      "en": "/en/drug/wei-ta-flurbiprofen-sugar-coated-tablets-50mg/",
+      "nhi": {
+        "zh": "AC310581G0",
+        "en": "AC310581G0"
+      }
+    },
+    {
+      "code": "228",
+      "slug": "product-228",
+      "id": 328,
+      "enId": 2684,
+      "zh": "/drug/%e6%98%8e%e5%be%b7-%e6%8a%91%e7%97%9b%e7%94%9c%e8%86%9c%e8%a1%a3%e9%8c%a0400mg-2/",
+      "en": "/en/drug/ming-te-ibuprofen-film-coated-tablets-400mg-2/",
+      "nhi": {
+        "zh": "AC46588100",
+        "en": "AC46588100"
+      }
+    },
+    {
+      "code": "229",
+      "slug": "product-229",
+      "id": 326,
+      "enId": 2683,
+      "zh": "/drug/%e4%bb%99%e5%8f%b0-%e6%83%a0%e6%ad%a2%e7%97%9b%e5%8a%a0%e5%bc%b7%e9%8c%a0-%e5%b0%8f%e7%9b%92/",
+      "en": "/en/drug/sentai-acetaminophen-caffeine-extra-tablets-small-box/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "95",
+      "slug": "product-95",
+      "id": 324,
+      "enId": 2682,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e8%88%92%e5%96%89%e5%8f%a3%e5%90%ab%e9%8c%a0-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/chia-lin-herbal-throat-lozenges-compound/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "97",
+      "slug": "product-97",
+      "id": 322,
+      "enId": 2681,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e6%bd%b0%e5%8f%af%e8%88%92%e8%86%a0%e5%9b%8a30mg-2/",
+      "en": "/en/drug/chia-lin-lansoprazole-capsules-30mg/",
+      "nhi": {
+        "zh": "AC49547100",
+        "en": "AC49547100"
+      }
+    },
+    {
+      "code": "230",
+      "slug": "product-230",
+      "id": 320,
+      "enId": 2680,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e5%98%89%e8%83%83%e6%a8%82%e8%86%9c%e8%a1%a3%e9%8c%a040mg-2/",
+      "en": "/en/drug/chia-lin-famotidine-film-coated-tablets-40mg-2/",
+      "nhi": {
+        "zh": "A038776100",
+        "en": "A038776100"
+      }
+    },
+    {
+      "code": "202",
+      "slug": "product-202",
+      "id": 318,
+      "enId": 2679,
+      "zh": "/drug/%e8%a1%9b%e9%81%94-%e5%a6%b3%e9%81%94%e6%96%b0%e9%99%b0%e9%81%93%e6%a0%93%e5%8a%91/",
+      "en": "/en/drug/wei-ta-nystatin-vaginal-tablets/",
+      "nhi": {
+        "zh": "AC34585500",
+        "en": "AC34585500"
+      }
+    },
+    {
+      "code": "201",
+      "slug": "product-201",
+      "id": 316,
+      "enId": 2678,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e6%84%9f%e5%86%92%e6%95%88%e8%86%a0%e5%9b%8a-%e8%a4%87%e6%96%b9-2/",
+      "en": "/en/drug/chia-lin-cold-relief-capsules-compound-2/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "96",
+      "slug": "product-96",
+      "id": 314,
+      "enId": 2677,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e4%bd%bf%e9%bc%bb%e6%9c%97%e9%8c%a0-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/chia-lin-pseudoephedrine-carbinoxamine-tablets-compound/",
+      "nhi": {
+        "zh": "A016422100",
+        "en": "A016422100"
+      }
+    },
+    {
+      "code": "193",
+      "slug": "product-193",
+      "id": 312,
+      "enId": 2676,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e8%8d%89%e6%9c%ac%e7%be%8e%e9%ab%94%e8%bc%95%e7%9b%88%e8%86%a0%e5%9b%8a-%e8%a4%87%e6%96%b9-2/",
+      "en": "/en/drug/chia-lin-herbal-slim-capsules-compound-2/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "180",
+      "slug": "product-180",
+      "id": 310,
+      "enId": 2675,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e7%ba%96%e5%a7%bf%e9%8c%a0-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/chia-lin-fiber-slim-tablets-compound/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "181",
+      "slug": "product-181",
+      "id": 308,
+      "enId": 2674,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e6%b4%8b%e8%bb%8a%e5%89%8d%e5%ad%90%e9%ab%98%e7%ba%96%e8%86%a0%e5%9b%8a-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/chia-lin-psyllium-high-fiber-capsules-compound/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "182",
+      "slug": "product-182",
+      "id": 306,
+      "enId": 2673,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e7%9b%8a%e5%80%8d%e9%80%9f%e6%ba%b6%e7%ba%96%e7%b6%ad%e9%8c%a0-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/chia-lin-quick-dissolve-fiber-tablets-compound/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "183",
+      "slug": "product-183",
+      "id": 304,
+      "enId": 2672,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e8%92%9f%e8%92%bb%e9%8c%a01000mg/",
+      "en": "/en/drug/chia-lin-konjac-tablets-1000mg/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "184",
+      "slug": "product-184",
+      "id": 302,
+      "enId": 2671,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e6%a8%82%e9%80%9a%e8%98%86%e8%96%88%e5%be%ae%e7%b2%92%e8%86%a0%e5%9b%8a-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/chia-lin-aloe-microgranule-capsules-compound/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "185",
+      "slug": "product-185",
+      "id": 300,
+      "enId": 2670,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e6%9c%88%e8%a6%8b%e8%8d%89%e6%b2%b9%e8%bb%9f%e8%86%a0%e5%9b%8a-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/chia-lin-evening-primrose-oil-softgels-compound/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "186",
+      "slug": "product-186",
+      "id": 298,
+      "enId": 2669,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e4%ba%9e%e9%ba%bb%e6%b2%b9%e6%b6%b2%e6%99%b6%e8%86%a0%e5%9b%8a-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/chia-lin-flaxseed-oil-softgels-compound/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "187",
+      "slug": "product-187",
+      "id": 296,
+      "enId": 2668,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e6%b7%b1%e6%b5%b7%e9%ad%9a%e6%b2%b9%e8%bb%9f%e8%86%a0%e5%9b%8a-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/chia-lin-fish-oil-softgels-compound/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "188",
+      "slug": "product-188",
+      "id": 294,
+      "enId": 2667,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e7%b4%85%e8%8a%b1%e7%b1%bd%e6%b2%b9%e6%b6%b2%e6%99%b6%e8%86%a0%e5%9b%8a/",
+      "en": "/en/drug/chia-lin-safflower-oil-cla-softgels/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "189",
+      "slug": "product-189",
+      "id": 292,
+      "enId": 2666,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e8%82%89%e9%85%b8%e8%86%a0%e5%9b%8a250mg/",
+      "en": "/en/drug/chia-lin-l-carnitine-capsules-250mg/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "190",
+      "slug": "product-190",
+      "id": 290,
+      "enId": 2665,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e7%94%b2%e6%ae%bc%e7%be%8e%e8%86%a0%e5%9b%8a-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/chia-lin-chitosan-capsules-compound/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "191",
+      "slug": "product-191",
+      "id": 288,
+      "enId": 2664,
+      "zh": "/drug/%e7%9a%87%e4%bd%b3-%e4%bd%b3%e7%88%be%e5%a7%bf%e8%86%a0%e5%9b%8a120mg/",
+      "en": "/en/drug/huang-chia-orlistat-capsules-120mg/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "192",
+      "slug": "product-192",
+      "id": 286,
+      "enId": 2663,
+      "zh": "/drug/%e6%ba%ab%e5%a3%ab%e9%a0%93-%e6%ad%90%e7%ba%96%e8%86%a0%e5%9b%8a60mg/",
+      "en": "/en/drug/winston-orlistat-capsules-60mg/",
+      "nhi": {
+        "zh": "AC05716700",
+        "en": "AC05716700"
+      }
+    },
+    {
+      "code": "92",
+      "slug": "product-92",
+      "id": 284,
+      "enId": 2662,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e8%8d%89%e6%9c%ac%e7%be%8e%e9%ab%94%e8%bc%95%e7%9b%88%e8%86%a0%e5%9b%8a-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/chia-lin-herbal-slim-capsules-compound/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "195",
+      "slug": "product-195",
+      "id": 282,
+      "enId": 2661,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e5%84%aa%e7%ba%96%e9%ba%97%e8%86%a0%e5%9b%8a-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/chia-lin-slim-fiber-capsules-compound/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "196",
+      "slug": "product-196",
+      "id": 280,
+      "enId": 2660,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e7%b6%a0%e8%8c%b6%e6%8a%bd%e5%87%ba%e7%89%a9%e8%86%a0%e5%9b%8a450mg/",
+      "en": "/en/drug/chia-lin-green-tea-extract-capsules-450mg/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "91",
+      "slug": "product-91",
+      "id": 278,
+      "enId": 2659,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e9%85%b5%e6%af%8d%e8%83%9c%e5%a4%aa%e7%87%83%e8%84%82%e7%8f%a0%e5%85%89%e8%86%9c%e8%a1%a3%e9%8c%a0/",
+      "en": "/en/drug/chia-lin-yeast-peptide-film-coated-tablets/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "197",
+      "slug": "product-197",
+      "id": 276,
+      "enId": 2658,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e5%a6%8d%e5%b8%8c%e8%86%a0%e5%9b%8a-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/chia-lin-citrus-extract-capsules-compound/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "198",
+      "slug": "product-198",
+      "id": 274,
+      "enId": 2657,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e8%97%a4%e9%bb%83%e6%9e%9c%e8%86%a0%e5%9b%8a500mg/",
+      "en": "/en/drug/chia-lin-garcinia-cambogia-capsules-500mg/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "199",
+      "slug": "product-199",
+      "id": 272,
+      "enId": 2656,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e6%9c%89%e6%a9%9f%e7%a1%8c%e8%86%a0%e5%9b%8a-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/chia-lin-organic-chromium-capsules-compound/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "90",
+      "slug": "product-90",
+      "id": 270,
+      "enId": 2655,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e9%86%a3%e7%a9%a9%e8%8b%a6%e7%93%9c%e8%83%9c%e8%82%bdex%e8%a4%87%e6%96%b9%e8%86%a0%e5%9b%8a/",
+      "en": "/en/drug/chia-lin-bitter-melon-peptide-ex-capsules-compound/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "200",
+      "slug": "product-200",
+      "id": 268,
+      "enId": 2654,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e9%9d%9b%e7%b4%ab%e9%8c%a0-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/chia-lin-white-kidney-bean-tablets-compound-dian-zi/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "179",
+      "slug": "product-179",
+      "id": 266,
+      "enId": 2653,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e7%b1%b3%e8%bd%89%e9%8c%a0-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/chia-lin-white-kidney-bean-tablets-compound-mi-zhuan/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "178",
+      "slug": "product-178",
+      "id": 264,
+      "enId": 2652,
+      "zh": "/drug/%e5%be%b7%e5%b1%b1-%e8%8f%b2%e6%af%94%e8%97%a5%e8%86%a0%e5%b8%8340mg/",
+      "en": "/en/drug/te-shan-flurbiprofen-patches-40mg/",
+      "nhi": {
+        "zh": "AC43493345",
+        "en": "AC43493345"
+      }
+    },
+    {
+      "code": "177",
+      "slug": "product-177",
+      "id": 262,
+      "enId": 2651,
+      "zh": "/drug/%e5%b0%8f%e8%97%a5%e7%9b%923gm-5gm-10gm/",
+      "en": "/en/drug/pill-jars-3g-5g-10g/",
+      "nhi": {
+        "zh": "",
+        "en": ""
+      }
+    },
+    {
+      "code": "176",
+      "slug": "product-176",
+      "id": 260,
+      "enId": 2650,
+      "zh": "/drug/%e5%b2%b3%e7%94%9f-%e9%98%bf%e6%96%af%e5%b7%b4%e7%94%9c%e7%b4%b0%e9%a1%86%e7%b2%92%e7%b3%96%e7%b2%89/",
+      "en": "/en/drug/yueh-sheng-aspartame-fine-granule-sweetener/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "175",
+      "slug": "product-175",
+      "id": 258,
+      "enId": 2649,
+      "zh": "/drug/%e4%bb%99%e5%8f%b0-%e8%8d%89%e8%8e%93%e7%b3%96%e6%bc%bf/",
+      "en": "/en/drug/sentai-strawberry-syrup/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "174",
+      "slug": "product-174",
+      "id": 256,
+      "enId": 2648,
+      "zh": "/drug/%e8%a1%9b%e9%81%94-%e4%bf%9d%e7%a2%98%e5%a4%96%e7%94%a8%e6%b6%b2100mg/",
+      "en": "/en/drug/wei-ta-povidone-iodine-topical-solution-100mg/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "173",
+      "slug": "product-173",
+      "id": 254,
+      "enId": 2647,
+      "zh": "/drug/%e4%bb%99%e5%8f%b0-%e8%b6%b3%e9%bb%b4%e8%88%92%e4%b9%b3%e8%86%8f10mg/",
+      "en": "/en/drug/sentai-terbinafine-cream-10mg/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "172",
+      "slug": "product-172",
+      "id": 252,
+      "enId": 2646,
+      "zh": "/drug/%e4%bb%99%e5%8f%b0-%e5%84%aa%e9%ab%ae%e9%ba%97%e6%b4%97%e9%ab%ae%e7%b2%be2/",
+      "en": "/en/drug/sentai-ketoconazole-shampoo-2/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "171",
+      "slug": "product-171",
+      "id": 250,
+      "enId": 2645,
+      "zh": "/drug/%e4%bb%99%e5%8f%b0-%e6%b0%a7%e5%8c%96%e9%8b%85%e7%9b%8a%e8%86%9a%e8%86%8f/",
+      "en": "/en/drug/sentai-zinc-oxide-ointment/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "89",
+      "slug": "product-89",
+      "id": 248,
+      "enId": 2644,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e6%8a%91%e9%bb%b4%e8%88%92%e4%b9%b3%e8%86%8f-%e8%a4%87%e6%96%b9%e6%96%b0%e5%9b%9b%e8%81%af/",
+      "en": "/en/drug/chia-lin-antifungal-cream-compound-new-four-in-one/",
+      "nhi": {
+        "zh": "AC58828338 /  無",
+        "en": "AC58828338 / None"
+      }
+    },
+    {
+      "code": "170",
+      "slug": "product-170",
+      "id": 246,
+      "enId": 2643,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e5%98%89%e8%81%af%e4%b9%b3%e8%86%8f-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/chia-lin-four-in-one-cream-compound/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "169",
+      "slug": "product-169",
+      "id": 244,
+      "enId": 2642,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e5%ae%89%e6%96%bd%e5%85%8b%e5%8f%a3%e5%85%a7%e8%86%8f1/",
+      "en": "/en/drug/chia-lin-triamcinolone-acetonide-oral-paste-1/",
+      "nhi": {
+        "zh": "6g-AC36858423",
+        "en": "6g-AC36858423"
+      }
+    },
+    {
+      "code": "88",
+      "slug": "product-88",
+      "id": 242,
+      "enId": 2641,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e5%96%9c%e5%ae%89%e7%a6%8f%e5%85%8b%e8%86%a0%e5%9b%8a250mg/",
+      "en": "/en/drug/chia-lin-thiamphenicol-capsules-250mg/",
+      "nhi": {
+        "zh": "AC24374100",
+        "en": "AC24374100"
+      }
+    },
+    {
+      "code": "166",
+      "slug": "product-166",
+      "id": 240,
+      "enId": 2640,
+      "zh": "/drug/%e6%a5%8a%e6%a3%ae-%e9%81%a9%e6%92%b2%e8%ab%be%e8%86%a0%e5%9b%8a100mg/",
+      "en": "/en/drug/janssen-itraconazole-capsules-100mg/",
+      "nhi": {
+        "zh": "BC22816100",
+        "en": "BC22816100"
+      }
+    },
+    {
+      "code": "167",
+      "slug": "product-167",
+      "id": 238,
+      "enId": 2639,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e5%85%8b%e9%bb%b4%e6%98%9f%e9%8c%a0500mg/",
+      "en": "/en/drug/chia-lin-griseofulvin-tablets-500mg/",
+      "nhi": {
+        "zh": "AC25159100",
+        "en": "AC25159100"
+      }
+    },
+    {
+      "code": "168",
+      "slug": "product-168",
+      "id": 236,
+      "enId": 2638,
+      "zh": "/drug/%e6%b1%8e%e7%94%9f-%e5%85%8b%e8%8f%8c%e9%8c%a0-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/fan-sheng-trimethoprim-sulfamethoxazole-tablets-compound/",
+      "nhi": {
+        "zh": "AC26073100",
+        "en": "AC26073100"
+      }
+    },
+    {
+      "code": "165",
+      "slug": "product-165",
+      "id": 234,
+      "enId": 2637,
+      "zh": "/drug/%e6%98%8e%e5%be%b7-%e6%80%a1%e5%ab%9d%e9%8c%a0250mg/",
+      "en": "/en/drug/ming-te-metronidazole-tablets-250mg/",
+      "nhi": {
+        "zh": "AC12318100",
+        "en": "AC12318100"
+      }
+    },
+    {
+      "code": "163",
+      "slug": "product-163",
+      "id": 232,
+      "enId": 2636,
+      "zh": "/drug/%e6%b1%8e%e7%94%9f-%e9%80%9f%e8%8f%af%e6%9e%97%e6%b3%a8%e5%b0%84%e5%8a%911gm/",
+      "en": "/en/drug/fan-sheng-cefazolin-injection-1g/",
+      "nhi": {
+        "zh": "AC42714209",
+        "en": "AC42714209"
+      }
+    },
+    {
+      "code": "164",
+      "slug": "product-164",
+      "id": 230,
+      "enId": 2635,
+      "zh": "/drug/%e6%b1%8e%e7%94%9f-%e6%b1%8e%e5%8a%9b%e9%bb%b4%e7%b4%a0%e8%86%a0%e5%9b%8a250mg/",
+      "en": "/en/drug/fan-sheng-cephalexin-capsules-250mg/",
+      "nhi": {
+        "zh": "AC05446100",
+        "en": "AC05446100"
+      }
+    },
+    {
+      "code": "247",
+      "slug": "product-247",
+      "id": 228,
+      "enId": 2634,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e5%be%97%e5%9f%ba%e9%bb%b4%e7%b4%a0%e8%86%a0%e5%9b%8a100mg/",
+      "en": "/en/drug/chia-lin-doxycycline-capsules-100mg/",
+      "nhi": {
+        "zh": "",
+        "en": ""
+      }
+    },
+    {
+      "code": "87",
+      "slug": "product-87",
+      "id": 226,
+      "enId": 2633,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e7%94%b2%e7%8b%80%e8%85%ba%e9%8c%a064mg/",
+      "en": "/en/drug/chia-lin-thyroid-tablets-64mg/",
+      "nhi": {
+        "zh": "AC59818100",
+        "en": "AC59818100"
+      }
+    },
+    {
+      "code": "162",
+      "slug": "product-162",
+      "id": 224,
+      "enId": 2632,
+      "zh": "/drug/%e7%a6%8f%e5%85%83-%e7%a7%8b%e6%b0%b4%e4%bb%99%e9%b9%bc%e9%8c%a00-5mg/",
+      "en": "/en/drug/fu-yuan-colchicine-tablets-0-5mg/",
+      "nhi": {
+        "zh": "AC48749100",
+        "en": "AC48749100"
+      }
+    },
+    {
+      "code": "161",
+      "slug": "product-161",
+      "id": 222,
+      "enId": 2631,
+      "zh": "/drug/%e5%8d%81%e5%85%a8-%e5%85%8b%e9%86%a3%e9%8c%a0500mg/",
+      "en": "/en/drug/shih-chuan-metformin-tablets-500mg/",
+      "nhi": {
+        "zh": "AC363491G0",
+        "en": "AC363491G0"
+      }
+    },
+    {
+      "code": "157",
+      "slug": "product-157",
+      "id": 220,
+      "enId": 2630,
+      "zh": "/drug/%e6%96%b0%e5%96%9c-%e8%b2%9d%e4%bb%96%e6%9d%be%e9%8c%a00-5mg/",
+      "en": "/en/drug/hsin-hsi-betamethasone-tablets-0-5mg/",
+      "nhi": {
+        "zh": "AC11168100",
+        "en": "AC11168100"
+      }
+    },
+    {
+      "code": "158",
+      "slug": "product-158",
+      "id": 218,
+      "enId": 2629,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e5%80%8d%e5%be%97%e9%81%a9%e5%af%a7%e9%8c%a05mg/",
+      "en": "/en/drug/chia-lin-prednisolone-tablets-5mg/",
+      "nhi": {
+        "zh": "AC41905100",
+        "en": "AC41905100"
+      }
+    },
+    {
+      "code": "159",
+      "slug": "product-159",
+      "id": 216,
+      "enId": 2628,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e7%be%8e%e5%8a%9b%e9%8c%a04mg/",
+      "en": "/en/drug/chia-lin-methylprednisolone-tablets-4mg/",
+      "nhi": {
+        "zh": "AC58821100",
+        "en": "AC58821100"
+      }
+    },
+    {
+      "code": "160",
+      "slug": "product-160",
+      "id": 214,
+      "enId": 2627,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e7%9a%84%e5%89%8e%e7%be%8e%e5%89%8e%e6%9d%be0-75mg/",
+      "en": "/en/drug/chia-lin-dexamethasone-tablets-0-75mg/",
+      "nhi": {
+        "zh": "AC16496100",
+        "en": "AC16496100"
+      }
+    },
+    {
+      "code": "156",
+      "slug": "product-156",
+      "id": 212,
+      "enId": 2626,
+      "zh": "/drug/%e4%bb%99%e5%8f%b0-%e5%8a%9b%e5%85%8b%e8%83%bd%e9%8c%a00-5mg/",
+      "en": "/en/drug/sentai-dexamethasone-tablets-0-5mg/",
+      "nhi": {
+        "zh": "NC13093100",
+        "en": "NC13093100"
+      }
+    },
+    {
+      "code": "155",
+      "slug": "product-155",
+      "id": 210,
+      "enId": 2625,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e5%9b%ba%e8%80%8c%e5%ba%b7%e8%86%a0%e5%9b%8a25mg/",
+      "en": "/en/drug/chia-lin-wild-yam-dhea-capsules-25mg/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "154",
+      "slug": "product-154",
+      "id": 208,
+      "enId": 2624,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e7%b6%ad%e4%bb%96%e5%91%bde%e8%86%9c%e8%a1%a3%e9%8c%a016-8mg/",
+      "en": "/en/drug/chia-lin-vitamin-e-film-coated-tablets-16-8mg/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "153",
+      "slug": "product-153",
+      "id": 206,
+      "enId": 2623,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e7%b6%ad%e7%94%9f%e7%b4%a0c%e8%86%9c%e8%a1%a3%e9%8c%a0200mg/",
+      "en": "/en/drug/chia-lin-vitamin-c-film-coated-tablets-200mg/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "85",
+      "slug": "product-85",
+      "id": 204,
+      "enId": 2622,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e7%84%a1%e7%b3%96%e7%b6%ad%e4%bb%96%e5%91%bdc%e9%8c%a0500mg/",
+      "en": "/en/drug/chia-lin-sugar-free-vitamin-c-tablets-500mg/",
+      "nhi": {
+        "zh": "",
+        "en": ""
+      }
+    },
+    {
+      "code": "151",
+      "slug": "product-151",
+      "id": 202,
+      "enId": 2621,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e7%b6%ad%e4%bb%96%e5%91%bdc%e9%8c%a0500mg/",
+      "en": "/en/drug/chia-lin-vitamin-c-tablets-500mg/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "150",
+      "slug": "product-150",
+      "id": 200,
+      "enId": 2620,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e7%be%8e%e5%a6%8dc%e8%86%9c%e8%a1%a3%e9%8c%a01000mg/",
+      "en": "/en/drug/chia-lin-vitamin-c-film-coated-tablets-1000mg/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "149",
+      "slug": "product-149",
+      "id": 198,
+      "enId": 2619,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e8%b3%9c%e7%88%be%e8%98%87%e8%86%a0%e5%9b%8a-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/chia-lin-caffeine-vitamin-b-capsules-compound/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "148",
+      "slug": "product-148",
+      "id": 196,
+      "enId": 2618,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e5%98%89%e9%a3%9b%e5%9b%a0%e9%8c%a0-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/chia-lin-caffeine-vitamin-b1-tablets-compound/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "147",
+      "slug": "product-147",
+      "id": 194,
+      "enId": 2617,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e5%bf%85%e5%ba%b7%e7%b3%96%e8%a1%a3%e9%8c%a0/",
+      "en": "/en/drug/chia-lin-vitamin-b-sugar-coated-tablets-bi-kang/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "146",
+      "slug": "product-146",
+      "id": 192,
+      "enId": 2616,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e7%b6%ad%e4%bb%96%e5%91%bdb%e7%be%a4%e8%86%9c%e8%a1%a3%e9%8c%a0/",
+      "en": "/en/drug/chia-lin-vitamin-b-complex-film-coated-tablets/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "145",
+      "slug": "product-145",
+      "id": 190,
+      "enId": 2615,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e8%a4%87%e6%96%b9%e7%b6%ad%e4%bb%96%e5%91%bd%e9%8c%a0-%e8%a3%b8%e9%8c%a0/",
+      "en": "/en/drug/chia-lin-vitamin-b-complex-tablets-uncoated/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "144",
+      "slug": "product-144",
+      "id": 188,
+      "enId": 2614,
+      "zh": "/drug/%e5%af%b6%e9%bd%a1-%e9%96%8b%e6%81%a9%e9%81%94%e5%91%bd%e8%86%a0%e5%9b%8a-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/pou-ling-vitamin-b1-b6-b12-capsules-compound/",
+      "nhi": {
+        "zh": "AC140251G0",
+        "en": "AC140251G0"
+      }
+    },
+    {
+      "code": "86",
+      "slug": "product-86",
+      "id": 186,
+      "enId": 2613,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e6%84%9b%e5%88%a9%e4%bb%96%e5%91%bd%e7%b3%96%e8%a1%a3%e9%8c%a0/",
+      "en": "/en/drug/chia-lin-vitamin-b-sugar-coated-tablets/",
+      "nhi": {
+        "zh": "",
+        "en": ""
+      }
+    },
+    {
+      "code": "143",
+      "slug": "product-143",
+      "id": 184,
+      "enId": 2612,
+      "zh": "/drug/%e5%af%8c%e7%94%9f-%e5%8a%9b%e5%af%8c%e9%81%94%e7%b3%96%e8%a1%a3%e9%8c%a0-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/fu-sheng-liver-support-sugar-coated-tablets-compound/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "142",
+      "slug": "product-142",
+      "id": 182,
+      "enId": 2611,
+      "zh": "/drug/%e5%98%89%e6%9e%97-22%e7%a8%ae%e7%b6%9c%e5%90%88%e7%87%9f%e9%a4%8a%e7%b4%a0%e8%86%9c%e8%a1%a3%e9%8c%a0/",
+      "en": "/en/drug/chia-lin-22-nutrient-multivitamin-film-coated-tablets/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "141",
+      "slug": "product-141",
+      "id": 180,
+      "enId": 2610,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e7%b6%9c%e5%90%88%e7%b6%ad%e4%bb%96%e5%91%bd26%e7%b3%96%e8%a1%a3%e9%8c%a0/",
+      "en": "/en/drug/chia-lin-multivitamin-26-sugar-coated-tablets/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "243",
+      "slug": "product-243",
+      "id": 178,
+      "enId": 2609,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e9%8b%85%e8%a3%9c%e9%8c%a0-%e8%91%a1%e8%90%84%e9%85%b8%e9%8b%8510mg/",
+      "en": "/en/drug/chia-lin-zinc-gluconate-tablets-10mg/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "140",
+      "slug": "product-140",
+      "id": 176,
+      "enId": 2608,
+      "zh": "/drug/%e6%98%8e%e5%be%b7-%e5%af%b6%e8%82%9d150mg/",
+      "en": "/en/drug/ming-te-silymarin-capsules-150mg/",
+      "nhi": {
+        "zh": "AC37876100",
+        "en": "AC37876100"
+      }
+    },
+    {
+      "code": "139",
+      "slug": "product-139",
+      "id": 174,
+      "enId": 2607,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e8%b3%bd%e8%ab%be%e8%86%9c%e8%a1%a3%e9%8c%a012mg/",
+      "en": "/en/drug/chia-lin-sennosides-film-coated-tablets-12mg/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "138",
+      "slug": "product-138",
+      "id": 172,
+      "enId": 2606,
+      "zh": "/drug/%e7%a6%8f%e5%85%83-%e6%98%93%e7%98%bc%e9%8e%ae%e9%8c%a02mg/",
+      "en": "/en/drug/fu-yuan-loperamide-tablets-2mg/",
+      "nhi": {
+        "zh": "AC20849100",
+        "en": "AC20849100"
+      }
+    },
+    {
+      "code": "84",
+      "slug": "product-84",
+      "id": 170,
+      "enId": 2605,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e6%a0%bc%e6%80%9d%e5%ba%b7%e9%8c%a040mg/",
+      "en": "/en/drug/chia-lin-dimethylpolysiloxane-tablets-40mg/",
+      "nhi": {
+        "zh": "A009255100",
+        "en": "A009255100"
+      }
+    },
+    {
+      "code": "137",
+      "slug": "product-137",
+      "id": 168,
+      "enId": 2604,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e6%a8%82%e5%90%90%e5%af%a7%e9%8c%a010mg/",
+      "en": "/en/drug/chia-lin-domperidone-tablets-10mg/",
+      "nhi": {
+        "zh": "AC33971100",
+        "en": "AC33971100"
+      }
+    },
+    {
+      "code": "83",
+      "slug": "product-83",
+      "id": 166,
+      "enId": 2603,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e5%ae%89%e8%83%83%e5%af%a7%e9%8c%a0500mg/",
+      "en": "/en/drug/chia-lin-sucralfate-tablets-500mg/",
+      "nhi": {
+        "zh": "AC36480100",
+        "en": "AC36480100"
+      }
+    },
+    {
+      "code": "135",
+      "slug": "product-135",
+      "id": 162,
+      "enId": 2602,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e8%83%83%e4%bf%9d%e9%8c%a0400mg/",
+      "en": "/en/drug/chia-lin-cimetidine-tablets-400mg/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "134",
+      "slug": "product-134",
+      "id": 160,
+      "enId": 2601,
+      "zh": "/drug/%e4%bb%99%e5%8f%b0-%e5%96%9c%e7%be%8e%e6%b7%a8%e9%8c%a0400mg/",
+      "en": "/en/drug/sentai-cimetidine-tablets-400mg/",
+      "nhi": {
+        "zh": "AC59695100",
+        "en": "AC59695100"
+      }
+    },
+    {
+      "code": "133",
+      "slug": "product-133",
+      "id": 158,
+      "enId": 2600,
+      "zh": "/drug/%e4%bb%99%e5%8f%b0-%e5%96%9c%e7%be%8e%e6%b7%a8%e9%8c%a0200mg/",
+      "en": "/en/drug/sentai-cimetidine-tablets-200mg/",
+      "nhi": {
+        "zh": "AC39683100",
+        "en": "AC39683100"
+      }
+    },
+    {
+      "code": "82",
+      "slug": "product-82",
+      "id": 156,
+      "enId": 2599,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e6%a8%82%e7%9b%8a%e8%83%83%e9%8c%a0200mg/",
+      "en": "/en/drug/chia-lin-cimetidine-tablets-200mg/",
+      "nhi": {
+        "zh": "AC22190100",
+        "en": "AC22190100"
+      }
+    },
+    {
+      "code": "132",
+      "slug": "product-132",
+      "id": 154,
+      "enId": 2598,
+      "zh": "/drug/%e5%af%8c%e7%94%9f-%e5%81%a5%e5%af%b6%e9%8c%a0-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/fu-sheng-herbal-stomach-tablets-compound/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "131",
+      "slug": "product-131",
+      "id": 152,
+      "enId": 2597,
+      "zh": "/drug/%e4%bb%99%e5%8f%b0-%e8%83%83%e4%bd%b3%e5%af%a7%e9%8c%a010mg/",
+      "en": "/en/drug/sentai-oxethazaine-tablets-10mg/",
+      "nhi": {
+        "zh": "AC37519100",
+        "en": "AC37519100"
+      }
+    },
+    {
+      "code": "80",
+      "slug": "product-80",
+      "id": 150,
+      "enId": 2596,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e5%a5%a7%e6%92%92%e5%af%a7%e9%8c%a0-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/chia-lin-oxethazaine-tablets-compound/",
+      "nhi": {
+        "zh": "AC20291100",
+        "en": "AC20291100"
+      }
+    },
+    {
+      "code": "81",
+      "slug": "product-81",
+      "id": 148,
+      "enId": 2595,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e5%98%89%e8%83%83%e6%a8%82%e8%86%9c%e8%a1%a3%e9%8c%a040mg/",
+      "en": "/en/drug/chia-lin-famotidine-film-coated-tablets-40mg/",
+      "nhi": {
+        "zh": "A038776100",
+        "en": "A038776100"
+      }
+    },
+    {
+      "code": "130",
+      "slug": "product-130",
+      "id": 146,
+      "enId": 2594,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e5%98%89%e8%83%83%e6%a8%82%e8%86%9c%e8%a1%a3%e9%8c%a020mg/",
+      "en": "/en/drug/chia-lin-famotidine-film-coated-tablets-20mg/",
+      "nhi": {
+        "zh": "AC40196100",
+        "en": "AC40196100"
+      }
+    },
+    {
+      "code": "129",
+      "slug": "product-129",
+      "id": 144,
+      "enId": 2593,
+      "zh": "/drug/%e7%a6%8f%e5%85%83-%e5%be%97%e9%81%94%e6%81%af%e7%b3%96%e8%a1%a3%e9%8c%a010mg/",
+      "en": "/en/drug/fu-yuan-scopolamine-sugar-coated-tablets-10mg/",
+      "nhi": {
+        "zh": "AC07944100",
+        "en": "AC07944100"
+      }
+    },
+    {
+      "code": "79",
+      "slug": "product-79",
+      "id": 142,
+      "enId": 2592,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e5%93%ba%e9%a0%86%e7%97%9b%e7%b3%96%e8%a1%a3%e9%8c%a010mg/",
+      "en": "/en/drug/chia-lin-scopolamine-butylbromide-sugar-coated-tablets-10mg/",
+      "nhi": {
+        "zh": "AC06236100",
+        "en": "AC06236100"
+      }
+    },
+    {
+      "code": "128",
+      "slug": "product-128",
+      "id": 140,
+      "enId": 2591,
+      "zh": "/drug/%e5%af%8c%e7%94%9f-%e5%82%b3%e7%be%8e%e9%85%b8%e9%8c%a0500mg/",
+      "en": "/en/drug/fu-sheng-tranexamic-acid-tablets-500mg/",
+      "nhi": {
+        "zh": "AC26093100",
+        "en": "AC26093100"
+      }
+    },
+    {
+      "code": "127",
+      "slug": "product-127",
+      "id": 138,
+      "enId": 2590,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e6%b2%bb%e8%a1%80%e5%af%a7%e8%86%a0%e5%9b%8a250mg/",
+      "en": "/en/drug/chia-lin-tranexamic-acid-capsules-250mg/",
+      "nhi": {
+        "zh": "AC32579100",
+        "en": "AC32579100"
+      }
+    },
+    {
+      "code": "78",
+      "slug": "product-78",
+      "id": 136,
+      "enId": 2589,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e5%84%aa%e5%88%a9%e5%ba%b7%e8%86%9c%e8%a1%a3%e9%8c%a050mg/",
+      "en": "/en/drug/chia-lin-nicametate-citrate-film-coated-tablets-50mg/",
+      "nhi": {
+        "zh": "AC34608100",
+        "en": "AC34608100"
+      }
+    },
+    {
+      "code": "126",
+      "slug": "product-126",
+      "id": 134,
+      "enId": 2588,
+      "zh": "/drug/%e4%bb%99%e5%8f%b0-%e6%b2%bb%e6%9a%88%e9%8c%a025mg/",
+      "en": "/en/drug/sentai-diphenidol-tablets-25mg/",
+      "nhi": {
+        "zh": "AC40171100",
+        "en": "AC40171100"
+      }
+    },
+    {
+      "code": "124",
+      "slug": "product-124",
+      "id": 132,
+      "enId": 2587,
+      "zh": "/drug/%e9%99%bd%e7%94%9f-%e4%bd%bf%e6%b4%9b%e5%88%a9%e9%80%9a%e9%8c%a025mg/",
+      "en": "/en/drug/yang-sheng-spironolactone-tablets-25mg/",
+      "nhi": {
+        "zh": "AC25965100",
+        "en": "AC25965100"
+      }
+    },
+    {
+      "code": "77",
+      "slug": "product-77",
+      "id": 130,
+      "enId": 2586,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e8%98%87%e6%8b%89%e9%80%9a%e9%8c%a025mg/",
+      "en": "/en/drug/chia-lin-spironolactone-tablets-25mg/",
+      "nhi": {
+        "zh": "AC14015100",
+        "en": "AC14015100"
+      }
+    },
+    {
+      "code": "123",
+      "slug": "product-123",
+      "id": 128,
+      "enId": 2585,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e5%96%98%e6%9c%8d%e5%88%a9%e5%af%a7%e9%8c%a02mg/",
+      "en": "/en/drug/chia-lin-salbutamol-tablets-2mg/",
+      "nhi": {
+        "zh": "AC20854100",
+        "en": "AC20854100"
+      }
+    },
+    {
+      "code": "122",
+      "slug": "product-122",
+      "id": 126,
+      "enId": 2584,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e5%96%98%e5%bf%85%e5%af%a7%e9%8c%a02-5mg/",
+      "en": "/en/drug/chia-lin-fenoterol-tablets-2-5mg/",
+      "nhi": {
+        "zh": "AC34541100",
+        "en": "AC34541100"
+      }
+    },
+    {
+      "code": "75",
+      "slug": "product-75",
+      "id": 124,
+      "enId": 2583,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e8%88%92%e5%92%b3%e9%8c%a050mg/",
+      "en": "/en/drug/chia-lin-eprazinone-tablets-50mg/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "121",
+      "slug": "product-121",
+      "id": 122,
+      "enId": 2582,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e9%b9%bd%e9%85%b8%e7%94%b2%e5%9f%ba%e9%ba%bb%e9%bb%83%e9%b9%bc%e9%8c%a025mg-%e6%b5%81%e5%90%91/",
+      "en": "/en/drug/chia-lin-dl-methylephedrine-hcl-tablets-25mg-tracked/",
+      "nhi": {
+        "zh": "AC20832100",
+        "en": "AC20832100"
+      }
+    },
+    {
+      "code": "76",
+      "slug": "product-76",
+      "id": 120,
+      "enId": 2581,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e7%be%8e%e6%ad%a2%e5%92%b3%e8%86%a0%e5%9b%8a-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/chia-lin-dextromethorphan-cough-capsules-compound/",
+      "nhi": {
+        "zh": "AC38357100",
+        "en": "AC38357100"
+      }
+    },
+    {
+      "code": "120",
+      "slug": "product-120",
+      "id": 118,
+      "enId": 2580,
+      "zh": "/drug/%e7%a6%8f%e5%85%83-%e6%b2%bb%e5%92%b3%e9%8c%a030mg/",
+      "en": "/en/drug/fu-yuan-dextromethorphan-tablets-30mg/",
+      "nhi": {
+        "zh": "AC11317100",
+        "en": "AC11317100"
+      }
+    },
+    {
+      "code": "119",
+      "slug": "product-119",
+      "id": 116,
+      "enId": 2579,
+      "zh": "/drug/%e6%8c%af%e8%b2%bf-%e5%85%8d%e6%b6%95%e8%86%a0%e5%9b%8a-%e8%a4%87%e6%96%b9-%e6%b5%81%e5%90%91/",
+      "en": "/en/drug/chen-mao-nasal-relief-capsules-compound-tracked/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "118",
+      "slug": "product-118",
+      "id": 114,
+      "enId": 2578,
+      "zh": "/drug/%e6%96%b0%e8%b1%90-%e6%9c%8d%e8%88%92%e5%92%b3%e8%86%a0%e5%9b%8a-%e6%b5%81%e5%90%91/",
+      "en": "/en/drug/hsin-feng-cough-relief-capsules-tracked/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "117",
+      "slug": "product-117",
+      "id": 112,
+      "enId": 2577,
+      "zh": "/drug/%e4%bb%99%e5%8f%b0-%e7%90%86%e6%84%9f%e5%86%92%e8%86%a0%e5%9b%8a/",
+      "en": "/en/drug/sentai-cold-relief-capsules/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "74",
+      "slug": "product-74",
+      "id": 110,
+      "enId": 2576,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e6%84%9f%e5%86%92%e6%95%88%e8%86%a0%e5%9b%8a-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/chia-lin-cold-relief-capsules-compound/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "116",
+      "slug": "product-116",
+      "id": 108,
+      "enId": 2575,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e8%88%92%e9%bc%bb%e9%a2%a8%e9%8c%a0-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/chia-lin-phenylephrine-chlorpheniramine-tablets-compound/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "73",
+      "slug": "product-73",
+      "id": 106,
+      "enId": 2574,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e4%b8%bb%e9%bc%bb%e5%af%a7%e8%86%a0%e5%9b%8a-%e8%a4%87%e6%96%b9-%e6%b5%81%e5%90%91/",
+      "en": "/en/drug/chia-lin-nasal-decongestant-capsules-compound-tracked/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "115",
+      "slug": "product-115",
+      "id": 104,
+      "enId": 2573,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e5%ae%89%e9%bc%bb%e5%ba%b7%e9%8c%a0-%e8%a4%87%e6%96%b9-%e6%b5%81%e5%90%91/",
+      "en": "/en/drug/chia-lin-pseudoephedrine-carbinoxamine-tablets-4mg-compound-tracked/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "114",
+      "slug": "product-114",
+      "id": 102,
+      "enId": 2572,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e4%bd%bf%e9%bc%bb%e6%9c%97%e9%8c%a0-%e8%a4%87%e6%96%b9-%e6%b5%81%e5%90%91/",
+      "en": "/en/drug/chia-lin-pseudoephedrine-carbinoxamine-tablets-compound-tracked/",
+      "nhi": {
+        "zh": "A016422100",
+        "en": "A016422100"
+      }
+    },
+    {
+      "code": "111",
+      "slug": "product-111",
+      "id": 100,
+      "enId": 2571,
+      "zh": "/drug/%e8%8f%af%e7%9b%9b%e9%a0%93-%e5%96%9c%e6%b4%9b%e6%95%8f%e7%b3%96%e6%bc%bf/",
+      "en": "/en/drug/washington-cyproheptadine-syrup/",
+      "nhi": {
+        "zh": "AC39609151",
+        "en": "AC39609151"
+      }
+    },
+    {
+      "code": "112",
+      "slug": "product-112",
+      "id": 98,
+      "enId": 2570,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e7%9b%8a%e8%86%9a%e5%81%a5%e9%8c%a0-%e8%a4%87%e6%96%b9h/",
+      "en": "/en/drug/chia-lin-chlorpheniramine-vitamin-b-tablets-compound-h/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "113",
+      "slug": "product-113",
+      "id": 96,
+      "enId": 2569,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e5%bf%ab%e5%85%8b%e6%95%8f%e9%8c%a05mg/",
+      "en": "/en/drug/chia-lin-mequitazine-tablets-5mg/",
+      "nhi": {
+        "zh": "AC42965100",
+        "en": "AC42965100"
+      }
+    },
+    {
+      "code": "110",
+      "slug": "product-110",
+      "id": 94,
+      "enId": 2568,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e5%b8%83%e5%85%8b%e5%88%a9%e5%95%b6%e9%8c%a025mg/",
+      "en": "/en/drug/chia-lin-buclizine-tablets-25mg/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "72",
+      "slug": "product-72",
+      "id": 92,
+      "enId": 2567,
+      "zh": "/drug/%e8%8f%af%e7%90%b3-%e4%bc%8f%e7%ad%8b%e5%af%a7%e8%86%a0%e5%9b%8a-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/hua-lin-acetaminophen-chlorzoxazone-capsules-compound/",
+      "nhi": {
+        "zh": "AC10204100",
+        "en": "AC10204100"
+      }
+    },
+    {
+      "code": "109",
+      "slug": "product-109",
+      "id": 90,
+      "enId": 2566,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e6%82%85%e8%82%8c%e5%ae%9a%e9%8c%a0200mg/",
+      "en": "/en/drug/chia-lin-chlorzoxazone-tablets-200mg/",
+      "nhi": {
+        "zh": "AC21514100",
+        "en": "AC21514100"
+      }
+    },
+    {
+      "code": "71",
+      "slug": "product-71",
+      "id": 88,
+      "enId": 2565,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e5%8e%bb%e7%82%8e%e9%85%b5%e7%b4%a0%e9%8c%a090mg/",
+      "en": "/en/drug/chia-lin-lysozyme-chloride-tablets-90mg/",
+      "nhi": {
+        "zh": "AC59405100",
+        "en": "AC59405100"
+      }
+    },
+    {
+      "code": "108",
+      "slug": "product-108",
+      "id": 86,
+      "enId": 2564,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e5%8e%bb%e7%82%8e%e8%85%ab%e9%8c%a050mg/",
+      "en": "/en/drug/chia-lin-lysozyme-chloride-tablets-50mg/",
+      "nhi": {
+        "zh": "AC61095100",
+        "en": "AC61095100"
+      }
+    },
+    {
+      "code": "107",
+      "slug": "product-107",
+      "id": 84,
+      "enId": 2563,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e9%b3%b3%e6%a2%a8%e9%85%b5%e7%b4%a0%e8%86%9c%e8%a1%a3%e9%8c%a0100mg/",
+      "en": "/en/drug/chia-lin-bromelain-film-coated-tablets-100mg/",
+      "nhi": {
+        "zh": "",
+        "en": ""
+      }
+    },
+    {
+      "code": "70",
+      "slug": "product-70",
+      "id": 82,
+      "enId": 2562,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e4%bc%8f%e6%86%82%e8%86%a0%e5%9b%8a20mg/",
+      "en": "/en/drug/chia-lin-fluoxetine-capsules-20mg/",
+      "nhi": {
+        "zh": "AC42570100",
+        "en": "AC42570100"
+      }
+    },
+    {
+      "code": "68",
+      "slug": "product-68",
+      "id": 80,
+      "enId": 2561,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e9%a0%97%e5%85%8b%e7%97%9b%e9%8c%a0500mg/",
+      "en": "/en/drug/chia-lin-mefenamic-acid-tablets-500mg/",
+      "nhi": {
+        "zh": "AC23771100",
+        "en": "AC23771100"
+      }
+    },
+    {
+      "code": "106",
+      "slug": "product-106",
+      "id": 78,
+      "enId": 2560,
+      "zh": "/drug/%e4%bb%99%e5%8f%b0-%e6%83%a0%e6%ad%a2%e7%97%9b%e5%8a%a0%e5%bc%b7%e9%8c%a0-%e8%a4%87%e6%96%b9/",
+      "en": "/en/drug/sentai-acetaminophen-caffeine-extra-tablets-compound/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "105",
+      "slug": "product-105",
+      "id": 76,
+      "enId": 2559,
+      "zh": "/drug/%e4%bb%99%e5%8f%b0-%e6%83%a0%e6%ad%a2%e7%97%9b%e4%b8%80%e8%88%ac%e9%8c%a0500mg/",
+      "en": "/en/drug/sentai-acetaminophen-tablets-500mg/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "69",
+      "slug": "product-69",
+      "id": 74,
+      "enId": 2558,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e4%b9%99%e9%86%af%e8%83%ba%e5%9f%ba%e9%85%9a%e9%8c%a0500mg/",
+      "en": "/en/drug/chia-lin-acetaminophen-tablets-500mg/",
+      "nhi": {
+        "zh": "無",
+        "en": "None"
+      }
+    },
+    {
+      "code": "104",
+      "slug": "product-104",
+      "id": 72,
+      "enId": 2557,
+      "zh": "/drug/%e4%bb%99%e5%8f%b0-%e8%83%bd%e4%bf%9d%e8%ba%ab%e9%8c%a0250mg/",
+      "en": "/en/drug/sentai-naproxen-tablets-250mg/",
+      "nhi": {
+        "zh": "AC37682100",
+        "en": "AC37682100"
+      }
+    },
+    {
+      "code": "103",
+      "slug": "product-103",
+      "id": 70,
+      "enId": 2556,
+      "zh": "/drug/%e5%98%89%e6%9e%97-%e5%bd%bc%e6%a8%82%e5%ba%b7%e8%86%a0%e5%9b%8a10mg/",
+      "en": "/en/drug/chia-lin-piroxicam-capsules-10mg/",
+      "nhi": {
+        "zh": "AC24330100",
+        "en": "AC24330100"
+      }
+    },
+    {
+      "code": "102",
+      "slug": "product-102",
+      "id": 68,
+      "enId": 2555,
+      "zh": "/drug/%e4%bb%99%e5%8f%b0-%e6%b6%88%e6%bf%95%e7%97%9b%e8%86%a0%e5%9b%8a250mg/",
+      "en": "/en/drug/sentai-mefenamic-acid-capsules-250mg/",
+      "nhi": {
+        "zh": "AC20976100",
+        "en": "AC20976100"
+      }
+    },
+    {
+      "code": "101",
+      "slug": "product-101",
+      "id": 66,
+      "enId": 2554,
+      "zh": "/drug/%e6%98%8e%e5%be%b7-%e9%80%9f%e8%8e%ab%e7%82%8e%e8%85%b8%e6%ba%b6%e9%8c%a050mg/",
+      "en": "/en/drug/ming-te-diclofenac-sodium-enteric-coated-tablets-50mg/",
+      "nhi": {
+        "zh": "AC29378100",
+        "en": "AC29378100"
+      }
+    },
+    {
+      "code": "100",
+      "slug": "product-100",
+      "id": 64,
+      "enId": 2553,
+      "zh": "/drug/%e6%98%8e%e5%be%b7-%e6%8a%91%e7%97%9b%e7%94%9c%e8%86%9c%e8%a1%a3%e9%8c%a0400mg/",
+      "en": "/en/drug/ming-te-ibuprofen-film-coated-tablets-400mg/",
+      "nhi": {
+        "zh": "AC46588100",
+        "en": "AC46588100"
+      }
+    },
+    {
+      "code": "99",
+      "slug": "product-99",
+      "id": 62,
+      "enId": 2552,
+      "zh": "/drug/%e7%a6%8f%e5%85%83-%e4%bc%8a%e6%99%ae%e9%8c%a0400mg/",
+      "en": "/en/drug/fu-yuan-ibuprofen-tablets-400mg/",
+      "nhi": {
+        "zh": "AC39893100",
+        "en": "AC39893100"
+      }
+    }
+  ],
+  "categories": [
+    {
+      "slug": "pharmacy-otc",
+      "id": 46,
+      "enId": 142,
+      "zh": "/products/%e8%97%a5%e5%b1%80%e7%b5%84otc/",
+      "en": "/en/products/pharmacy-otc/"
+    },
+    {
+      "slug": "otc",
+      "id": 45,
+      "enId": 139,
+      "zh": "/products/%e5%98%89%e6%9e%97%e8%97%a5%e5%93%81otc/",
+      "en": "/en/products/chia-lin-otc/"
+    },
+    {
+      "slug": "weight-management-products",
+      "id": 44,
+      "enId": 136,
+      "zh": "/products/%e6%b8%9b%e9%87%8d%e7%94%a2%e5%93%81/",
+      "en": "/en/products/weight-management-products/"
+    },
+    {
+      "slug": "topical-medicines",
+      "id": 37,
+      "enId": 133,
+      "zh": "/products/%e5%a4%96%e7%94%a8%e8%97%a5/",
+      "en": "/en/products/topical-medicines/"
+    },
+    {
+      "slug": "hydrogel-patches",
+      "id": 43,
+      "enId": 209,
+      "zh": "/products/%e5%a4%96%e7%94%a8%e8%97%a5/%e6%b0%b4%e6%80%a7%e8%97%a5%e8%86%a0%e5%b8%83/",
+      "en": "/en/products/topical-medicines/hydrogel-patches/"
+    },
+    {
+      "slug": "ointment-jars",
+      "id": 42,
+      "enId": 207,
+      "zh": "/products/%e5%a4%96%e7%94%a8%e8%97%a5/%e8%97%a5%e8%86%8f%e7%9b%92/",
+      "en": "/en/products/topical-medicines/ointment-jars/"
+    },
+    {
+      "slug": "sweeteners",
+      "id": 41,
+      "enId": 205,
+      "zh": "/products/%e5%a4%96%e7%94%a8%e8%97%a5/%e7%94%9c%e5%91%b3%e5%8a%91/",
+      "en": "/en/products/topical-medicines/sweeteners/"
+    },
+    {
+      "slug": "wound-disinfectants",
+      "id": 40,
+      "enId": 203,
+      "zh": "/products/%e5%a4%96%e7%94%a8%e8%97%a5/%e5%82%b7%e5%8f%a3%e6%b6%88%e6%af%92/",
+      "en": "/en/products/topical-medicines/wound-disinfectants/"
+    },
+    {
+      "slug": "dermatological-medicines",
+      "id": 39,
+      "enId": 201,
+      "zh": "/products/%e5%a4%96%e7%94%a8%e8%97%a5/%e7%9a%ae%e8%86%9a%e7%94%a8%e8%97%a5/",
+      "en": "/en/products/topical-medicines/dermatological-medicines/"
+    },
+    {
+      "slug": "oral-care-medicines",
+      "id": 38,
+      "enId": 199,
+      "zh": "/products/%e5%a4%96%e7%94%a8%e8%97%a5/%e5%8f%a3%e8%85%94%e7%94%a8%e8%97%a5/",
+      "en": "/en/products/topical-medicines/oral-care-medicines/"
+    },
+    {
+      "slug": "antimicrobial-drugs",
+      "id": 33,
+      "enId": 130,
+      "zh": "/products/%e6%8a%97%e5%be%ae%e7%94%9f%e7%89%a9%e8%97%a5%e7%89%a9/",
+      "en": "/en/products/antimicrobial-drugs/"
+    },
+    {
+      "slug": "chemotherapeutic-agents",
+      "id": 36,
+      "enId": 197,
+      "zh": "/products/%e6%8a%97%e5%be%ae%e7%94%9f%e7%89%a9%e8%97%a5%e7%89%a9/%e5%8c%96%e5%ad%b8%e7%99%82%e6%b3%95%e5%8a%91/",
+      "en": "/en/products/antimicrobial-drugs/chemotherapeutic-agents/"
+    },
+    {
+      "slug": "antiprotozoals-amoebicides",
+      "id": 35,
+      "enId": 195,
+      "zh": "/products/%e6%8a%97%e5%be%ae%e7%94%9f%e7%89%a9%e8%97%a5%e7%89%a9/%e6%8a%97%e5%8e%9f%e8%9f%b2%e3%80%81%e6%8a%97%e9%98%bf%e7%b1%b3%e5%b7%b4%e8%a3%bd%e5%8a%91/",
+      "en": "/en/products/antimicrobial-drugs/antiprotozoals-amoebicides/"
+    },
+    {
+      "slug": "antibiotics",
+      "id": 34,
+      "enId": 193,
+      "zh": "/products/%e6%8a%97%e5%be%ae%e7%94%9f%e7%89%a9%e8%97%a5%e7%89%a9/%e6%8a%97%e7%94%9f%e7%b4%a0%e8%a3%bd%e5%8a%91/",
+      "en": "/en/products/antimicrobial-drugs/antibiotics/"
+    },
+    {
+      "slug": "metabolic-drugs",
+      "id": 26,
+      "enId": 127,
+      "zh": "/products/%e4%bb%a3%e8%ac%9d%e4%bd%9c%e7%94%a8%e8%97%a5%e7%89%a9/",
+      "en": "/en/products/metabolic-drugs/"
+    },
+    {
+      "slug": "thyroid-agents",
+      "id": 32,
+      "enId": 191,
+      "zh": "/products/%e4%bb%a3%e8%ac%9d%e4%bd%9c%e7%94%a8%e8%97%a5%e7%89%a9/%e7%94%b2%e7%8b%80%e8%85%ba%e5%8a%91/",
+      "en": "/en/products/metabolic-drugs/thyroid-agents/"
+    },
+    {
+      "slug": "gout-medications",
+      "id": 31,
+      "enId": 189,
+      "zh": "/products/%e4%bb%a3%e8%ac%9d%e4%bd%9c%e7%94%a8%e8%97%a5%e7%89%a9/%e7%97%9b%e9%a2%a8%e8%a3%bd%e5%8a%91/",
+      "en": "/en/products/metabolic-drugs/gout-medications/"
+    },
+    {
+      "slug": "antidiabetic-agents",
+      "id": 30,
+      "enId": 187,
+      "zh": "/products/%e4%bb%a3%e8%ac%9d%e4%bd%9c%e7%94%a8%e8%97%a5%e7%89%a9/%e9%99%8d%e8%a1%80%e7%b3%96%e8%a3%bd%e5%8a%91/",
+      "en": "/en/products/metabolic-drugs/antidiabetic-agents/"
+    },
+    {
+      "slug": "corticosteroids",
+      "id": 29,
+      "enId": 185,
+      "zh": "/products/%e4%bb%a3%e8%ac%9d%e4%bd%9c%e7%94%a8%e8%97%a5%e7%89%a9/%e9%a1%9e%e5%9b%ba%e9%86%87%e8%a3%bd%e5%8a%91/",
+      "en": "/en/products/metabolic-drugs/corticosteroids/"
+    },
+    {
+      "slug": "hormone-preparations",
+      "id": 28,
+      "enId": 183,
+      "zh": "/products/%e4%bb%a3%e8%ac%9d%e4%bd%9c%e7%94%a8%e8%97%a5%e7%89%a9/%e8%b3%80%e7%88%be%e8%92%99%e8%a3%bd%e5%8a%91/",
+      "en": "/en/products/metabolic-drugs/hormone-preparations/"
+    },
+    {
+      "slug": "nutritional-supplements",
+      "id": 27,
+      "enId": 181,
+      "zh": "/products/%e4%bb%a3%e8%ac%9d%e4%bd%9c%e7%94%a8%e8%97%a5%e7%89%a9/%e7%87%9f%e9%a4%8a%e8%a3%9c%e5%85%85%e5%8a%91/",
+      "en": "/en/products/metabolic-drugs/nutritional-supplements/"
+    },
+    {
+      "slug": "digestive",
+      "id": 19,
+      "enId": 124,
+      "zh": "/products/%e6%b6%88%e5%8c%96%e7%b3%bb%e7%b5%b1%e8%97%a5%e7%89%a9/",
+      "en": "/en/products/digestive-system-drugs/"
+    },
+    {
+      "slug": "liver-protectants",
+      "id": 25,
+      "enId": 179,
+      "zh": "/products/%e6%b6%88%e5%8c%96%e7%b3%bb%e7%b5%b1%e8%97%a5%e7%89%a9/%e4%bf%9d%e8%82%9d%e5%8a%91/",
+      "en": "/en/products/digestive-system-drugs/liver-protectants/"
+    },
+    {
+      "slug": "laxatives",
+      "id": 24,
+      "enId": 177,
+      "zh": "/products/%e6%b6%88%e5%8c%96%e7%b3%bb%e7%b5%b1%e8%97%a5%e7%89%a9/%e4%be%bf%e7%a5%95%e6%b2%bb%e7%99%82%e5%8a%91/",
+      "en": "/en/products/digestive-system-drugs/laxatives/"
+    },
+    {
+      "slug": "antidiarrheals",
+      "id": 23,
+      "enId": 175,
+      "zh": "/products/%e6%b6%88%e5%8c%96%e7%b3%bb%e7%b5%b1%e8%97%a5%e7%89%a9/%e6%ad%a2%e7%80%89%e5%8a%91/",
+      "en": "/en/products/digestive-system-drugs/antidiarrheals/"
+    },
+    {
+      "slug": "carminatives",
+      "id": 22,
+      "enId": 173,
+      "zh": "/products/%e6%b6%88%e5%8c%96%e7%b3%bb%e7%b5%b1%e8%97%a5%e7%89%a9/%e9%a9%85%e9%a2%a8%e6%b6%88%e8%84%b9%e5%8a%91/",
+      "en": "/en/products/digestive-system-drugs/carminatives/"
+    },
+    {
+      "slug": "antiemetics",
+      "id": 21,
+      "enId": 171,
+      "zh": "/products/%e6%b6%88%e5%8c%96%e7%b3%bb%e7%b5%b1%e8%97%a5%e7%89%a9/%e9%8e%ae%e5%90%90/",
+      "en": "/en/products/digestive-system-drugs/antiemetics/"
+    },
+    {
+      "slug": "antacids",
+      "id": 20,
+      "enId": 169,
+      "zh": "/products/%e6%b6%88%e5%8c%96%e7%b3%bb%e7%b5%b1%e8%97%a5%e7%89%a9/%e5%88%b6%e9%85%b8%e3%80%81%e8%a7%a3%e7%97%99%e3%80%81%e6%8a%97%e6%bd%b0%e7%98%8d%e5%8a%91/",
+      "en": "/en/products/digestive-system-drugs/antacids-antispasmodics-antiulcer-agents/"
+    },
+    {
+      "slug": "cardiovascular-drugs",
+      "id": 14,
+      "enId": 121,
+      "zh": "/products/%e5%be%aa%e7%92%b0%e7%b3%bb%e7%b5%b1%e8%97%a5%e7%89%a9/",
+      "en": "/en/products/cardiovascular-drugs/"
+    },
+    {
+      "slug": "hemostatics",
+      "id": 18,
+      "enId": 167,
+      "zh": "/products/%e5%be%aa%e7%92%b0%e7%b3%bb%e7%b5%b1%e8%97%a5%e7%89%a9/%e6%ad%a2%e8%a1%80%e5%8a%91/",
+      "en": "/en/products/cardiovascular-drugs/hemostatics/"
+    },
+    {
+      "slug": "vasodilators",
+      "id": 17,
+      "enId": 165,
+      "zh": "/products/%e5%be%aa%e7%92%b0%e7%b3%bb%e7%b5%b1%e8%97%a5%e7%89%a9/%e8%a1%80%e7%ae%a1%e6%93%b4%e5%bc%b5%e5%8a%91/",
+      "en": "/en/products/cardiovascular-drugs/vasodilators/"
+    },
+    {
+      "slug": "antivertigo-agents",
+      "id": 16,
+      "enId": 163,
+      "zh": "/products/%e5%be%aa%e7%92%b0%e7%b3%bb%e7%b5%b1%e8%97%a5%e7%89%a9/%e6%8a%97%e6%9a%88%e7%9c%a9%e5%8a%91/",
+      "en": "/en/products/cardiovascular-drugs/antivertigo-agents/"
+    },
+    {
+      "slug": "diuretics",
+      "id": 15,
+      "enId": 161,
+      "zh": "/products/%e5%be%aa%e7%92%b0%e7%b3%bb%e7%b5%b1%e8%97%a5%e7%89%a9/%e5%88%a9%e5%b0%bf%e5%8a%91/",
+      "en": "/en/products/cardiovascular-drugs/diuretics/"
+    },
+    {
+      "slug": "respiratory-drugs",
+      "id": 12,
+      "enId": 118,
+      "zh": "/products/%e5%91%bc%e5%90%b8%e9%81%93%e8%97%a5%e7%89%a9/",
+      "en": "/en/products/respiratory-drugs/"
+    },
+    {
+      "slug": "antitussives-expectorants-antiasthmatics",
+      "id": 13,
+      "enId": 159,
+      "zh": "/products/%e5%91%bc%e5%90%b8%e9%81%93%e8%97%a5%e7%89%a9/%e9%8e%ae%e5%92%b3%e3%80%81%e7%a5%9b%e7%97%b0%e3%80%81%e6%8a%97%e6%b0%a3%e5%96%98%e5%8a%91/",
+      "en": "/en/products/respiratory-drugs/antitussives-expectorants-antiasthmatics/"
+    },
+    {
+      "slug": "nervous",
+      "id": 4,
+      "enId": 115,
+      "zh": "/products/%e7%a5%9e%e7%b6%93%e7%b3%bb%e7%b5%b1%e8%97%a5%e7%89%a9/",
+      "en": "/en/products/nervous-system-drugs/"
+    },
+    {
+      "slug": "cold-remedies",
+      "id": 11,
+      "enId": 157,
+      "zh": "/products/%e7%a5%9e%e7%b6%93%e7%b3%bb%e7%b5%b1%e8%97%a5%e7%89%a9/%e7%b6%9c%e5%90%88%e6%84%9f%e5%86%92%e5%8a%91/",
+      "en": "/en/products/nervous-system-drugs/cold-remedies/"
+    },
+    {
+      "slug": "rhinitis-tablets-capsules",
+      "id": 10,
+      "enId": 155,
+      "zh": "/products/%e7%a5%9e%e7%b6%93%e7%b3%bb%e7%b5%b1%e8%97%a5%e7%89%a9/%e9%bc%bb%e7%82%8e%e9%8c%a0%e8%86%a0%e5%9b%8a/",
+      "en": "/en/products/nervous-system-drugs/rhinitis-tablets-capsules/"
+    },
+    {
+      "slug": "antihistamines",
+      "id": 9,
+      "enId": 153,
+      "zh": "/products/%e7%a5%9e%e7%b6%93%e7%b3%bb%e7%b5%b1%e8%97%a5%e7%89%a9/%e6%8a%97%e7%b5%84%e7%b9%94%e8%83%ba%e5%8a%91/",
+      "en": "/en/products/nervous-system-drugs/antihistamines/"
+    },
+    {
+      "slug": "skeletal-muscle-relaxants",
+      "id": 8,
+      "enId": 151,
+      "zh": "/products/%e7%a5%9e%e7%b6%93%e7%b3%bb%e7%b5%b1%e8%97%a5%e7%89%a9/%e9%aa%a8%e9%aa%bc%e8%82%8c%e5%bc%9b%e7%b7%a9%e5%8a%91/",
+      "en": "/en/products/nervous-system-drugs/skeletal-muscle-relaxants/"
+    },
+    {
+      "slug": "anti-inflammatory-enzymes",
+      "id": 7,
+      "enId": 149,
+      "zh": "/products/%e7%a5%9e%e7%b6%93%e7%b3%bb%e7%b5%b1%e8%97%a5%e7%89%a9/%e6%b6%88%e7%82%8e%e9%85%b5%e7%b4%a0%e5%8a%91/",
+      "en": "/en/products/nervous-system-drugs/anti-inflammatory-enzymes/"
+    },
+    {
+      "slug": "antidepressants",
+      "id": 6,
+      "enId": 147,
+      "zh": "/products/%e7%a5%9e%e7%b6%93%e7%b3%bb%e7%b5%b1%e8%97%a5%e7%89%a9/%e6%8a%97%e6%86%82%e9%ac%b1%e5%8a%91/",
+      "en": "/en/products/nervous-system-drugs/antidepressants/"
+    },
+    {
+      "slug": "analgesics-antipyretics",
+      "id": 5,
+      "enId": 145,
+      "zh": "/products/%e7%a5%9e%e7%b6%93%e7%b3%bb%e7%b5%b1%e8%97%a5%e7%89%a9/%e8%a7%a3%e7%86%b1%e9%8e%ae%e7%97%9b%e5%8a%91/",
+      "en": "/en/products/nervous-system-drugs/analgesics-antipyretics/"
+    }
+  ],
+  "stories": [
+    {
+      "id": 2512,
+      "enId": 2547,
+      "zh": "/news-sample-1/",
+      "en": "/en/news-sample-1-en/"
+    },
+    {
+      "id": 2513,
+      "enId": 2548,
+      "zh": "/news-sample-2/",
+      "en": "/en/news-sample-2-en/"
+    },
+    {
+      "id": 2514,
+      "enId": 2549,
+      "zh": "/news-sample-3/",
+      "en": "/en/news-sample-3-en/"
+    },
+    {
+      "id": 2515,
+      "enId": 2550,
+      "zh": "/news-sample-4/",
+      "en": "/en/news-sample-4-en/"
+    },
+    {
+      "id": 2516,
+      "enId": 2551,
+      "zh": "/news-sample-5/",
+      "en": "/en/news-sample-5-en/"
+    },
+    {
+      "id": 2729,
+      "enId": 2730,
+      "zh": "/%e3%80%90%e7%a4%ba%e7%af%84%e3%80%91%e9%a2%b1%e9%a2%a8%e6%9c%9f%e9%96%93%e9%85%8d%e9%80%81%e8%aa%bf%e6%95%b4%e8%aa%aa%e6%98%8e/",
+      "en": "/en/sample-delivery-changes-during-typhoons/"
+    }
+  ]
+}

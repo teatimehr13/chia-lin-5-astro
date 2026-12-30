@@ -1,0 +1,60 @@
+{
+  "name": "chia-lin-5-astro",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "predev": "node scripts/d4-perf-css.mjs",
+    "dev": "node scripts/d4-local.mjs",
+    "prebuild": "node scripts/d4-perf-css.mjs",
+    "build": "astro build",
+    "preview": "astro preview --host 127.0.0.1 --port 4798",
+    "check": "astro check",
+    "test": "node scripts/p5-run.mjs unit",
+    "test:regression": "node scripts/p5-run.mjs",
+    "test:origin": "node scripts/p5-integrity.mjs",
+    "init:plan": "node scripts/p5-init.mjs",
+    "test:init": "node scripts/p5-init-check.mjs --init"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "15.0.1",
+    "@astrojs/react": "7.1.11",
+    "@emdash-cms/auth": "1.8.0",
+    "@emdash-cms/cloudflare": "1.8.0",
+    "astro": "7.5.5",
+    "emdash": "1.8.0",
+    "jose": "6.3.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@cloudflare/workers-types": "5.20261225.1",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "cf": "1.4.0",
+    "kysely": "0.29.10",
+    "parse5": "8.1.1",
+    "playwright": "1.66.1",
+    "sharp": "0.35.6",
+    "typescript": "6.0.3",
+    "wrangler": "4.177.0"
+  },
+  "emdash": {
+    "seed": "cms/seed.json"
+  },
+  "overrides": {
+    "emdash": {
+      "htmlparser2": "12.0.0"
+    },
+    "svgo": {
+      "css-select": "7.0.0",
+      "css-what": "8.1.0"
+    },
+    "parse5": "$parse5"
+  }
+}

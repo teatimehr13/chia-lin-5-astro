@@ -1,0 +1,10 @@
+/* fade：淡入。適合文字段落、背景圖 */
+.motion-ready [data-motion="fade"].is-visible {
+  animation: starter-motion-fade var(--motion-duration, 0.8s) var(--motion-ease, ease-out) var(--motion-wait) backwards;
+}
+
+@keyframes starter-motion-fade {
+  from {
+    opacity: 0;
+  }
+}

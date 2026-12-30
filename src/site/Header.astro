@@ -1,0 +1,76 @@
+---
+import Icon from './Icon.astro'
+import {photoAttrs} from '../images/pictures.ts'
+import {headerLinks} from '../navigation/menu'
+import Items from '../navigation/Items.astro'
+import Children from '../navigation/Children.astro'
+import type {SitePage} from './resolve'
+interface Props {site:SitePage}
+const {site:s}=Astro.props
+const {en,front,info,logo,company,urls,catalog}=s
+const opposite=en?'zh-TW':'en'
+const long=en?'繁體中文':'English'
+const items=await headerLinks(s)
+const nav={items,front,en,news:urls.news,inquiry:urls.inquiry}
+const extra=items.find(item=>item.mega)?.children
+---
+<header id="mast" data-v={front?undefined:'briefing'}>
+  <div class="utility"><a href={'tel:'+info.phone.replace(/[^0-9+]/g,'')}>{info.phone}</a><a href={'mailto:'+info.email}>{info.email}</a>{(urls.en||s.page==='catalog')&&<a data-switch hidden={!urls.en} href={urls.en}>{long}</a>}</div>
+  <div class="rail">
+    <a class="logo" href={front?'#top':urls.home} data-identity={!logo?'':undefined}><img {...photoAttrs(logo||'/mix/common/identity.png','logo')} alt={company}/></a>
+    <nav aria-label={en?'Main menu':'主選單'}>
+      <Items {...nav}/>
+    </nav>
+    <div class="tools">
+      <button data-search aria-label={en?'Search products':'品名查詢'}><Icon name="search"/><span>{en?'Search':'品名查詢'}</span></button>
+      <button id="carry" type="button" aria-label={en?'Inquiry list':'詢價清單'} aria-controls="quote-preview" aria-expanded="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 5H5a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3M8 11h8m-8 5h6"/>
+          <rect x="8" y="2" width="8" height="5" rx="1.5"/>
+        </svg>
+        <b aria-hidden="true"></b>
+      </button>
+      {(urls.en||s.page==='catalog')&&<a data-switch hidden={!urls.en} class="lang" lang={opposite} href={urls.en}>{en?'中文':'EN'}</a>}
+    </div>
+    <button id="hamburger" aria-label={en?'Open menu':'開啟選單'} aria-expanded="false" aria-controls="mobile"><Icon name="menu-2"/></button>
+  </div>
+  <aside id="quote-preview" aria-labelledby="quote-title" hidden>
+    <div class="quote-head"><strong id="quote-title">{en?'Inquiry list':'詢價清單'}</strong><small></small></div>
+    <ul aria-labelledby="quote-title"></ul>
+    <p hidden>{en?'Your inquiry list is empty.':'詢價清單中還沒有產品。'}</p>
+    <p hidden class="quote-warning">{en?'Some items need review on the inquiry form.':'部分品項需在詢價單中重新確認。'}</p>
+    <div class="quote-actions">
+      {urls.inquiry&&<a href={s.page==='inquiry'?'#iq-items':urls.inquiry}>{en?'Continue to inquiry':'前往詢價'} <Icon name="arrow-right"/></a>}
+    </div>
+  </aside>
+  <div id="mega" hidden>
+    <div><h2>{en?'Products':'產品介紹'}</h2>
+      <a class="more" href={urls.catalog}>{en?'All products':'全部品項'} <Icon name="arrow-right"/></a>
+      {!!extra?.length&&<Children items={extra}/>}
+    </div>
+    <div id="catalogLinks">{catalog.tree.filter(c=>!c.parentSlug).map(c=><a href={c.url}>{c.label}</a>)}</div>
+  </div>
+  <nav id="mobile" aria-label={en?'Mobile menu':'行動選單'} hidden>
+    <Items {...nav} mobile/>
+    {(urls.en||s.page==='catalog')&&<a data-switch hidden={!urls.en} href={urls.en}>{long} <Icon name="arrow-up-right"/></a>}
+  </nav>
+</header>
+{items.some(item=>!item.mega&&item.children.length>0)&&<script is:inline defer src="/mix/navigation.js"></script>}
+<style is:global>
+  #mast .nav-tree {list-style:none;margin:0;padding:0;overflow-wrap:anywhere;line-height:1.5}
+  #mast .nav-tree :is(a,.nav-heading) {display:block;padding:.65em .5em;white-space:normal}
+  #mast #mobile .nav-tree a {display:flex;gap:.8em}
+  #mast #mobile .nav-tree a::after {content:'↗';font:16px DM}
+  #mast #mobile>.nav-heading {padding:.7em 0}
+  #mast .nav-tree a:is(:hover,:focus-visible,[aria-current]) {color:var(--marine);background:var(--mist)}
+  #mast .nav-tree .nav-tree,#mast #mobile>.nav-tree {margin-left:.6em;border-left:1px solid var(--rule);padding-left:.8em}
+  #mast #mega:has(.nav-tree) {max-height:calc(100dvh - 110px);overflow:auto}
+  #mast #mega .nav-tree {font-size:.95rem}
+  #mast .nav-parent summary {list-style:none;display:flex;align-items:center;justify-content:center;gap:.5em;cursor:pointer;min-width:2em;min-height:44px}
+  #mast .nav-parent summary::-webkit-details-marker {display:none}
+  #mast .nav-parent summary i {transition:transform .24s var(--ease)}
+  #mast .nav-parent details[open] summary i {transform:rotate(180deg)}
+  #mast .nav-parent details>.nav-tree {position:fixed;top:var(--nav-y,var(--offset));left:var(--nav-x,auto);
+    width:19rem;max-height:calc(100dvh - var(--nav-y,var(--offset)) - 1rem);overflow:auto;padding:.7rem;
+    color:var(--ink);background:white;box-shadow:0 16px 25px #10283b21;border-top:1px solid var(--rule)}
+</style>

@@ -1,0 +1,23 @@
+{
+  "purpose": "Review worksheet only. No deployment commands, credentials or active Cloudflare configuration.",
+  "deploymentApproved": false,
+  "accountVerified": false,
+  "publicSiteOrigin": null,
+  "workersDev": false,
+  "previewUrls": false,
+  "compatibilityDateUnderReview": "2026-12-22",
+  "compatibilityFlags": ["nodejs_compat"],
+  "workerEntrypoint": "./src/worker.ts",
+  "requiredBindings": {
+    "DB": {"type":"d1","verifiedResource":null,"readReplicationVerified":false},
+    "MEDIA": {"type":"r2","verifiedResource":null,"publicBucket":false},
+    "SESSION": {"type":"kv","verifiedResource":null,"reuseDevSessions":false},
+    "IMAGES": {"type":"images","available":null,"quotaVerified":false},
+    "ASSETS": {"type":"assets","directory":"workers/default/assets","auditPassed":false}
+  },
+  "routes": [],
+  "newProductionIdentitiesVerified": false,
+  "remoteRestoreDrillApproved": false,
+  "notificationsEnabled": false,
+  "operatorApproval": null
+}

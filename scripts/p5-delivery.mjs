@@ -1,0 +1,248 @@
+// Run the clean HTTPS Worker with live code paths, synthetic bindings, and an
+// in-process service for ALL egress. Never connect to a provider or accept a URL.
+import {Miniflare,convertV4MiniflareOptions} from 'miniflare'
+import {makeFour} from './four-lab.mjs'
+import {root} from './runtime.mjs'
+import {recheck} from './p5-cloud-check.mjs'
+import {verifyURL,mailURL,lineURL} from '../src/inquiry/notify.ts'
+import fs from 'node:fs'
+import {join,basename} from 'node:path'
+import assert from 'node:assert/strict'
+import {localBrowser} from './browser.mjs'
+import {databaseFile} from './d1-install.mjs'
+import {DatabaseSync,backup} from 'node:sqlite'
+import {generateKeyPair,exportJWK,SignJWT} from 'jose'
+const access=process.argv[2]==='private-inquiry'
+const location=access?join(root,'.local/real-ZI2qto/chia-lin-5-astro'):root
+const id=access?'cloud-5Jr4uG':process.argv[2]
+assert.equal(basename(root),'chia-lin-5-astro')
+assert.match(id,/^cloud-[a-zA-Z0-9]{6}$/)
+const base=join(location,'.local',id)
+assert.equal(process.argv.length,3)
+const json=file=>JSON.parse(fs.readFileSync(file))
+const dir=join(base,'prebuilt/.cloudflare/output/v1')
+const {manifest,origin}=json(join(base,'manifest.json'))
+const checked=recheck(location,id)
+const preflight=json(join(base,'preflight.json'))
+assert.equal(checked.outputSHA256,preflight.outputSHA256)
+const conf=json(join(dir,'workers/default/worker.config.json'))
+const indexing=preflight.phase==='release'
+assert.equal(conf.name,access?'chia-lin-trial-p6a':indexing?'chia-lin-prod-dry':'chia-lin-trial-dry')
+assert.equal(origin,access?'https://chia-lin-trial-p6a.henry-web-studio.workers.dev':indexing?'https://chia-lin-test.example.org':'https://preview.example.invalid')
+assert.equal(preflight.transport,indexing?'email-line':'off')
+assert.equal(preflight.deployAuthorized,false)
+const prefix='workers/default/bundle/'
+const entry=prefix+conf.manifest.mainModule
+const modules=[entry,...Object.keys(manifest).filter(n=>n.startsWith(prefix)&&n!==entry)].map(f=>({type:'ESModule',path:join(dir,f)}))
+const port=access?4719:4717, p=makeFour('delivery',port)
+const file=join(root,access?'.local':'evidence/5','delivery-'+p.id)
+fs.mkdirSync(join(file,'..'),{recursive:true})
+const report={at:new Date(),copy:p.id,artifact:id,indexing,...checked,providers:'mocked by Miniflare outboundService',steps:[],errors:[],ok:false}
+const save=()=>fs.writeFileSync(file+'.json',JSON.stringify(report,null,2)+'\n')
+const step=(name,data)=>{report.steps.push({name,data});save();console.log(name,data)}
+const contact={company:'QA',name:'QA User',email:'form@example.invalid',phone:'00000000',message:'synthetic only'}
+const bindings={INQUIRY_MODE:'live',INQUIRY_ORIGIN:origin,INQUIRY_HASH_KEY:'offline-test'.repeat(4),TURNSTILE_SITE_KEY:'test-widget',TURNSTILE_SECRET:'synthetic',
+  BREVO_API_KEY:'dummy',INQUIRY_FROM:'sender@example.invalid',INQUIRY_TO:'inbox@example.invalid',LINE_CHANNEL_ACCESS_TOKEN:'dummy',LINE_TO:'U'+'0'.repeat(32)}
+const team='local-demo.cloudflareaccess.com',audience='f'.repeat(64)
+const {publicKey,privateKey}=await generateKeyPair('RS256')
+const assertion=await new SignJWT({type:'app'}).setProtectedHeader({alg:'RS256',kid:'demo'}).setAudience(audience)
+  .setIssuer('https://'+team).setSubject('operator').setExpirationTime('5m').sign(privateKey)
+const effective=access?{INQUIRY_MODE:'access',INQUIRY_ORIGIN:origin,INQUIRY_HASH_KEY:bindings.INQUIRY_HASH_KEY,
+  INQUIRY_DELIVERY:JSON.stringify({...bindings,team,audience,BREVO_API_KEY:'x'.repeat(24),LINE_CHANNEL_ACCESS_TOKEN:'y'.repeat(40)})}:bindings
+assert.deepEqual(Object.keys(conf.env).sort(),['ASSETS','DB','IMAGES','MEDIA','SESSION',...(indexing||access?Object.keys(effective):[])].sort())
+const received={verify:0,email:[],line:[]}
+const references=new Map()
+let outage=false
+async function localOnly(request) {
+  try {
+    if(access&&request.url==='https://'+team+'/cdn-cgi/access/certs'){
+      received.verify++
+      return Response.json({keys:[{...await exportJWK(publicKey),kid:'demo',alg:'RS256'}]})
+    }
+    assert.equal(request.method,'POST')
+    const body=await request.json()
+    if(request.url===verifyURL){
+      received.verify++
+      assert.equal(body.secret,'synthetic')
+      return Response.json({success:body.response==='test-token',hostname:new URL(origin).hostname,action:'inquiry'})
+    }
+    if(request.url===mailURL){
+      assert.ok([contact.email,'browser@example.invalid','second@example.invalid'].includes(body.replyTo.email))
+      assert.equal(body.to[0].email,bindings.INQUIRY_TO)
+      assert.ok(body.textContent.includes(contact.message))
+      const key=body.headers.idempotencyKey
+      const ref=body.subject.match(/CL-\d{8}-\d{3,}$/)?.[0]
+      assert.ok(key&&ref&&!body.subject.includes(key))
+      if(references.has(key))assert.equal(references.get(key),ref)
+      references.set(key,ref)
+      received.email.push(ref)
+      if(outage)return new Response(null,{status:503})
+      return Response.json({messageId:'in-process'},{status:201})
+    }
+    if(request.url===lineURL){
+      const key=request.headers.get('x-line-retry-key')
+      const ref=references.get(key)
+      assert.ok(ref&&received.email.includes(ref)&&body.messages[0].altText.includes(ref))
+      assert.equal(body.to,bindings.LINE_TO)
+      assert.ok(!JSON.stringify(body.messages).includes('@example.invalid'))
+      for(const k of ['email','name','phone','message'])assert.ok(!JSON.stringify(body.messages).includes(contact[k]))
+      received.line.push(ref)
+      return Response.json({})
+    }
+    throw Error('Unexpected outbound request')
+  }catch(e){report.errors.push(e.name);return new Response(null,{status:503})}
+}
+// The bare simulator and the Astro plugin derive different local filenames
+// from the same binding. Seed only a missing mock target in this fresh lab.
+const dbPath=databaseFile(p)
+const mockPath=join(dbPath,'..','88bf68ae7c160547e76fc32dcd8596e6c3a1b1d721f9de44da87338a696c7b7e.sqlite')
+assert.ok(!fs.existsSync(mockPath))
+const source=new DatabaseSync(dbPath,{readOnly:true})
+try{await backup(source,mockPath)}finally{source.close()}
+const mf=new Miniflare(convertV4MiniflareOptions({
+  host:'127.0.0.1',port,cf:false,telemetry:{enabled:false},resourcePersistencePath:join(p.dir,'.local/db',p.id,'v3'),
+  workers:[{name:'gate',modules:true,serviceBindings:{SITE:'site'},
+    script:"export default {fetch(r,e){const req=new Request(r);req.headers.set('Host',new URL(r.url).host);return e.SITE.fetch(req)}}"},
+    {name:'site',modulesRoot:join(dir,prefix),modules,compatibilityDate:conf.compatibilityDate,compatibilityFlags:conf.compatibilityFlags,
+    d1Databases:{DB:'chia-lin-local-site-db-1229'},r2Buckets:{MEDIA:'chia-lin-local-site-media-1229'},
+    kvNamespaces:{SESSION:'no-sessions'},bindings:effective,outboundService:localOnly}]
+}))
+let browser
+const headers={origin,'content-type':'application/json','CF-Connecting-IP':'192.0.2.71','sec-fetch-site':'same-origin'}
+if(access)headers['cf-access-jwt-assertion']=assertion
+const post=(path,data)=>mf.dispatchFetch(origin+path,{method:'POST',headers,body:JSON.stringify(data),redirect:'manual'})
+try {
+  save()
+  const db=await mf.getD1Database('DB','site')
+  assert.equal(await db.prepare('SELECT COUNT(*) n FROM ec_products').first('n'),176)
+  const urls=['/','/products/','/en/products/','/products/?q=test','/products/?preview=1']
+  for(const path of urls){
+    const page=await mf.dispatchFetch(origin+path)
+    const html=await page.text()
+    assert.equal(page.status,200,path)
+    assert.equal(html.includes('content="index,follow"'),indexing&&!path.includes('?'),path)
+    if(!path.includes('?'))assert.ok(html.includes('rel="canonical" href="'+origin+path+'"'),path)
+    if(!indexing||path.includes('preview'))assert.match(page.headers.get('x-robots-tag')??'',/noindex/)
+    else if(!path.includes('?'))assert.doesNotMatch(page.headers.get('x-robots-tag')??'',/noindex/)
+  }
+  const xml=await (await mf.dispatchFetch(origin+'/sitemap.xml')).text()
+  assert.equal(xml.split('<loc>'+origin+'/').length-1,466)
+  step('HTTPS origin, canonical, indexing and private queries',{indexing,pages:urls.length,sitemap:466})
+  const prod=await post('/api/catalogue.json',{lang:'zh',codes:['70']})
+  assert.equal(prod.status,200)
+  const [{productId,wpId,code,selectionVersion,photo}]=await prod.json()
+  const raw=await mf.dispatchFetch(origin+photo)
+  assert.equal(raw.status,200)
+  const bytes=(await raw.arrayBuffer()).byteLength
+  step('live catalogue with private local media',{code,bytes})
+  const body={contact,website:'',kind:'products',lang:'zh',token:'test-token',consent:true,items:[{productId,wpId,code,selectionVersion,qty:3}]}
+  const deliver=async(data,expected)=>{
+    const r=await post('/api/inquiry-send/',data)
+    const response=await r.json()
+    assert.equal(r.status,expected,response.code)
+    assert.equal(response.mock,false)
+    assert.ok(r.headers.get('cache-control').includes('no-store'))
+    return response.receipt
+  }
+  await deliver({...body,token:'bad'},403)
+  if(access){
+    body.token='access'
+    delete headers['cf-access-jwt-assertion']
+    await deliver(body,403)
+    headers['cf-access-jwt-assertion']=assertion
+  }
+  await deliver({...body,items:[{...body.items[0],wpId:1}]},422)
+  assert.equal(received.email.length,0)
+  const receipt=await deliver(body,200)
+  assert.equal(await deliver(body,200),receipt)
+  assert.deepEqual(received.line,[receipt])
+  assert.deepEqual(received.email,[receipt])
+  step('rejected challenge and stale product, valid request and replay',{mail:1,line:1})
+  outage=true
+  const en=await post('/api/catalogue.json',{lang:'en',codes:['70']})
+  const [enProduct]=await en.json()
+  assert.equal(enProduct.productId,productId)
+  assert.equal(enProduct.selectionVersion,selectionVersion)
+  assert.notEqual(enProduct.wpId,wpId)
+  const other={...body,lang:'en',contact:{...contact,email:'second@example.invalid'},items:[{...body.items[0],wpId:enProduct.wpId}]}
+  const failed=await deliver(other,502)
+  assert.ok(failed && failed!==receipt)
+  assert.equal(await deliver(other,409),failed)
+  assert.equal(received.line.length,1)
+  await db.prepare('UPDATE chia_inquiry SET lease=0 WHERE receipt GLOB ?').bind(failed+':*').run()
+  outage=false
+  assert.equal(await deliver(other,200),failed)
+  assert.deepEqual(received.email,[receipt,failed,failed])
+  assert.deepEqual(received.line,[receipt,failed])
+  step('mail 503, busy lease, same key retry after simulated expiry',{calls:3,alerts:2})
+  // All Chrome traffic is routed directly to the harness. Only the widget
+  // script is synthetic. The page, CSP, client JS and POST are from the pack.
+  const session=await localBrowser('http://localhost:'+port)
+  browser=session.browser
+  const {page}=session
+  const statuses=[]
+  let widget=0
+  const types={css:'text/css',js:'text/javascript',svg:'image/svg+xml',png:'image/png',ico:'image/x-icon',jpg:'image/jpeg',webp:'image/webp',woff2:'font/woff2'}
+  await page.route('**/*',async route=>{
+    const request=route.request(),url=new URL(request.url())
+    if(url.href==='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'){
+      widget++
+      return route.fulfill({contentType:'text/javascript',body:"window.turnstile={render(el,opts){opts.callback('test-token');return 'test'},remove(){},reset(){}}"})
+    }
+    if(url.origin!==origin)return route.abort()
+    const name='workers/default/assets'+url.pathname
+    if(Object.hasOwn(manifest,name))return route.fulfill({contentType:types[name.split('.').at(-1)],body:fs.readFileSync(join(dir,name))})
+    if(request.resourceType()==='image')return route.abort()
+    const h=await request.allHeaders()
+    delete h['accept-encoding']
+    h['cf-connecting-ip']='192.0.2.74'
+    if(access)h['cf-access-jwt-assertion']=assertion
+    const r=await mf.dispatchFetch(url.href,{headers:h,method:request.method(),body:request.postDataBuffer()||undefined,redirect:'manual'})
+    const fields=Object.fromEntries(r.headers)
+    for(const key of ['content-encoding','transfer-encoding','content-length'])delete fields[key]
+    if(request.method()==='POST')statuses.push(r.status)
+    return route.fulfill({status:r.status,headers:fields,body:Buffer.from(await r.arrayBuffer())})
+  })
+  page.on('pageerror',e=>report.errors.push(e.name))
+  page.setDefaultTimeout(30000)
+  await page.setViewportSize({width:390,height:844})
+  await page.goto(origin+'/contact/')
+  assert.equal(await page.locator('#request').getAttribute('data-mode'),'live')
+  const button=page.locator('#request [type=submit]:enabled')
+  await button.waitFor()
+  assert.equal(widget,0)
+  for(const [name,value] of Object.entries({...contact,email:'browser@example.invalid'}))await page.locator('#request [name="'+name+'"]').fill(value)
+  await page.locator('#iq-consent').check()
+  await button.click()
+  await page.waitForFunction(()=>document.querySelector('#iq-status').textContent.includes('郵件服務已受理'))
+  assert.deepEqual(statuses,[200])
+  assert.equal(widget,access?0:1)
+  assert.equal(await page.locator('#iq-note').inputValue(),'')
+  assert.equal(received.line.length,3)
+  assert.deepEqual(report.errors,[])
+  step('Chromium on isolated HTTPS, consent → verification → live POST → receipt',{version:browser.version(),statuses,widget,verify:received.verify})
+  const n=()=>db.prepare('SELECT COUNT(*) n FROM chia_inquiry').first('n')
+  assert.equal(await n(),3)
+  await db.prepare('UPDATE chia_inquiry SET expires=0 WHERE receipt GLOB ?').bind(receipt+':*').run()
+  await db.prepare("WITH RECURSIVE cnt(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM cnt WHERE i<101) INSERT INTO chia_inquiry (fingerprint,receipt,expires,lease) SELECT 'old'||i,'expired'||i,-i,0 FROM cnt").run()
+  const newer=await deliver(body,200)
+  assert.ok(newer&&newer!==receipt)
+  assert.equal(received.email.at(-1),newer)
+  assert.equal(await n(),4)
+  step('D1 expiry backlog rotates old receipt inside the same statement',{older:101,remaining:1})
+  await db.prepare('UPDATE chia_inquiry SET expires=0 WHERE receipt GLOB ?').bind(newer+':*').run()
+  if(!access){
+    const worker=await mf.getWorker('site')
+    const result=await worker.scheduled({cron:'17 * * * *'})
+    assert.equal(await n(),2)
+    step('dispatched scheduled event, expired only',{retained:2,outcome:result?.outcome})
+  }
+  assert.deepEqual(report.errors,[])
+  report.ok=true
+} finally {
+  await browser?.close()
+  await mf.dispose()
+  report.end=new Date()
+  save()
+  console.log(basename(file))
+}

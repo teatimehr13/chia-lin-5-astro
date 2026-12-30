@@ -1,0 +1,12 @@
+{
+  "site": "chia-lin-trial-dry",
+  "origin": "https://preview.example.invalid",
+  "account": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "db": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+  "kv": "cccccccccccccccccccccccccccccccc",
+  "phase": "private",
+  "plan": "free",
+  "ingress": "none",
+  "email": "off",
+  "transport": "off"
+}

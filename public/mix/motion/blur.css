@@ -1,0 +1,11 @@
+/* blur：由模糊變清楚＋淡入。適合主視覺、照片 */
+.motion-ready [data-motion="blur"].is-visible {
+  animation: starter-motion-blur var(--motion-duration, 1s) var(--motion-ease, ease-out) var(--motion-wait) backwards;
+}
+
+@keyframes starter-motion-blur {
+  from {
+    opacity: 0;
+    filter: blur(12px);
+  }
+}

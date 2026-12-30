@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 500" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="fade" x2="100%" y2="0">
+      <stop stop-color="#529cc1" stop-opacity=".58"/>
+      <stop offset=".33" stop-color="#529cc1" stop-opacity="0"/>
+      <stop offset=".63" stop-color="#177ea2" stop-opacity="0"/>
+      <stop offset="1" stop-color="#177ea2" stop-opacity=".54"/>
+    </linearGradient>
+    <path id="row" d="M-15 167 C207 190 254 509 627 470 S1088 165 1458 324"/>
+    <g id="band" fill="none" stroke="url(#fade)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray=".1 10">
+      <use xlink:href="#row"/>
+      <use xlink:href="#row" transform="rotate(.73 740 368) translate(0 2)"/>
+      <use xlink:href="#row" transform="rotate(1.46 740 368) translate(0 4)"/>
+      <use xlink:href="#row" transform="rotate(2.19 740 368) translate(0 6)"/>
+    </g>
+  </defs>
+  <use xlink:href="#band" transform="rotate(-12 740 368) translate(0 -32)" opacity=".24"/>
+  <use xlink:href="#band" transform="rotate(-9 740 368) translate(0 -24)" opacity=".32"/>
+  <use xlink:href="#band" transform="rotate(-6 740 368) translate(0 -16)" opacity=".42"/>
+  <use xlink:href="#band" transform="rotate(-3 740 368) translate(0 -8)" opacity=".58"/>
+  <use xlink:href="#band" opacity=".8"/>
+  <use xlink:href="#band" transform="rotate(3 740 368) translate(0 8)" opacity=".9"/>
+  <use xlink:href="#band" transform="rotate(6 740 368) translate(0 16)" opacity=".72"/>
+  <use xlink:href="#band" transform="rotate(9 740 368) translate(0 24)" opacity=".48"/>
+  <use xlink:href="#band" transform="rotate(12 740 368) translate(0 32)" opacity=".24"/>
+</svg>

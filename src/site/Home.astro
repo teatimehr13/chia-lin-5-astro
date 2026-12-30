@@ -1,0 +1,383 @@
+---
+import Icon from './Icon.astro'
+import type { SiteContent } from './content.ts'
+import type { Catalogue } from './catalogue.ts'
+import { photoAttrs } from '../images/pictures.ts'
+type Media = { url: string; alt?: string }
+type Slide = { scene: string; title?: string; alt?: string; desktop?: string; mobile?: string }
+type Region = SiteContent['home']['regions'][number]
+interface Props extends Pick<SiteContent, 'home' | 'info' | 'news'> {
+  lang: 'zh' | 'en'
+  urls: { catalog: string; news: string; inquiry: string }
+  catalog: Pick<Catalogue, 'items' | 'featured'>
+}
+
+const { lang, home, info, urls, news, catalog } = Astro.props
+const en = lang === 'en'
+const pad = (n: number) => String(n).padStart(2, '0')
+const tel = info.phone.replace(/[^0-9+]/g, '')
+const portrait = '(max-width: 1080px) and (max-aspect-ratio: 4/5), (max-width: 760px) and (orientation: portrait)'
+const split = (text: string) => {
+  const lines = text.trim().split(/\r?\n|<br\s*\/?>/i).filter(Boolean)
+  if (lines.length === 1 && text.includes('，')) {
+    const i = text.indexOf('，') + 1
+    return [text.slice(0, i), text.slice(i)]
+  }
+  return [lines[0] || '', lines.slice(1).join(' ')]
+}
+const [first, second] = split(home.heading)
+const [intro, continuation] = split(home.summary)
+const slides: Slide[] = home.slides.length ? home.slides : home.scenes.map(([scene, title]) => ({scene, title}))
+const photo = (file: string, override?: Media) => override?.url ? override : home.media?.[file]?.url ? home.media[file] : {url: '/mix/' + file, alt: ''}
+const mobileSource = (slide: Slide) => {
+  const url = slide.mobile || slide.desktop || photo(slide.scene + '-mobile.webp').url
+  const {srcset, sizes}: {src:string; srcset?:string; sizes?:string} = photoAttrs(url, slide.scene==='park'&&slide.mobile?'parkMobile':'portrait')
+  return {'data-original': url, srcset: srcset || url, sizes}
+}
+const left = photo('picking.webp', home.about_image_left)
+const right = photo('dispatch.jpg', home.about_image_right)
+const leftAlt = en && left.alt === '配貨人員在藥品架前比對藥盒與紙本清單' ? 'A warehouse worker checking medicine boxes against a list' : left.alt
+const rightAlt = en && right.alt === '樹蔭下的貨車與準備出貨的工作人員' ? 'A worker preparing a delivery beside a truck' : right.alt
+const regions = home.regions
+const regionText = (office: Region, index: number) => office.short || office.description || (index === 0 ? info.address : '')
+const region = regions[0]
+
+// Match catalog-data.js. An absent or ambiguous code cannot stand in for a selected product.
+const products = [...new Set(catalog.featured.map(String))].flatMap(code => {
+  const matches = catalog.items.filter(item => String(item.code) === code)
+  if (!code || matches.length !== 1) return []
+  const item = matches[0]
+  return [{...item, title: item.title.trim().replace(/\s+/g, ' ')}]
+})
+const distance = (i: number) => i - Math.round(i / products.length) * products.length
+const action = (index: number, title: string) => (index === 0
+  ? (en ? 'View details for ' : '查看資料，')
+  : (en ? 'Select ' : '選擇產品，')) + title
+const modelNames = ['distribution', 'supplements', 'nutrition', 'oem']
+const artwork = (key: string) => Math.max(0, ['stock', 'nutrition', 'sachets', 'lab'].indexOf(key))
+// The four approved I1 drawings are static. Never insert CMS strings as markup.
+const drawings = [
+    `<path fill="#fff" d="M21 36 45 24h52v66H21z"/>
+     <path fill="var(--sv-wash)" d="m77 36 20-12v65L77 101z"/>
+     <path fill="white" d="M21 36h56v65H21z"/>
+     <path fill="var(--sv-fill)" d="M21 76h56v13H21z"/>
+     <path d="M33 50h13m-6.5-6.5v13m-6.5 9h30"/>
+     <g class="sv-blister"><g transform="rotate(15 106 74)">
+       <rect x="84" y="43" width="44" height="65" rx="6" fill="var(--sv-pale)"/>
+       <g fill="var(--sv-mid)"><circle cx="97" cy="56" r="5.7"/><circle cx="115" cy="56" r="5.7"/><circle cx="97" cy="75" r="5.7"/><circle cx="115" cy="75" r="5.7"/><circle cx="97" cy="94" r="5.7"/><circle cx="115" cy="94" r="5.7"/></g>
+     </g></g>`,
+    `<g class="sv-leaf">
+       <path d="M90 62Q99 25 135 24Q128 57 90 62Z" fill="var(--sv-fill)"/>
+       <path d="M86 72q6-22 36-39M98 50l13-2"/>
+     </g>
+     <path d="M45 36v6q-14 5-14 16v37q0 10 10 10h43q10 0 10-10V58q0-11-14-16v-6" fill="white"/>
+     <rect x="38" y="23" width="49" height="14" rx="3" fill="#fff"/>
+     <path d="M45 28v4m7-4v4m7-4v4m7-4v4m7-4v4m7-4v4"/>
+     <path d="M31 60h63v31H31z" fill="var(--sv-wash)"/>
+     <path d="M52 77q5-15 21-10-3 15-21 10Zm-3 4 17-10"/>
+     <g transform="rotate(-37 104 94)"><rect x="83" y="84" width="43" height="20" rx="10" fill="#fff"/>
+     <path fill="var(--sv-fill)" d="M104 84h12a10 10 0 0 1 0 20h-12z"/></g>`,
+    `<g class="sv-sachet"><g transform="rotate(-12 37 70)">
+      <path d="M28 26h43v75H28z" fill="var(--sv-pale)"/>
+      <path d="M28 33h43M28 94h43"/>
+     </g></g>
+     <g transform="rotate(7 68 70)">
+      <path d="M49 21h43v79H49z" fill="#fff"/>
+      <path d="M49 29h43M49 92h43M60 42h21M60 50h10"/>
+      <path d="M49 76q13-13 43-14v14q-22 0-43 10z" fill="var(--sv-fill)"/>
+     </g>
+     <path d="M68 78h67q-3 24-24 28H92Q72 102 68 78Z" fill="var(--sv-wash)"/>
+     <path d="M73 78q9-3 15-10t17-4l24 14Z" fill="#fff"/>
+     <path class="sv-spoon" d="M108 66l18-22q3-4 7 0t0 7l-19 18"/>
+     <path d="M70 86h63M89 106h25"/>`,
+    `<path fill="#fff" d="M48 28v27l-25 39q-7 12 8 12h62q15 0 8-12L76 55V28z"/>
+     <rect x="42" y="20" width="40" height="9" rx="3" fill="var(--sv-wash)"/>
+     <path d="M48 39h11m-11 9h7"/>
+     <path d="M37 73q12 6 26 0t25 1l13 20q7 12-8 12H31q-15 0-8-12z" fill="var(--sv-fill)"/>
+     <g class="sv-bubbles" fill="#fff"><circle cx="52" cy="90" r="4"/><circle cx="68" cy="82" r="3"/><circle cx="62" cy="62" r="3"/></g>
+     <path d="M101 48v9l-7 8v34q0 7 7 7h21q7 0 7-7V65l-7-8v-9z" fill="white"/>
+     <rect x="97" y="38" width="29" height="10" rx="2" fill="var(--sv-mid)"/>
+     <path d="M94 71h35v22H94z" fill="var(--sv-wash)"/><path d="M106 82h11m-5.5-5.5v11"/>`
+  ]
+const illustration = (key: string) => '<div class="sv-sky"></div><div class="sv-object">' +
+  '<svg class="sv-drawing" focusable="false" aria-hidden="true" viewBox="0 0 152 128">' +
+  '<circle class="sv-disc" cx="76" cy="64" r="61"/>' +
+  '<g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.15">' +
+  drawings[artwork(key)] + '</g></svg></div>'
+// The approved FI line breaks belong to the original phrases. Changed copy wraps normally.
+const breaks = [
+  ['嘉林已通過 GDP 運銷認證，', '協助醫院、診所與藥局', '採購處方調劑品項、藥膏與針劑。'],
+  ['為藥局及零售通路引進不同成分、', '劑型與包裝規格的保健食品。'],
+  ['提供體重管理相關食品，', '歡迎洽詢品項與供貨條件。'],
+  ['與符合 PIC/S 規範的藥廠合作，', '協助品牌規劃配方、劑型與包裝，', '安排委託生產。'],
+]
+const serviceLines = (text: string) => breaks.find(lines => lines.join('') === text) ?? [text]
+const titles = products.map(product => product.title.split(/(\S{1,4}-複方|D3\+Vitamin C|K2\+D3|\d+(?:mg|IU))/g))
+---
+<main>
+  <section id="hero" data-v="briefing" aria-label={en ? 'Chia Lin Pharmaceuticals' : '嘉林藥品'} aria-roledescription={en ? 'Carousel' : '輪播'}>
+    <div class="consultation">
+      {slides.map((slide, i) => (
+        <picture data-scene={slide.scene} aria-hidden={i !== 0 ? 'true' : 'false'} style={i ? 'display:none' : undefined}>
+          <source media={portrait} {...mobileSource(slide)} />
+          <img {...photoAttrs(slide.desktop || photo(slide.scene + '.webp').url, slide.scene==='park'&&slide.desktop?'park':'banner', i === 0)}
+            width="1808" height="870" alt={slide.alt || ''} />
+        </picture>
+      ))}
+    </div>
+    <div class="briefing-copy">
+      <h1>{first}{en && second ? ' ' : ''}<span>{second}</span></h1>
+      <p>{intro}<span>{continuation}</span></p>
+    </div>
+    <div class="photo-controls" role="group" aria-label={en ? 'Slideshow' : '主視覺輪播'} hidden={slides.length < 2} data-current="01" data-total={pad(slides.length)}>
+      {slides.map((slide, i) => (
+        <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}
+          aria-label={en ? 'Go to slide ' + (i+1) : (!slide.title || slide.desktop || slide.mobile) ? '切換至第 ' + (i+1) + ' 張' : '第 ' + (i+1) + ' 張，' + slide.title}></button>
+      ))}
+      <button type="button" class="photo-toggle" aria-label={en ? 'Pause slideshow' : '暫停輪播'}></button>
+    </div>
+  </section>
+  <section id="about" data-v="2" data-profile="A">
+    <div class="company-pair">
+      <div class="company-intro">
+        <h2 class="company-name"><small lang="en">About</small>{en ? ' Chia-Lin' : '關於嘉林'}</h2>
+        {home.about_1 && <p>{home.unchanged.about_1
+          ? <>嘉林藥品成立於 <span>2002 年</span>，總部位於<span>新北三重</span>，在<span>台中</span>與<span>高雄</span>也設有服務據點。</>
+          : home.about_1}</p>}
+        {home.about_2 && <p>{home.unchanged.about_2
+          ? <>我們代理台灣藥廠與生技公司的<wbr />產品，<wbr />供應各地<wbr />醫院、診所與藥局，<wbr />也與藥廠合作開發<span>自有學名藥</span>。</>
+          : home.about_2}</p>}
+      </div>
+      <div class="company-photos">
+        <img data-file="picking.webp" width="1122" height="1402" {...photoAttrs(left.url, 'content')} alt={leftAlt || ''} />
+        <figure>
+          <img data-file="dispatch.jpg" {...photoAttrs(right.url, 'content')} alt={rightAlt || ''} />
+          <figcaption lang="en">Since <b>2002</b></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+  <section id="service" class="block" data-v="study" data-services="I" data-art="I1" data-scenes="">
+    <div class="sv-inner">
+      <div class="sv-follow">
+        <div class="sv-display">
+          <h2 class="company-name">{en ? <>Our <small lang="en">services</small></> : <><small lang="en">Service</small>服務項目</>}</h2>
+          <div class="sv-turntable">
+            {home.services.map(({art}, i) => (
+              <div class:list={['sv-scene', {'is-current': i === 0}]} data-model={modelNames[artwork(art)]} aria-hidden="true" set:html={illustration(art)}></div>
+            ))}
+          </div>
+          <div class="sv-chapters" role="group" aria-label={en ? 'Go to service' : '跳到指定服務'}>
+            {home.services.map(({title}, i) => <button type="button" aria-label={(en ? 'Go to ' : '前往') + title} aria-pressed={i === 0 ? 'true' : 'false'}>{pad(i+1)}</button>)}
+          </div>
+        </div>
+        <div class="sv-stories">
+          {home.services.map(({art, title, eyebrow, summary}, i) => (
+            <article class:list={['sv-entry', {'is-current': i === 0}]}>
+              <div class="sv-scene" data-model={modelNames[artwork(art)]} aria-hidden="true" set:html={illustration(art)}></div>
+              <div class="sv-info">
+                <h3><small lang="en"><b>{pad(i+1)}</b>{eyebrow}</small>{title}</h3>
+                <p>{serviceLines(summary).map((line, k) => <>{k > 0 && <wbr />}{line}</>)}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="products" class="block pd-enterprise" data-v="study" data-products="E3" data-caption="3">
+    <div class="pd-inner">
+      <div class="pd-head">
+        <h2 class="company-name">{en ? <>Featured <small lang="en">products</small></> : <><small lang="en">Products</small>產品介紹</>}</h2>
+        {products.length > 1 && <div class="pd-pager">
+          <button type="button" class="pd-turn" data-step="-1" aria-label={en ? 'Previous product' : '上一項產品'}><Icon name="arrow-left"/></button>
+          <output>01 / {pad(products.length)}</output>
+          <button type="button" class="pd-turn" data-step="1" aria-label={en ? 'Next product' : '下一項產品'}><Icon name="arrow-right"/></button>
+        </div>}
+      </div>
+      {products.length > 0 && <div class="pd-arc" role="group" aria-label={en ? 'Product carousel' : '包裝輪播'}>
+        {products.map(({title, photo, galleryWidths}, i) => (
+          <button type="button" class="pd-pack" data-index={i} data-offset={distance(i)} aria-label={action(i, title)}
+            tabindex={i === 0 ? 0 : -1} inert={Math.abs(distance(i)) > 2}>
+            {photo && <img {...{...photoAttrs(photo, 'card', false, galleryWidths?.[0]), sizes: '(max-width: 760px) 48vw, min(26vw, 480px)'}}
+              alt={title + (en ? ' packaging' : '包裝')} />}
+          </button>
+        ))}
+      </div>}
+      <div class="pd-band">
+        {products.length > 0 && <div class="pd-center" aria-live="polite">
+          {products.map(({url, title}, i) => (
+            <div class="pd-slot" data-offset={distance(i)} inert={Math.abs(distance(i)) > 2}>
+              <h3><a href={url} aria-label={title}><span>{titles[i].map((word, j) => j % 2 ? <span class="pd-term">{word}</span> : word)}</span></a></h3>
+            </div>
+          ))}
+        </div>}
+        <a class="primary" href={urls.catalog}>{en ? 'View all products' : '查看全部產品'}<Icon name="arrow-right"/></a>
+      </div>
+    </div>
+  </section>
+  <section id="area" class="block" data-v="3" data-districts="" data-map-style="veil" data-reveal="" data-network="3A" data-scene="B2">
+    <img class="network-scene" width="1920" height="1281" {...photoAttrs('/mix/shuangxi-river.jpg', 'scenery')} alt="" />
+    <div class="wrap">
+      <div class="territory">
+        <h2 class="company-name"><small lang="en">Locations</small>{en ? 'Our network' : '服務據點'}</h2>
+        <p>{en ? 'We supply medicines to hospitals, clinics and pharmacies.' : '為醫院、診所與藥局供應藥品。'}</p>
+        <div id="cities">
+          {regions.map((office, i) => (
+            <button type="button" data-city={i} aria-controls="branch" aria-pressed={i === 0 ? 'true' : 'false'}
+              data-note={regionText(office, i)}>{office.name}</button>
+          ))}
+        </div>
+        <div id="branch" aria-live="polite"><h3>{region?.name}</h3><p>{region && regionText(region, 0)}</p></div>
+      </div>
+      <div class="map">
+        <img loading="lazy" decoding="async" src="/mix/common/taiwan-districts.svg#pale" alt={en ? 'Service locations in Taiwan' : '台灣服務據點示意圖'} />
+        <img class="network-districts" loading="lazy" decoding="async" src="/mix/common/taiwan-districts.svg#veil" alt="" />
+        {regions.map(({city}, i) => (
+          <button type="button" data-city={i} aria-controls="branch" aria-pressed={i === 0 ? 'true' : 'false'}><span>
+            <svg class="office-bubble" aria-hidden="true" viewBox="0 0 56 28" preserveAspectRatio="none">
+              <path vector-effect="non-scaling-stroke" d="M14 0H42A14 14 0 0 1 54.65 8L61 14L54.65 20A14 14 0 0 1 42 28H14A14 14 0 0 1 14 0Z"/>
+            </svg>{city}
+          </span></button>
+        ))}
+      </div>
+      <img class="district" {...photoAttrs('/mix/counter.jpg', 'content')} alt={en ? 'A delivery to a pharmacist' : '配送員與社區藥師當面交接貨物'} />
+    </div>
+  </section>
+  <section id="news" class="block" data-v="D" data-news="D">
+    <div class="nw-inner">
+      <div class="nw-head">
+        <h2 class="company-name">{en ? <>Latest <small lang="en">News</small></> : <><small lang="en">News</small>最新消息</>}</h2>
+        <a class="company-link" href={urls.news}>{en ? 'View all news' : '全部消息'} <Icon name="arrow-right"/></a>
+      </div>
+      <div class="nw-lines">
+        {news.slice(0,5).map(item => (
+          <a class="nw-item" href={item.url}>
+            <span class="nw-meta"><time datetime={item.date.replaceAll('.', '-')}>{item.date}</time>
+              {item.topics[0] && <span class="nw-tag">{item.topics[0].label}</span>}
+            </span>
+            <span class="nw-subject">{item.title}</span><Icon name="arrow-up-right"/>
+          </a>
+        ))}
+        {!news.length && <p>{en ? 'No news at this time.' : '目前沒有消息。'}</p>}
+      </div>
+    </div>
+  </section>
+  <section id="contact" data-v="I" data-contact="I">
+    <div class="ct-inner ct-directory ct-compact">
+      <h2 class="company-name"><small lang="en">Contact</small>{en ? ' Chia Lin' : '聯絡我們'}</h2>
+      <div class="ct-records">
+        <div>
+          <span>{en ? 'Phone' : '聯絡電話'}</span>
+          <a class="ct-call" href={tel ? 'tel:' + tel : undefined}><Icon name="phone"/>{info.phone}</a>
+        </div>
+        {urls.inquiry&&<div>
+          <span>{en ? 'Online inquiry' : '線上洽詢'}</span>
+          <a class="company-link" href={urls.inquiry}>{en ? 'Contact us' : '填寫聯絡表單'} <Icon name="arrow-up-right"/></a>
+        </div>}
+      </div>
+    </div>
+  </section>
+</main>
+<!-- Office locations, using the same g0v county arcs and projection as taiwan-districts.svg. -->
+<template id="office-counties">
+  <svg class="office-counties" viewBox="0 0 374.7 720" fill-rule="evenodd" aria-hidden="true">
+    <path class="new-taipei" d="M272 138.5L270.7 135.2L270.9 133.9L266.5 131.9L263.7 126.1L261.6 120.4L262 119.3L266.4 115.4L264.4 113.5
+      L264 110L261.7 107.3L260.4 107.3L260.2 105.2L257.9 103.6L256.1 103.5L252.3 105.4L247.6 103.1L248.8 100.5
+      L247.4 98.5L248.9 97.5L247.3 96.1L246.7 93.5L245.1 93.7L242.7 91.9L243.7 90.1L242.2 88.6L243.5 87.1
+      L241.8 84L244.1 81.8L244.4 78.2L243.9 75.8L246.8 75L251.6 76.1L257.6 71.5L256.8 68L259.5 67.6L257 65.2
+      L257 60.9L255 60L255.3 58.9L253.1 57.8L249 58L247.4 54.1L246.1 54.1L243.5 52.3L239.4 51.4L238.6 49.8
+      L237.4 50.2L235.8 48.7L235.9 47.2L239.8 45.4L240.8 46L245 45.7L248.2 44.7L254.8 41.4L257.4 39.5L259.7 36.8
+      L258.5 35.6L259 32.7L260.5 31.4L263.4 26.9L264.5 26.3L266 20.7L270.7 19L271.8 16.2L278 12.6L280.7 12.6
+      L283.1 10.7L286.8 11.3L288.2 10.1L290.2 10L297.3 14.2L300.1 17.9L300.3 22.1L301.9 23.9L303.4 23.9L303.9 26.9
+      L307.1 29.7L311.2 28.6L311.5 29.6L309.8 32.4L311 34.3L314 35.3L308.3 39.3L304.7 40L303.1 41.5L300.4 41.7
+      L299.4 43.8L302 45.1L303 50.4L304.3 52.1L312.3 57.5L314.7 57.4L318.3 60.5L320.4 60.6L323.3 59.1L323.9 59.6
+      L326.3 57L323.7 55.2L322.7 49.1L325.8 46.6L328.9 48.2L330.4 47.8L331.7 45.6L331.4 43.4L334.7 43.8L334.4 46.1
+      L335.5 46.4L338.5 44.9L343.3 46.2L350.3 46.3L352.3 47.3L353.4 49.7L351.6 53.8L353.8 57.6L354.8 58.2
+      L354.2 61.9L355 64.6L357.4 67L363.6 66.1L366.8 67.5L368.7 69.2L368.4 70.7L366.8 71L364.6 73L361.3 74.8
+      L360.7 73.9L357.2 73.9L355.3 75.3L351.5 75.8L347 78.9L344 79.4L342 78.8L339.5 79.5L338.4 80.8L338.1 83.2
+      L340.6 86.8L336.5 90.9L334.1 91.4L332.9 90.6L327.4 94.1L327.7 97.3L326.2 99.1L325.1 99L323.6 100.8
+      L320.1 101.7L318 101.1L310.1 107.4L310.2 109.2L308.1 109.6L306.7 108.8L305.2 110.3L302.7 109.7L302.4 110.5
+      L298.8 110.7L298.8 113.5L295.8 113.8L292.8 115.2L293.6 118.2L292 121.8L293.3 123.2L293 127.1L291.6 129
+      L290.3 128.5L288.6 130.2L283.6 132L282.3 135.5L280 136.5L277.8 136.3L274.3 138.6ZM280.7 74.1L281.8 73
+      L285.4 75.4L286.9 78.6L289.4 78.2L293.5 79.5L297.6 78.1L296.1 76.6L294.1 76.1L294.4 73.4L293.3 70.5
+      L293.6 68.3L294.8 67.4L298.3 67.8L300 66.1L305.8 66.5L306 65.3L303.3 65.7L298.1 63.1L297.1 61.5L298.1 59.1
+      L297 58.2L299.3 53.6L298.8 51.7L293.2 48.1L294.8 43.3L293.3 41.8L291.8 37.8L289.8 37L291 34.9L290.9 31.2
+      L289.1 31.2L287.1 28.3L285.8 28.5L283.5 32.5L279.7 34.5L279.3 36.6L276.2 35.7L273.3 40.2L272.5 40.5
+      L268.2 46.3L267.8 48.9L269.5 50.4L273.6 51.4L276.1 54.2L277 56.7L276.3 61.4L273.4 64L273.6 68.5L274.4 69.5
+      L277.6 66.9L279.3 67.4L281.3 69.4L281.7 70.9Z"/>
+    <path class="taichung" d="M114.3 186.4L117.7 189.1L119.2 192.8L121.1 193.5L124.6 198.1L126.9 200.1L127.4 201.6L130.1 203.5L134.3 204.8
+      L140.3 210.1L144.1 211.6L148.3 212.2L153.2 217.3L157.7 217.7L160.9 216.5L166.3 217L169.5 214.9L168.5 208.3
+      L172 206.6L175.9 207.4L178.7 208.5L180.5 208L182.3 209.3L184.7 208.9L187.1 213L190.1 215.9L192.1 216.4
+      L193.4 215.5L194 213.3L198.8 210.5L199.7 211.8L201.1 211.4L203.8 209.1L206.1 209.1L206.8 206.8L209.7 203.1
+      L214.6 202.9L215.6 200.4L218.7 198.6L220 195.5L221.8 195.3L223.4 199.1L226.4 198.1L226.8 195.4L228.4 193.7
+      L228.9 190.2L231.5 188.9L233.2 189.2L239.8 188.1L242 186.2L243.9 187.8L243.9 195.1L245.8 196.8L248.9 196.2
+      L250.7 197L252.3 201.3L253.7 201.6L255.3 199.8L264.1 198.3L265 200.2L265.9 199.9L266.7 202L264.8 203.2
+      L263.7 205.5L263.1 209.2L263.6 210.7L261.5 213.6L258.2 213.6L257.7 216.2L253.6 219.5L254.4 224.6L251.1 225.2
+      L248.5 226.9L248.5 228.8L246.8 231.1L244.4 229.5L238.7 228.5L237.6 229.9L235.3 229.8L233.2 228.1L232.5 226.5
+      L231 226.8L228.6 231.3L227.4 231.8L224.1 229.9L222.1 231.4L220 231.1L217.2 233.4L214.6 230.7L213.4 232.7
+      L211 233.2L208.8 236.6L203.2 236.4L201.4 237.5L199.4 240.8L194.7 243.5L193.5 245.1L192.5 244L187.5 244.3
+      L186.1 245.4L183.8 250.8L182.4 252.3L179.3 253.1L176.7 252.4L174.6 250.9L171.4 254L169.1 255.1L164.6 253.2
+      L163.9 257L162.2 259L161.2 258.4L162.1 256.5L160.4 253.1L157.6 253L157 251.6L155.4 251.5L153.8 253.1
+      L152.4 257.7L152.5 262.5L148.4 263.9L147.8 266.2L144.3 272.2L141.9 274.2L141.7 275.3L137.2 277.5L134.6 275.3
+      L132.3 275.2L129.9 276.1L124.8 274.3L120.6 270.9L118.6 271.8L115.5 269.3L114.7 266.5L115 263L113.2 259.9
+      L112.7 256.1L105.4 254.9L101.2 253.7L98 251.2L96.4 248.4L96.7 246.5L93.5 238.6L89.4 236.5L89.9 234.8
+      L86.2 233.4L87.7 231L90.3 224.6L91.7 222.9L94 217L95.5 215.7L97.2 212.6L99.8 214.2L101.2 212.2L101.5 208.5
+      L102.9 204.3L108 196.5L109.5 192.9L111.9 190.4Z"/>
+    <path class="kaohsiung" d="M78.1 590.6L76.1 590.9L73.6 589.9L66.3 584.3L62.3 580.6L58 576.1L58.4 575.3L55.9 572.6L48.4 562.4
+      L48.5 560.3L46.4 555.9L46.7 551.8L50.6 548L49.5 542.9L48.3 544.7L47.2 541L43.2 532.3L39.2 522.5L35.7 511.8
+      L35.4 509.7L32.3 501.1L35.5 499.2L40.6 501.5L42.7 500.4L43 502.4L44.8 502.8L46.8 504.7L48 503.2L50.5 504.5
+      L51.3 502.6L58 503.6L59.7 503.5L61.3 505.7L64.6 505.8L66.8 503.1L68.6 501.9L70.1 499.4L73.4 498.9L75.3 501
+      L76.7 500.2L79.7 492L81.9 487.2L83.4 487.4L84.7 482.3L88.1 482.2L88.8 479.8L92.7 477L99.8 469.9L101.8 469
+      L105.7 464.1L105.6 463.5L108.2 459.4L108.3 457.6L110.6 453.3L112.5 451.7L113.4 449.4L116 447.9L117.7 445.4
+      L117.1 443.8L118.3 441.1L120.7 438.1L120.2 436.7L119.3 431.7L118.1 430.1L118.5 425L118.1 422.6L121 422.1
+      L123.5 423.3L127.6 424.4L129.4 423.4L129.4 421.1L131 419.4L134.4 420.1L134.3 418.9L137.6 416.7L139.6 413.7
+      L139.7 412.1L144 412.5L145 410.3L148 407.4L152.4 405.7L152.8 403.5L156.2 398.1L156.2 396.5L159 395.7
+      L162.9 393.5L165.6 389.5L167.9 388.6L170.4 389.1L172.2 387.5L174.4 387.4L176.1 386.3L178.4 386.4L183.8 387.9
+      L185.2 387.7L186.7 390L185.7 391.2L186.6 393.4L189.2 396L188.7 399.4L185.2 403.4L181.7 406.7L181.5 409.1
+      L184 409.7L185.7 411.7L187.5 410.8L188.4 413L192.8 416L192.4 419.3L189.8 420.4L189 421.8L185.8 422.7
+      L181.3 425.3L178.5 425.1L172.4 432.5L170.3 432.6L168.4 434L167.6 435.9L167.6 439.9L166.7 442.5L167.8 444.5
+      L167.2 446L165.2 446.7L164.6 449.9L161.1 451.8L163.3 454.8L162.7 458.3L163.5 460.3L162.8 464.6L159.8 470.7
+      L162 473.9L161.7 475.8L158.3 476.8L158.2 481.3L153 487.1L152.6 489.1L151 491L151.6 492.9L151.1 496.3
+      L153.2 501L152.4 502.7L154.8 507.4L158.1 508L159 509.2L158 511.1L159.8 512.1L159 515.2L156.9 512.3
+      L155.9 513.4L153.9 510.9L151.2 510.7L147.3 513.6L145.9 513.4L145.8 515.7L143.1 516.9L138.9 510.8L136.6 509
+      L133.3 507.5L129.8 507.4L127 510.8L124.9 511.2L123.7 512.5L121.6 511.8L121 507.7L119.3 508.3L118.6 506.6
+      L114.1 508.6L111.4 509.1L105.7 514.3L101.8 518.3L96.3 517.4L93.9 518.2L87.6 516.3L86.3 517.8L85.4 524.1
+      L83.5 530.4L83.9 540.9L83 545.1L81.5 547.9L80.4 551.9L80.2 559L79.8 560.5L80.6 563.9L81.9 565.2L82.3 568.2
+      L81.5 573L80.4 576L79.3 576.8L77.9 582.1L78.4 586.2Z"/>
+  </svg>
+</template>
+<!-- Crop the 1122 × 1402 artwork to the aspect ratio of B's map. -->
+<template id="paper-map">
+  <svg class="network-relief" viewBox="196 52 693 1332" role="img" aria-label={en ? 'Map of Taiwan showing Sanchong, Taichung and Kaohsiung' : '台灣紙雕地圖，虛線串聯三重、台中和高雄'}>
+    <defs>
+      <clipPath id="paper-coast">
+        <path d="M750 71 Q756 71 756 80 Q756 101 771 107 L778 117 787 117 790 123
+          807 124 819 117 829 119 Q830 142 847 144 L859 145 Q854 166 870 169
+          Q882 172 881 178 L867 184 853 196 Q822 225 820 253 L822 285
+          Q840 309 830 319 L830 330 Q842 345 822 365 L820 383 824 404
+          809 423 Q795 450 798 461 L789 476 774 489 768 507 773 528
+          Q755 548 752 565 Q759 592 739 619 Q733 635 738 650 L729 669
+          734 690 728 706 709 736 704 796 681 817 667 883 653 902
+          Q643 936 624 939 Q595 953 579 989 L563 1033 546 1045
+          499 1101 477 1135 451 1183 448 1209 435 1235 435 1253
+          Q432 1270 418 1279 L409 1296 Q411 1316 399 1329
+          Q390 1323 389 1308 L377 1293 370 1274 377 1254 364 1238 361 1221
+          366 1200 356 1182 359 1158 335 1130 316 1103 298 1090 292 1074
+          294 1060 276 1045 266 1022 269 1004 265 986 265 968 248 955
+          244 938 248 924 243 904 220 880 221 866 207 855 209 844 220 828
+          218 814 228 794 233 782 225 773 230 753 242 731 241 715
+          228 702 227 692 239 672 231 665 234 660 250 653 261 636
+          255 621 259 610 278 590 291 584 298 555 313 541 319 529 331 524
+          322 512 326 500 345 490 358 475 372 455 382 448 377 433 381 426
+          390 421 402 400 404 387 414 376 414 367 434 345 440 344
+          454 321 469 301 476 284 488 279 498 259 503 237 521 219
+          531 203 551 184 566 172 596 157 610 146 625 148 641 142
+          651 131 665 140 680 135 689 124 690 108 700 99 705 86 723 72
+          738 74 Z"/>
+      </clipPath>
+    </defs>
+    <image href="/mix/island.jpg" width="1122" height="1402" clip-path="url(#paper-coast)"/>
+    <path class="network-route" d="M702 181 Q595 204 526 315 T400 487 Q343 570 314 684 T286 856 Q296 915 332 978"/>
+  </svg>
+</template>

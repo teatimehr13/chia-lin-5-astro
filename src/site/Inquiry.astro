@@ -1,0 +1,87 @@
+---
+import Icon from './Icon.astro'
+import { env } from 'cloudflare:workers'
+import { configuration } from '../inquiry/notify'
+interface Props {
+  lang: 'zh' | 'en'
+  info: { phone: string; email: string; fax: string; address: string }
+  urls: { catalog: string; inquiry: string; privacy: string }
+  contactTitle: string
+  active: boolean
+}
+
+const { lang, urls, contactTitle } = Astro.props
+const en = lang === 'en'
+const active = Astro.props.active
+const config = active ? configuration(Astro.url,import.meta.env.DEV,env) : null
+const mode = config?.mode ?? (['127.0.0.1','localhost','[::1]'].includes(Astro.url.hostname) ? 'preview' : 'closed')
+const live = mode==='live'
+const mock = mode==='mock'
+---
+<main id="inquiry" tabindex="-1" data-layout="G" hidden={!active}>
+  <div class="iq-inner">
+    <div class="iq-intro page-banner">
+      {active&&<h1 class="company-name"><small lang="en">{en ? contactTitle : 'Contact'}</small>{!en&&contactTitle}</h1>}
+    </div>
+    <form id="request" method="dialog" novalidate data-mode={mode} data-line={config && !config.line ? 'off' : undefined}>
+      <section id="iq-items" class="iq-section">
+        <div class="iq-heading">
+          <h2>{en ? 'Products' : '詢價品項'} <small id="iq-count" aria-live="polite"></small></h2>
+          <button type="button" class="iq-add" data-search aria-haspopup="dialog" hidden><Icon name="plus"/>{en ? 'Add products' : '增選產品'}</button>
+        </div>
+        <div>
+          <div id="iq-empty" hidden>
+            <p>{en?'No products selected.':'尚未選擇產品'}</p>
+            <p>{en?'For a general inquiry, just fill in your contact details and message.':'一般聯絡只需填寫聯絡資料和留言。'}</p>
+            <button type="button" class="iq-add" data-search aria-haspopup="dialog">{en?'Browse all products':'瀏覽全部產品'} <Icon name="arrow-right"/></button>
+          </div>
+          <ul id="iq-rows"></ul>
+          <div class="iq-actions">
+            <button type="button" id="iq-expand" aria-controls="iq-rows" hidden></button>
+            <button type="button" id="iq-clear">{en ? 'Clear list' : '清空清單'}</button>
+          </div>
+          <p id="iq-unavailable" role="status" hidden></p>
+        </div>
+      </section>
+      <div class="iq-entries">
+        <section class="iq-section iq-person">
+          <div class="iq-heading"><h2>{en ? 'Contact details' : '聯絡資料'}</h2><small><b>*</b> {en ? 'Required' : '必填'}</small></div>
+          <div class="iq-fields">
+            <label>{en ? 'Company' : '單位名稱'}<input name="company" autocomplete="organization" type="text" maxlength="160" /></label>
+            <label><span>{en ? 'Name' : '姓名'} <b>*</b></span><input name="name" autocomplete="name" maxlength="100" required /></label>
+            <label><span>{en ? 'Phone' : '聯絡電話'} <b>*</b></span><input type="tel" name="phone" autocomplete="tel" maxlength="50" required /></label>
+            <label><span>{en ? 'Email' : '電子信箱'} <b>*</b></span><input type="email" name="email" autocomplete="email" maxlength="254" required /></label>
+          </div>
+        </section>
+        <section class="iq-section iq-message">
+          <div class="iq-heading"><h2><label for="iq-note">{en ? 'Message' : '留言及問題'} <b>*</b></label></h2></div>
+          <textarea id="iq-note" name="message" rows="4" maxlength="4000" required placeholder={en ? 'Please describe your inquiry.' : '請描述您想詢問的品項、規格或合作需求'}></textarea>
+        </section>
+        <div class="iq-end">
+          <input type="text" name="website" tabindex="-1" autocomplete="off" hidden aria-hidden="true" />
+          <label class="iq-consent" id="iq-omit-label" hidden>
+            <input id="iq-omit" type="checkbox" />
+            <span>{en?'Send without my product list':'本次不附詢價清單'}</span>
+          </label>
+          <p class="iq-consent">
+            <input id="iq-consent" type="checkbox" name="consent" required />
+            <span><label for="iq-consent">{en ? 'I agree to the use of my details to process and reply to this inquiry.' : '我同意填寫資料僅供處理及回覆本次詢價或聯絡使用。'}</label> <a href={urls.privacy} target="_blank" rel="noopener noreferrer">{en ? 'Privacy Policy' : '隱私權政策'}</a> <b>*</b></span>
+          </p>
+          {config?.access && <p>{en ? 'Private site. Submitting sends an email and a LINE alert to the site operator. Use test details only.' : '私有站會實際寄送 Email 和 LINE 通知給網站管理者，請只填測試資料。'}</p>}
+          {live && !config?.access && <>
+            <p>{en ? 'Please omit medical and other sensitive details. Cloudflare Turnstile checks for spam. Brevo forwards this form to our team by email.' : '請勿填寫病歷或敏感資料。勾選後由 Cloudflare Turnstile 驗證，送出時由 Brevo 將表單轉寄本公司。'}</p>
+            <div id="iq-challenge" data-key={config?.site} hidden></div>
+            {config?.line && <p>{en ? 'A LINE alert includes a masked name and up to three items. Contact details and your message stay in the email.' : 'LINE 通知只顯示遮罩姓名與最多三項商品摘要，完整聯絡資料與留言僅以 Email 傳送。'}</p>}
+          </>}
+          {mock && <p>{en ? 'Use test details only. Simulation sends the form to this computer. No email or LINE message will be sent.' : '請只填測試資料。模擬送出會將表單交給本機處理，不會寄信或發送 LINE。'}</p>}
+          <button class="primary" type="submit" hidden={mode==='closed'} disabled><span>{live ? (en ? 'Send message' : '送出表單') : (en ? 'Preview message' : '預覽留言')}</span><Icon name="arrow-right"/></button>
+          {mock && <button class="outline" type="button" id="iq-simulate" disabled>{en ? 'Simulate submission' : '模擬送出'}</button>}
+          {mode==='preview' && <small>{en ? 'Local preview only. Nothing will be sent.' : '本機預覽，資料不會送出。'}</small>}
+          {mode==='closed' && <p>{en ? 'Online inquiries are unavailable. Please use the phone or email in the footer.' : '線上表單暫未開放，請使用頁尾的電話或信箱聯絡。'}</p>}
+          <p id="iq-status" role="status" hidden></p>
+          <div id="iq-preview" hidden></div>
+        </div>
+      </div>
+    </form>
+  </div>
+</main>

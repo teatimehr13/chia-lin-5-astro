@@ -1,0 +1,15 @@
+/*
+ * 動畫庫共用設定（每個效果都需要）。可以在主題的 main.css 覆寫，或在個別元素上用 style 調整：
+ *   --motion-duration  播放時間
+ *   --motion-ease      速度曲線
+ *   --motion-delay     延遲
+ *   --motion-step      [data-motion-stagger] 裡每一個之間的間隔
+ * 播放用 animation（fill-mode: backwards）：播完不殘留樣式，不影響滑過效果的 transition.
+ */
+[data-motion] {
+  --motion-wait: calc(var(--motion-delay, 0s) + var(--motion-i, 0) * var(--motion-step, 0.12s));
+}
+
+.motion-ready [data-motion]:not(.is-visible) {
+  opacity: 0;
+}

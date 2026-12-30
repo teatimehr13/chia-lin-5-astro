@@ -1,0 +1,8 @@
+---
+import { categoryPath, localPath, type Category, type Lang } from '../catalog/model';
+interface Props { lang: Lang; links: Category[] }
+const { lang, links } = Astro.props;
+---
+{links.length > 0 && <p class="category">
+  {links.map(link => <a href={localPath(lang, categoryPath(link.slug))}>{link.title}</a>)}
+</p>}

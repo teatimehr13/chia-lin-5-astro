@@ -1,0 +1,239 @@
+/* K · The carousel, copy and navigation are shared with I and J. */
+[data-editorial] {
+  --page-edge:5.2vw;
+  --reading-size:clamp(16px,1.18vw,18px);
+  --display-size:clamp(44px,4.95vw,90px);
+}
+html[data-editorial] body #mast[data-v] {background:white}
+@media (min-width:1261px) {
+  [data-editorial] #mast .rail {padding-inline:var(--page-edge)}
+}
+
+/* The fixed header has its own white row. Let only the end of the second line
+   cross the picture edge, keeping the supporting copy on paper. */
+[data-editorial] #hero {
+  display:grid;
+  grid-template-columns:100%;
+  grid-template-rows:100%;
+  align-items:stretch;
+  margin-top:var(--offset);
+  height:clamp(max(464px,38vw),calc(100svh - var(--offset)),66vw);
+  background:white;
+  color:var(--marine);
+}
+[data-editorial] #hero .consultation {
+  grid-area:1/1;
+  position:relative;
+  overflow:hidden;
+  margin-left:33.5%;
+}
+[data-editorial] #hero .consultation::after {
+  background:radial-gradient(ellipse 33% 52% at 0 48%,#ffffffed,#ffffffaa 53%,transparent);
+}
+[data-editorial] .consultation [data-scene=briefing] img {object-position:53% 40%}
+[data-editorial] .consultation [data-scene=family] img {object-position:74% 48%}
+[data-editorial] .consultation [data-scene=consult] img {object-position:79% 48%}
+[data-editorial] .consultation [data-scene=park] img {object-position:81% 54%}
+[data-editorial] .consultation [data-scene=partners] img {object-position:76% 50%}
+[data-editorial] #hero .briefing-copy {
+  grid-area:1/1;
+  align-self:center;
+  margin:0 0 min(6vw,9svh) var(--page-edge);
+  text-align:left;
+  text-shadow:none;
+  --motion-ink:var(--marine);
+}
+[data-editorial] #hero .briefing-copy h1 {
+  font-size:5.38vw;
+  font-weight:475;
+  letter-spacing:.055em;
+  line-height:1.46;
+}
+[data-editorial] #hero h1 > span:not([data-word]) {display:block}
+@media (min-width:921px) and (orientation:landscape) {
+  /* Offset one character so 信賴 sits together on the lighter edge of the photo. */
+  [data-editorial] #hero h1 > span:not([data-word]) {margin-left:1.055em}
+}
+[data-editorial] #hero .briefing-copy p {
+  margin-top:clamp(24px,2.45vw,48px);
+  color:var(--ink);
+  font-size:clamp(16px,1.27vw,23px);
+  letter-spacing:.055em;
+  line-height:2.04;
+}
+@media (min-width:921px) and (max-width:1050px) and (orientation:landscape) {
+  [data-editorial] #hero .briefing-copy p {font-size:15px;letter-spacing:.025em}
+}
+[data-editorial] #hero .photo-controls {
+  position:static;
+  grid-area:1/1;
+  align-self:end;
+  justify-self:start;
+  margin:0 0 min(3.8vw,6svh) var(--page-edge);
+  transform:none;
+  font-size:14px;
+  font-weight:600;
+  letter-spacing:.055em;
+  font-variant-numeric:tabular-nums;
+}
+[data-editorial] .photo-controls::before {content:attr(data-current);margin-right:12px}
+[data-editorial] .photo-controls::after {content:attr(data-total);order:1;margin-left:12px;color:#567285}
+[data-editorial] .photo-controls button {color:inherit}
+[data-editorial] .photo-controls button[aria-pressed] {width:clamp(25px,2.2vw,42px)}
+[data-editorial] .photo-controls button[aria-pressed]::before {
+  width:100%;height:2px;border-radius:0;box-shadow:none;opacity:.18;
+}
+[data-editorial] .photo-controls button:is([aria-pressed=true],[aria-pressed]:hover)::before {opacity:1}
+[data-editorial] .photo-controls .photo-toggle {order:2;margin-left:5px}
+
+/* On a narrow screen show the portrait first, then the unbroken headline. */
+@media (max-width:920px) and (min-height:536px), (orientation:portrait), (max-width:559px) {
+  [data-editorial] #hero {
+    height:auto;
+    min-height:calc(100svh - var(--offset));
+    grid-template-rows:minmax(clamp(238px,51vw,580px),1fr) auto auto;
+  }
+  [data-editorial] #hero .consultation {margin:0}
+  [data-editorial] #hero .consultation::after {content:none}
+  [data-editorial] #hero .consultation img {object-position:50% 37%}
+  [data-editorial] #hero .consultation [data-scene=park] img {object-position:56% 53%}
+  [data-editorial] #hero:has(.photo-controls:not([hidden])) .briefing-copy {
+    grid-row:2;
+    width:auto;
+    text-align:center;
+    margin:clamp(22px,4.2svh,56px) 3% 0;
+  }
+  [data-editorial] #hero .briefing-copy h1 {font-size:clamp(31px,9.6vw,50px);line-height:1.4}
+  [data-editorial] #hero .briefing-copy p {margin-top:14px;line-height:1.85;letter-spacing:.03em}
+  [data-editorial] #hero .photo-controls {
+    grid-row:3;
+    margin:clamp(8px,1.7svh,24px) 0 clamp(14px,2svh,34px) 15px;
+    justify-self:center;
+  }
+}
+@media (max-width:760px) and (orientation:portrait), (max-width:1080px) and (max-aspect-ratio:4/5) {
+  [data-editorial] #hero .consultation [data-scene=briefing] img {object-position:50% 4%}
+}
+@media (min-width:640px) and (max-width:920px) and (min-height:536px), (min-width:640px) and (orientation:portrait) {
+  [data-editorial] #hero .briefing-copy h1 {font-size:min(6.2vw,69px)}
+  [data-editorial] #hero h1 > span:not([data-word]) {display:inline}
+  [data-editorial] #hero .briefing-copy p span {display:inline}
+}
+@media (min-width:560px) and (max-height:535px) and (orientation:landscape) {
+  [data-editorial] #hero {
+    --page-edge:4vw;
+    min-height:0;
+    height:max(250px,calc(100svh - var(--offset)));
+  }
+  [data-editorial] #hero .consultation {margin-left:max(35%,250px)}
+  [data-editorial] #hero .briefing-copy {width:auto;margin-bottom:44px}
+  [data-editorial] #hero .briefing-copy h1 {font-size:min(5.4vw,10.8svh)}
+  [data-editorial] #hero .briefing-copy p {margin-top:12px;font-size:14px;line-height:1.6;letter-spacing:normal}
+  [data-editorial] #hero .briefing-copy p span {display:block}
+  [data-editorial] #hero .photo-controls {margin-bottom:4px;font-size:12px}
+  [data-editorial] .photo-controls button[aria-pressed] {width:clamp(19px,3vw,26px)}
+}
+
+/* The section name and its translation share a baseline. */
+[data-editorial] #top main .company-name {
+  flex-direction:row-reverse;
+  align-items:baseline;
+  gap:clamp(16px,1.55vw,32px);
+  font-size:clamp(17px,1.43vw,24px);
+  color:var(--ink);
+  font-weight:500;
+  letter-spacing:.09em;
+  white-space:nowrap;
+}
+[data-editorial] #top main .company-name small {
+  font-size:var(--display-size);
+  font-weight:400;
+  letter-spacing:.024em;
+  color:var(--marine);
+  line-height:1.12;
+}
+[data-editorial] #about[data-profile=A] .company-intro p,
+[data-editorial] #service .sv-info p,
+[data-editorial] #area .territory > p,
+[data-editorial] #area #branch p {font-size:var(--reading-size)}
+
+/* About starts from the opposite edge of the lead photograph. */
+@media (min-width:821px) {
+  [data-editorial] #about .company-pair {
+    grid-template-columns:55% minmax(0,1fr);
+    gap:clamp(40px,6vw,132px);
+    width:min(93%,1740px);
+    margin:0 auto 0 0;
+    padding-block:clamp(100px,10vw,200px);
+  }
+  [data-editorial] .company-pair .company-intro {grid-area:1/2}
+  [data-editorial] .company-intro .company-name {margin-bottom:clamp(26px,2.7vw,54px)}
+  [data-editorial] .company-intro p {max-width:26em;text-wrap:pretty}
+  [data-editorial] .company-photos {
+    grid-area:1/1;
+    grid-template-columns:100%;
+    gap:0;
+    isolation:isolate;
+  }
+  [data-editorial] .company-photos figure {
+    grid-area:1/1;
+    width:73%;
+    margin:10.5% 0 0;
+  }
+  [data-editorial] .company-photos figure img {aspect-ratio:1.28;object-position:50% 60%}
+  [data-editorial] .company-photos figcaption {margin:1.6em 8% 0 14%}
+  [data-editorial] .company-photos > img {
+    grid-area:1/1;
+    z-index:1;
+    width:35%;
+    justify-self:end;
+    aspect-ratio:.72;
+    border:clamp(7px,.78vw,16px) solid white;
+    border-top:0;
+    border-right:0;
+  }
+}
+@media (min-width:761px) {
+  [data-editorial] #service[data-services=I] {
+    background:linear-gradient(to right,#f0f7fb 50%,white 50%);
+  }
+  [data-editorial] #service .sv-inner {width:min(89.6%,1540px)}
+  [data-editorial] #service .sv-follow {grid-template-columns:45% 43%}
+  [data-editorial] #service .sv-display .company-name {margin-inline:0}
+  [data-editorial] #service .sv-turntable {
+    width:min(100%,70svh,max(170px,(100svh - var(--offset) - var(--display-size) - 160px) * 1.38));
+    margin-block:clamp(14px,2.8svh,34px);
+  }
+  [data-editorial] #service .sv-stories h3 {font-size:clamp(26px,2.05vw,35px)}
+  [data-editorial] #service .sv-info p {max-width:28em;text-wrap:pretty}
+  [data-editorial] #products .pd-inner {width:min(96%,1700px)}
+  [data-editorial] #products .pd-head {margin-inline:3.55%}
+  [data-editorial] #products .pd-arc {margin-top:clamp(35px,4.2vw,80px)}
+  [data-editorial] #products .pd-pack img {max-width:88%;max-height:95%}
+  [data-editorial] #products .pd-slot {padding-inline:1.35%}
+  [data-editorial] #area[data-network] .map {width:clamp(192px,min(20vw,35svh),388px)}
+  [data-editorial] #area[data-reveal] .territory {align-self:center;margin-top:0;max-width:none}
+  [data-editorial] #area #cities {max-width:25em}
+  [data-editorial] #contact .ct-directory {grid-template-columns:37% minmax(0,1fr)}
+}
+@media (min-width:761px) and (max-width:1050px) {
+  [data-editorial] #top main .company-name {gap:13px;font-size:16px}
+  [data-editorial] #news[data-news=D] .nw-inner {grid-template-columns:max(29%,214px) minmax(0,1fr);gap:5%}
+  [data-editorial] #contact .ct-directory {grid-template-columns:40% minmax(0,1fr);gap:3%}
+}
+@media (max-width:820px) {
+  [data-editorial] #about .company-pair {width:100%}
+  [data-editorial] #about .company-intro {width:var(--section-width);margin-inline:auto}
+  [data-editorial] .company-photos {grid-template-columns:58fr 42fr;gap:3.2vw}
+  [data-editorial] .company-photos > img {grid-area:1/2;aspect-ratio:.72}
+  [data-editorial] .company-photos figure {grid-area:1/1}
+  [data-editorial] .company-photos figcaption {margin-left:10%}
+}
+@media (max-width:760px) {
+  [data-editorial] {--display-size:clamp(37px,11.6vw,60px)}
+  [data-editorial] #top main .company-name {gap:14px;font-size:16px}
+  [data-editorial] #products .pd-head {grid-template-columns:1fr;justify-items:center;gap:14px}
+  [data-editorial] #top #products .company-name {grid-column:1}
+  [data-editorial] #products .pd-pager {justify-self:center}
+  [data-editorial] #products .pd-slot button .pd-term {white-space:normal}
+}

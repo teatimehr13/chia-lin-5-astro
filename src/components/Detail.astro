@@ -1,0 +1,35 @@
+---
+import Categories from './Categories.astro';
+import { localPath, productPath, type Lang, type Product } from '../catalog/model';
+import { labels } from '../catalog/labels';
+interface Props { lang: Lang; item: Product }
+const { lang, item } = Astro.props;
+const ui = labels(lang);
+const fields = ['code', 'nhi', 'specification', 'packs', 'ingredient', 'indication', 'dosage', 'notes'] as const;
+---
+<article class="detail" data-code={item.code}>
+  <div class="info">
+    <Categories {lang} links={item.categories} />
+    <h1>{item.title}</h1>
+    {item.description && <p class="description">{item.description}</p>}
+    <dl>
+      {fields.map(key => {
+        const value = key === 'packs' ? item.packs.join(' / ') : item[key];
+        return value && <div data-field={key}><dt>{ui[key]}</dt><dd>{value}</dd></div>;
+      })}
+    </dl>
+    {item.related.length > 0 && <section class="related">
+      <h2>{ui.related}</h2>
+      {item.related.map(row => <div data-code={row.code}>
+        <a href={localPath(lang, productPath(row.slug))}>{row.code} · {row.title}</a>
+        <Categories {lang} links={row.categories} />
+      </div>)}
+    </section>}
+  </div>
+  {item.images.length > 0 && <div class="gallery">
+    {item.images.map((src, i) => <a href={src}>
+      <img src={src} alt={i === 0 ? item.alt : item.title + (lang === 'en' ? ' image ' : ' 圖片 ') + (i + 1)}
+        loading={i ? 'lazy' : 'eager'} />
+    </a>)}
+  </div>}
+</article>

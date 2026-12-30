@@ -1,0 +1,352 @@
+/* Shared typography, navigation and footer come from the homepage. */
+html {scroll-padding-top:calc(var(--offset) + 18px)}
+body {--accent:#08718e;--tint:#edf6fa;--pale:#f5f9fb}
+.scrolled #mast {box-shadow:none;border-bottom:1px solid #dce6ec}
+#mast #browse[aria-current],#mast [data-inquiry][aria-current] {color:var(--marine)}
+#browse[aria-current]::after {transform:scaleX(1)}
+#catalogLinks button {text-align:left}
+#catalogLinks button:hover {color:var(--marine);text-decoration:underline;text-underline-offset:5px}
+#mobile button {text-align:left}
+#listing {font-size:var(--type-body);padding-top:var(--offset);padding-bottom:clamp(60px,7vw,108px);outline:none;overflow:clip}
+#listing select {font:inherit;color:inherit;background:none;cursor:pointer;border:0;appearance:none;border-radius:0}
+#listing select:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+.catalog-shell {width:var(--section-width);margin-inline:auto;display:grid;align-items:start;
+  grid-template-areas:"intro" "filters" "categories" "summary" "results" "pages";grid-template-columns:minmax(0,1fr);column-gap:clamp(34px,4vw,80px)}
+.catalog-shell>* {min-width:0}
+.intro {grid-area:intro;position:relative;isolation:isolate}
+.title {display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:clamp(155px,13.5vw,218px)}
+#top #listing:where(:not([data-view=G])) .title .company-name {margin:0;align-items:flex-start;line-height:1.5;letter-spacing:.15em;font-weight:550;font-size:16px;gap:6px}
+#top #listing:where(:not([data-view=G])) .title .company-name small {display:block;margin:0;line-height:1.06;font-size:clamp(46px,4.55vw,74px);color:var(--marine);letter-spacing:.02em}
+.crumb {display:flex;align-items:center;column-gap:13px;font-size:14px;color:var(--muted);letter-spacing:.035em}
+.crumb a:hover {color:var(--marine);text-decoration:underline}
+.crumb i {font-size:11px}
+.catalog-filters {grid-area:filters;display:flex;align-items:center;gap:16px;min-height:52px}
+.search-box,.select-box,.sort {display:flex;align-items:center;color:var(--marine);white-space:nowrap}
+.search-box,.select-box {height:50px;background:white;border:1px solid #adbfca;border-radius:4px}
+.search-box {padding:0 16px;gap:12px;min-width:0;flex:1;max-width:500px;cursor:text}
+.search-box:focus-within {border-color:var(--marine);box-shadow:0 0 0 1px var(--marine)}
+#query {border:none;background:transparent;outline:none;box-shadow:none;flex:auto;min-width:0;height:100%;padding:0;color:var(--ink);font-size:16px}
+#query::placeholder {color:#607685;letter-spacing:.025em}
+.select-box,.sort {position:relative}
+.select-box i,.sort i {pointer-events:none;position:absolute;right:14px;font-size:14px}
+#listing .select-box select {width:100%;height:100%;padding:0 42px 0 16px}
+#categories {grid-area:categories;display:none}
+#categories,#catalogLinks,#group-title {overflow-wrap:anywhere}
+/* Keep the server category links usable before JS and for no-script readers. */
+#categories>details summary {padding-block:5px 18px;cursor:pointer;font-size:22px}
+#categories>details a {display:block;padding:.7em 0;border-bottom:1px solid var(--rule)}
+#listing.with-rail #categories:has(>details) {display:block}
+.summary {grid-area:summary;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:27px 0 20px}
+.summary-title {display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 15px}
+.summary h2,#categories h2 {font-size:22px;font-weight:550;line-height:1.45}
+#count,.sort {font-size:14px;color:var(--muted);letter-spacing:.025em}
+#count {font-variant-numeric:tabular-nums}
+#listing .sort select {height:44px;padding:0 25px 0 0}
+.sort i {right:1px;font-size:12px}
+#results {display:grid;grid-area:results;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px clamp(18px,2vw,32px)}
+.catalog-shell article,.related article {min-width:0;display:flex;flex-direction:column}
+.inspect,.sample {display:block;text-align:left;width:100%;min-width:0;letter-spacing:.025em}
+.pack {width:100%;display:grid;place-items:center;aspect-ratio:1.48;min-width:0;position:relative}
+.pack img {position:absolute;inset:0;margin:auto;max-width:72%;max-height:66%;object-fit:contain;height:auto;width:auto;filter:drop-shadow(0 10px 8px #213d5521);transition:translate .35s var(--ease)}
+.name,.name strong,.spec,.category,.maker {display:block;overflow-wrap:anywhere}
+.name {line-height:1.55;letter-spacing:.035em;text-wrap:balance}
+.name strong {font-size:18px;font-weight:550}
+.maker,.spec,.category {font-size:14px;letter-spacing:.045em;color:var(--muted);line-height:1.65}
+.maker {margin-bottom:2px}
+.maker:empty {height:1lh}
+.category {color:var(--marine);font-weight:500}
+.spec {letter-spacing:.015em}
+.cap-row {display:flex;align-items:center;gap:8px;justify-content:space-between;margin-top:auto;padding-top:10px}
+.pick {display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;white-space:nowrap;font-size:14px;color:var(--marine);letter-spacing:.045em;font-weight:550}
+.pick i {border:1px solid #9fbfcf;width:34px;height:34px;border-radius:50%;transition:background .25s,color .25s}
+.pick[aria-pressed=true] i,.pick:hover i {background:var(--marine);border-color:var(--marine);color:white}
+.pick[aria-pressed=true] span {color:inherit}
+.details {font-size:14px;color:var(--marine);display:inline-flex;align-items:center;gap:.35em;letter-spacing:.04em;min-height:42px}
+.details:hover {text-decoration:underline;text-underline-offset:4px}
+.inspect:is(:hover,:focus-visible) strong {color:var(--marine)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  .inspect:hover img,.sample:hover img {translate:0 -4px}
+}
+#pages {grid-area:pages;display:flex;justify-content:center;gap:8px;margin-top:54px}
+#pages:empty {display:none}
+#pages button {font-size:16px;line-height:1;width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+#pages button[aria-current],#pages button:enabled:hover {background:var(--marine);color:white}
+#pages button:disabled {opacity:.3;cursor:default}
+#results .empty {grid-column:1/-1;padding:70px 14px;text-align:center;background:var(--pale)}
+.empty p {margin:10px 0 24px}
+.empty button {margin:auto}
+#inspection {grid-area:inspection;position:sticky;top:calc(var(--offset) + 24px)}
+#inspection[hidden] {grid-area:auto}
+.focus-body .copy {display:block}
+.focus-body .category {margin-bottom:16px}
+.focus-body .name strong {font-size:clamp(21px,1.75vw,28px)}
+.focus-body .spec {font-size:16px;margin-top:10px}
+.focus-body .cap-row {padding-top:24px}
+.focus-body .pick,#panel .focus-body .pick {padding:0 18px;background:var(--marine);color:white;border-radius:24px;min-height:46px;font-size:16px}
+.focus-body .pick span {color:inherit}
+.focus-body .pick i {border:none;width:auto}
+.focus-body .pick:hover,#panel .focus-body .pick:hover {background:var(--ink)}
+#panel {width:min(750px,94vw);border-radius:6px}
+#panel #close {position:absolute;right:18px;top:18px;width:40px;height:40px;border-radius:50%}
+#panel h2 {font-size:21px}
+#panel .focus-body {display:grid;grid-template-columns:1fr 1.15fr;gap:35px;align-items:center}
+#panel .focus-body .pack {background:var(--pale);aspect-ratio:1}
+#panel .results div {display:grid;grid-template-columns:68px minmax(0,1fr) auto;gap:16px;overflow-wrap:anywhere}
+#panel .results .pack img {max-width:100%;max-height:100%;filter:none}
+#panel .results small {display:block;color:var(--muted)}
+#panel .options a {color:var(--marine)}
+#panel #back {margin-top:24px}
+#panel #content:has(#hits) .results div {display:flex;gap:8px}
+#panel #content:has(#hits) .results a {margin-right:auto}
+
+/* A and G share the category rail. Only A uses the wave and tinted packs. */
+.with-rail .catalog-shell {grid-template-columns:clamp(194px,16vw,265px) minmax(0,1fr);
+  grid-template-areas:"intro intro" "categories filters" "categories summary" "categories results" ". pages";grid-template-rows:auto auto auto 1fr auto}
+[data-view=A] .intro {margin-bottom:clamp(35px,3.4vw,58px)}
+[data-view=A] .intro::before,[data-view=F] .intro::before {content:"";inset:0 calc((100% - 100vw)/2);position:absolute;z-index:-1;background:linear-gradient(110deg,#f3f9fb,#e6f3fa)}
+[data-view=A] .intro::after {content:"";position:absolute;z-index:-1;inset:0 calc((100% - 100vw)/2);background:url(product-wave.svg) 100% 60% / 110% 175% no-repeat;opacity:.93}
+.with-rail #categories {display:block}
+.with-rail #categories h2 {padding:5px 0 18px;border-bottom:1px solid var(--marine);color:var(--marine)}
+#categories button {display:flex;width:100%;align-items:center;justify-content:space-between;gap:6px;text-align:left;color:#29495e;border-bottom:1px solid var(--rule);padding:14px 3px;letter-spacing:.03em}
+#categories button .category-count {font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+[data-view=A] #categories button:is(:hover,[aria-pressed=true]) {color:var(--marine);background:var(--tint);padding-inline:12px}
+[data-view=A] #categories button[aria-pressed=true] {box-shadow:inset 3px 0 var(--marine);font-weight:600}
+.with-rail .select-box,[data-view=F] .select-box {display:none}
+.with-rail .summary {padding:20px 0 16px}
+[data-view=A] .pack {background:linear-gradient(140deg,#f4f8fa,#eef4f7);border-radius:5px;margin-bottom:16px}
+[data-view=A] .pack img {max-width:74%;max-height:66%;filter:drop-shadow(0 2px 0 #b8c3cc) drop-shadow(0 12px 8px #0c355226)}
+[data-view=A] article {border-bottom:1px solid var(--rule);padding-bottom:13px}
+[data-view=A] .cap-row {padding-top:5px}
+
+/* B · Four-up gallery with taxonomy and a corner action. */
+[data-view=B] .title {justify-content:center;min-height:0;padding:50px 0 38px}
+#top #listing[data-view=B] h1.company-name {align-items:center}
+[data-view=B] .crumb,[data-view=E] .crumb {display:none}
+[data-view=B] .catalog-filters {justify-content:center}
+[data-view=B] .search-box {max-width:400px}
+[data-view=B] #results {grid-template-columns:repeat(4,minmax(0,1fr))}
+.with-cards #results,.related>div {gap:20px}
+.with-cards article {border:1px solid #d6e0e6;padding:18px 20px 12px}
+.with-cards article:hover {border-color:#77a6bc}
+.with-cards article .category {font-size:13px}
+.with-cards article .pack {aspect-ratio:1.24;margin-bottom:10px}
+.with-cards article .pack img {max-width:80%}
+/* Match the picker's footprint until it binds. */
+.with-cards article .cap-row:not(:has(.pick))::after {content:"";min-width:44px;height:44px}
+.with-cards article .pick span {display:none}
+.with-cards article .cap-row {flex-wrap:wrap;row-gap:2px}
+.with-cards article .spec {max-width:100%}
+.with-cards article .pick {min-width:44px;min-height:44px;flex:none;margin-inline-start:auto}
+
+/* G · Keep the homepage heading on the same grid as the A3 footer. */
+[data-view=G] .title .company-name {margin-block:0}
+[data-view=G] #categories button:is(:hover,[aria-pressed=true],[aria-expanded=true]),
+[data-view=G] #categories button:is(:hover,[aria-pressed=true],[aria-expanded=true]) span {color:var(--marine)}
+[data-view=G] #categories>button:is([aria-pressed=true],[aria-expanded=true]) {font-weight:600;padding-left:12px;box-shadow:inset 3px 0 var(--marine)}
+#categories [aria-expanded] i {font-size:12px;transition:transform .23s var(--ease)}
+#categories [aria-expanded=true] i {transform:rotate(180deg)}
+#categories [aria-expanded=true] {border-bottom-color:transparent}
+#categories .subgroups {padding:0 0 9px 12px;border-bottom:1px solid var(--rule)}
+#categories .subgroups button {border:0;min-height:40px;padding:8px 3px 8px 14px;font-size:var(--type-note);color:var(--muted);letter-spacing:.015em}
+#categories .subgroups [aria-pressed=true] {font-weight:600}
+.subgroup-box {grid-column:1/-1}
+@media(min-width:761px) and (max-width:960px){
+  #listing[data-view=G] .catalog-shell {width:var(--section-width)}
+}
+@media(min-width:761px) and (max-width:940px){
+  #listing[data-view=G] .catalog-shell {width:88%}
+}
+
+/* C · Text and packaging as facing pages. */
+[data-view=C] .catalog-shell {grid-template-areas:"intro filters" "summary summary" "results results" "pages pages";grid-template-columns:1fr minmax(570px,58%)}
+[data-view=C] .catalog-filters {align-self:center}
+[data-view=C] .title {flex-direction:column-reverse;align-items:flex-start;justify-content:center;padding-block:36px;gap:15px}
+[data-view=C] .summary {border-top:1px solid var(--rule);padding-block:18px}
+[data-view=C] #results {grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+[data-view=C] article {background:var(--pale);padding:clamp(24px,2.45vw,46px);min-height:270px;position:relative}
+[data-view=C] article:nth-child(4n+2),[data-view=C] article:nth-child(4n+3) {background:#eaf4f9}
+[data-view=C] .inspect {display:grid;grid-template-columns:1.1fr 1fr;gap:15px;align-items:center;flex:1}
+[data-view=C] article .pack {aspect-ratio:1/1;grid-column:2}
+[data-view=C] article .pack img {max-width:94%;max-height:90%}
+[data-view=C] article .copy {align-self:start}
+[data-view=C] article .category {margin-bottom:22px}
+[data-view=C] article .name strong {font-size:clamp(19px,1.55vw,25px)}
+[data-view=C] article .spec {margin-top:10px}
+[data-view=C] .cap-row {justify-content:flex-start;gap:28px}
+
+/* D · A compact ruled index with a packaging preview. */
+[data-view=D] .catalog-shell {padding-top:60px;grid-template-areas:"intro filters" "inspection summary" "inspection results" ". pages";grid-template-columns:26% minmax(0,1fr);column-gap:7%;grid-template-rows:auto auto 1fr auto}
+[data-view=D] .intro {grid-area:1/1/3/2}
+[data-view=D] .title {min-height:0;flex-direction:column-reverse;align-items:flex-start;padding-bottom:40px}
+[data-view=D] #inspection {grid-row:3;align-self:start;background:var(--pale);padding-bottom:22px}
+[data-view=D] #inspection .pack {aspect-ratio:1.2}
+.preview-name {display:block;padding-inline:20px;color:var(--marine);text-align:center;line-height:1.6;font-size:15px;font-weight:500;text-wrap:balance}
+[data-view=D] #results {display:block;border-top:1px solid var(--marine)}
+[data-view=D] article {flex-direction:row;align-items:center;gap:16px;padding-block:16px;border-bottom:1px solid var(--rule)}
+[data-view=D] article:is(:hover,:focus-within){background:var(--pale)}
+[data-view=D] .inspect {display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr) auto;gap:12px;align-items:center;min-height:48px}
+[data-view=D] article .name .maker {display:inline-block;margin-right:.9em}
+[data-view=D] article .name .maker:empty {display:none}
+[data-view=D] article .name strong {display:inline}
+[data-view=D] article .pick {flex-shrink:0;min-width:40px}
+[data-view=D] .inspect i {color:var(--marine)}
+[data-view=D] article .pick span {display:none}
+
+/* E · Active package, paired with a selectable sheet. */
+[data-view=E] .catalog-shell {grid-template-areas:"intro filters" "summary summary" "inspection results" "inspection pages";grid-template-columns:minmax(0,2fr) minmax(0,3fr);column-gap:4%}
+[data-view=E] .catalog-filters {align-self:center}
+[data-view=E] .summary {border-top:1px solid var(--rule);padding:14px 0}
+[data-view=E] #inspection {background:linear-gradient(150deg,#e2f0f7,#f2f8fb);padding:5% 8% 8%}
+[data-view=E] #inspection .pack {aspect-ratio:1.45;margin-bottom:16px}
+[data-view=E] #inspection .pack img {max-height:81%;max-width:86%;filter:drop-shadow(0 15px 11px #06345429)}
+[data-view=E] #inspection .copy {border-top:1px solid #bbd2df;padding-top:20px}
+[data-view=E] #results {gap:24px 18px}
+.sample {font-size:15px;font-weight:500;line-height:1.6;color:var(--ink);align-self:start;text-wrap:balance;overflow-wrap:anywhere}
+.sample .pack {background:var(--pale);margin-bottom:9px;border:1px solid transparent}
+.sample:hover .pack {border-color:#9abecd}
+.sample[aria-pressed=true] {color:var(--marine)}
+.sample[aria-pressed=true] .pack {border-color:var(--marine);background:var(--tint);box-shadow:inset 0 0 0 1px var(--marine)}
+.sample .pack img {filter:drop-shadow(0 4px 4px #143c501a)}
+
+/* F · Category directory followed by horizontal product records. */
+[data-view=F] .catalog-shell {grid-template-areas:"intro filters" "categories categories" "summary summary" "results results" "pages pages";grid-template-columns:1fr minmax(480px,55%);row-gap:0}
+[data-view=F] .intro {grid-area:1/1/2/3}
+[data-view=F] .title {flex-direction:column-reverse;justify-content:center;gap:8px;align-items:flex-start;padding:26px 0}
+[data-view=F] .catalog-filters {align-self:center;position:relative}
+[data-view=F] .intro::before {background:#f1f8fb}
+[data-view=F] #categories {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:34px 0 6px}
+[data-view=F] #categories button {min-height:77px;padding:14px 16px;background:linear-gradient(145deg,#f8fafb,#eaf3f7);border:1px solid transparent}
+[data-view=F] #categories button:first-child {grid-row:span 2;flex-direction:column;justify-content:center;gap:5px}
+[data-view=F] #categories button:first-child span:last-child {font-size:27px}
+[data-view=F] #categories button[aria-pressed=true] {background:var(--marine);color:white}
+[data-view=F] #categories button[aria-pressed=true] span {color:white}
+[data-view=F] #categories button:hover {border-color:var(--marine)}
+[data-view=F] #results {grid-template-columns:repeat(2,minmax(0,1fr));gap:0 4%}
+[data-view=F] article {flex-direction:row;align-items:center;gap:18px;padding-block:20px;border-top:1px solid var(--rule)}
+[data-view=F] .inspect {display:flex;gap:5%;align-items:center;flex:1}
+[data-view=F] article .pack {width:27%;flex:none}
+[data-view=F] article .pack img {max-width:90%;max-height:90%;filter:drop-shadow(0 5px 4px #00355e17)}
+[data-view=F] article .spec {margin-top:4px}
+
+@media(max-width:1199px){
+  .with-rail #results {grid-template-columns:repeat(2,minmax(0,1fr))}
+  [data-view=B] #results {grid-template-columns:repeat(3,minmax(0,1fr))}
+  [data-view=F] #categories button {font-size:15px;padding:12px 10px}
+  [data-view=F] article .pick span {display:none}
+  [data-view=D] .catalog-shell {grid-template-columns:26% minmax(0,1fr);column-gap:4%}
+  [data-view=E] #results {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:960px){
+  #listing .catalog-shell {width:90%;column-gap:24px}
+  #listing:is([data-view=C],[data-view=F]) .catalog-shell {display:flex;flex-direction:column;align-items:stretch}
+  [data-view=C] .catalog-filters,[data-view=F] .catalog-filters {width:100%}
+  [data-view=C] .summary {border:none}
+  [data-view=C] .title,[data-view=F] .title,[data-view=D] .title {flex-direction:row;align-items:center;justify-content:space-between;min-height:138px}
+  [data-view=F] .catalog-filters {margin-top:24px}
+  [data-view=F] #categories {margin-top:18px}
+  [data-view=F] #categories button:not(:first-child) {flex-direction:column;gap:4px;justify-content:center;text-align:center}
+  [data-view=F] article .pack {width:25%}
+  [data-view=A] article .pick span {display:none}
+  .with-rail .catalog-shell {grid-template-columns:175px minmax(0,1fr)}
+  #listing:is([data-view=D],[data-view=E]) .catalog-shell {grid-template-areas:"intro intro" "filters filters" "summary summary" "inspection results" "inspection pages";padding-top:0}
+  [data-view=D] .intro {grid-area:intro}
+  [data-view=D] #inspection {grid-area:inspection}
+  [data-view=D] .title {padding:0}
+  [data-view=D] .inspect {grid-template-columns:1fr auto;gap:2px}
+  [data-view=D] .inspect i {grid-area:1/2/3}
+  [data-view=D] .inspect .spec {grid-area:2/1}
+  [data-view=E] .summary {border:none}
+  [data-view=E] #inspection .cap-row {flex-wrap:wrap}
+  .catalog-filters {gap:10px}
+}
+@media(max-width:760px){
+  #top #listing .catalog-shell {display:flex;flex-direction:column;width:var(--section-width);align-items:stretch}
+  #top #listing .title {display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:126px;padding:24px 0}
+  #top #listing:where(:not([data-view=G])) .title .company-name {align-items:center;gap:3px;font-size:14px}
+  #top #listing:where(:not([data-view=G])) .title .company-name small {font-size:clamp(34px,8.8vw,44px)}
+  .crumb {display:none}
+  [data-view=A] .intro {margin-bottom:24px}
+  [data-view=A] .intro::after {background-size:165% 100%;background-position:70% center}
+  #listing .catalog-filters {display:grid;grid-template-columns:minmax(0,1fr);gap:10px;width:100%}
+  #listing .search-box {max-width:none;grid-column:1/-1;height:46px}
+  #listing .select-box {display:flex;min-width:0;height:46px;font-size:15px}
+  /* The working SSR links occupy the same rows as the enhanced selects. */
+  #listing .catalog-shell:has(#categories>details) .select-box {display:none}
+  #listing #categories>details {margin-top:10px;min-height:46px}
+  #listing #categories>details summary {padding:6px 0;font-size:18px}
+  #listing #categories>details[data-branch] {min-height:102px}
+  #listing .select-box select {padding-inline:12px 32px}
+  #listing .select-box i {right:10px}
+  #listing .summary {padding:17px 0 11px;border-top:0}
+  .summary h2 {font-size:18px;letter-spacing:.03em}
+  .summary-title {gap:2px 9px}
+  .with-rail #categories {display:none}
+  #listing:is(.with-rail,.with-cards,[data-view=E]) #results {grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}
+  :is(#results,.related) .name strong {font-size:16px}
+  .spec,.maker,.category {letter-spacing:0}
+  .pick {min-width:40px;min-height:40px}
+  :is(#results,.related) .pack {margin-bottom:10px;aspect-ratio:1.17}
+  :is(#results,.related) .pack img {max-width:81%;max-height:74%}
+  :is(#results,.related) .cap-row {gap:2px;align-items:center}
+  :is(#results,.related) article .pick i {width:31px;height:31px}
+  :is(#results,.related) .pick {min-height:44px}
+  [data-view=A] article .spec,.with-cards article .spec {font-size:13px}
+  .with-cards article {padding:10px 10px 5px}
+  #listing.with-cards #results,.related>div {gap:12px}
+  #listing:is([data-view=C],[data-view=F]) #results {grid-template-columns:minmax(0,1fr)}
+  [data-view=C] article {padding:21px;min-height:0}
+  [data-view=C] article .category {margin-bottom:14px}
+  [data-view=C] article .name strong {font-size:19px}
+  [data-view=C] article .pack {margin:0}
+  [data-view=C] article .cap-row {padding-top:18px;justify-content:space-between}
+  #listing[data-view=C] #results {gap:16px}
+  [data-view=D] #inspection {display:none}
+  [data-view=D] article {gap:4px;padding:12px 0}
+  [data-view=D] article .spec {margin-top:4px}
+  [data-view=D] article .name .maker {margin-right:.55em}
+  [data-view=D] .inspect {grid-template-columns:minmax(0,1fr)}
+  [data-view=D] .inspect i {display:none}
+  #listing[data-view=E] #inspection {position:static;padding:18px;margin-bottom:22px}
+  [data-view=E] #inspection .pack {aspect-ratio:2;margin-bottom:12px}
+  [data-view=E] #inspection .copy {padding-top:12px}
+  [data-view=E] #inspection .category {display:none}
+  [data-view=E] #inspection .spec {font-size:14px;margin-top:4px}
+  .focus-body .cap-row {padding-top:14px}
+  .sample {font-size:14px}
+  #listing[data-view=E] #results {grid-template-columns:repeat(3,minmax(0,1fr));gap:17px 10px}
+  [data-view=F] .catalog-filters {margin-top:20px}
+  #listing[data-view=F] .select-box {display:none}
+  #listing[data-view=F] .search-box {grid-column:auto}
+  [data-view=F] #categories {grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:0}
+  [data-view=F] #categories button:first-child {grid-row:auto;grid-column:1/-1}
+  #listing[data-view=F] #categories button {min-height:43px;flex-direction:row;justify-content:space-between;padding:8px 11px;gap:3px;font-size:14px}
+  #listing[data-view=F] #categories button span:last-child {font-size:13px}
+  [data-view=F] article {gap:8px;padding-block:14px}
+  #listing[data-view=F] article .pack {margin:0;aspect-ratio:1.3}
+  #pages {gap:3px;margin-top:34px}
+  #pages button {font-size:15px}
+  #panel {padding:24px;width:min(92vw,500px)}
+  #panel .focus-body {grid-template-columns:minmax(0,1fr);gap:18px}
+  #panel .focus-body .pack {aspect-ratio:1.75}
+  #panel .focus-body .category {margin-bottom:6px}
+  #panel .results div {grid-template-columns:46px minmax(0,1fr) auto;gap:10px}
+}
+@media(max-width:390px){
+  :is(#results,.related) .name strong {font-size:15px}
+  #listing .sort select {font-size:14px}
+  #listing .summary {gap:5px}
+  .summary-title {column-gap:6px}
+  .summary h2 {font-size:16px}
+  #listing[data-view=F] #categories button {padding:9px 7px;font-size:13px}
+  #listing[data-view=F] .search-box {gap:5px;padding-inline:9px}
+  [data-view=C] article .cap-row {gap:8px}
+  #panel {padding:18px}
+}
+@media(prefers-reduced-motion:no-preference){
+  :is(#results,.related) article,#results .sample,.focus-body {animation:catalog-in .38s var(--ease) backwards}
+  #categories .subgroups {animation:catalog-in .22s var(--ease) backwards}
+  @keyframes catalog-in {from {opacity:0;translate:0 6px}}
+}
+@media(prefers-reduced-motion:reduce){
+  #listing *,#panel * {transition:none}
+}

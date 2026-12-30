@@ -1,0 +1,519 @@
+/* The map and heading keep layout 3's proportions. The skyline is independent
+   of the chosen city and remains below the text and map labels. */
+#area {scroll-margin-top: var(--offset)}
+#area[data-network] {
+  --accent: #076c88;
+  --skyline: clamp(210px, 20.1vw, 440px);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: calc(clamp(56px, 4.8vw, 92px) + var(--section-extra, 0px))
+                 calc(var(--skyline) + var(--section-extra, 0px));
+  background: #f4f9fb;
+}
+.network-scene {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  pointer-events: none;
+  width: 100%;
+  height: 56vw;
+  object-position: 60% 100%;
+  mask-image: linear-gradient(to top, #000 calc(var(--skyline) * .57), #0002 var(--skyline), transparent calc(var(--skyline) + 4vw));
+}
+[data-scene=B1] .network-scene {height: 48vw; object-position: 43% 21%}
+[data-scene=B2] .network-scene {height: 52vw; object-position: 50% 35%}
+[data-scene=B3] .network-scene {object-position: 50% 57%}
+#area[data-network] .territory {max-width: 27em}
+@media (min-width: 380px) {
+  #area[data-network] .territory > p span {display: block}
+}
+@media (min-width: 761px) {
+  [data-scene=B2] .network-scene {
+    mask-image: linear-gradient(to top, #000 calc(var(--skyline) * .73), #0005 var(--skyline), transparent calc(var(--skyline) + 9vw));
+  }
+  #area[data-network] .territory {align-self: start; margin-top: clamp(0px, 8vw - 88px, 68px)}
+}
+#area[data-network] #cities {
+  font-size: inherit;
+  border: 0;
+  margin-top: clamp(28px, 2.7vw, 54px);
+}
+#area[data-network] #cities button {
+  font-size: clamp(18px, 1.42vw, 25px);
+  letter-spacing: .065em;
+  position: relative;
+  color: var(--muted);
+  border: 0;
+  transition: color .25s;
+}
+#area[data-network] #cities button:is([aria-pressed=true],[aria-expanded=true],:hover) {color: var(--marine)}
+#area[data-network] #branch {min-height: 0}
+#area[data-network] #branch h3 {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#area[data-network] #branch p {margin: 0; color: #38556b; line-height: 1.85}
+.network-credits small {display: block; max-width: none}
+
+/* 3A. One line links the three markers, with a single detail beneath it. */
+[data-network="3A"] #cities {position: relative; justify-content: space-between; gap: 0}
+[data-network="3A"] #cities:before {
+  content: "";
+  position: absolute;
+  inset: 11px 10% auto;
+  height: 1px;
+  background: #aecad8;
+}
+#area[data-network="3A"] #cities button {padding: 33px 0 5px}
+[data-network="3A"] #cities button:before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 11.5px;
+  transform: translate(-50%, -50%);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #82a6b9;
+  box-shadow: 0 0 0 5px #f4f9fb;
+  transition: background .25s, box-shadow .35s var(--ease);
+}
+[data-network="3A"] #cities button:is([aria-pressed=true],:hover):before {
+  background: var(--marine);
+  box-shadow: 0 0 0 5px #d5e7ee, 0 0 0 10px #e5f0f5;
+}
+#area[data-network="3A"] #branch {margin-top: 1.25em; min-height: 1.85em}
+
+/* 3B. Place the address or enquiry note under the selected office. */
+#area[data-network="3B"] #cities {display: block; border-bottom: 1px solid var(--rule); margin-top: 1.55em}
+#area[data-network="3B"] #cities button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: .62em 0;
+  border-top: 1px solid var(--rule);
+  text-align: left;
+}
+[data-network="3B"] #cities button span {
+  color: #4f6e80;
+  font-size: .75em;
+  letter-spacing: .11em;
+  font-weight: 500;
+  margin-right: 2em;
+}
+[data-network="3B"] #cities button:after {
+  content: "";
+  width: .42em;
+  height: .42em;
+  border-right: 1.6px solid currentColor;
+  border-bottom: 1.6px solid currentColor;
+  margin: 0 .45em .2em auto;
+  transform: rotate(45deg);
+  transition: transform .35s var(--ease);
+}
+[data-network="3B"] #cities button[aria-expanded=true]:after {transform: translateY(.22em) rotate(225deg)}
+#area[data-network="3B"] #branch {margin: -.42em 0 0; padding-bottom: 1em}
+@media (min-width: 960px) {
+  #area[data-network="3B"] #branch {padding-left: clamp(57px, 4.5vw, 79px)}
+}
+#area[data-network="3B"] .company-link {margin-top: 1.55em}
+@media (max-width: 1080px) and (min-width: 761px) {
+  #area[data-network="3A"] #branch {min-height: 3.65em}
+}
+@media (max-width: 760px) {
+  #area[data-network] {--skyline: clamp(168px, 43vw, 244px); padding-top: calc(48px + var(--section-extra, 0px))}
+  #area[data-network] .territory {max-width: none}
+  #area[data-network] .territory > p {margin-top: 1em; text-wrap: pretty}
+  #area[data-network] #cities button {font-size: 17px}
+  #area[data-network] .company-link {margin-top: 1.15em}
+  #area[data-network="3A"] #branch {margin-top: .8em}
+  #area[data-network] .map {width: min(40vw, 188px)}
+  #area[data-network] .wrap {gap: 18px}
+  .network-scene {
+    height: clamp(340px, 76vw, 480px);
+    object-position: 76% 100%;
+    mask-image: linear-gradient(to top, #000 calc(var(--skyline) * .69), transparent calc(var(--skyline) + 52px));
+  }
+  [data-scene=B1] .network-scene {height: 86vw; object-position: 37% 0%}
+  [data-scene=B2] .network-scene {height: max(320px, 72vw); object-position: 65% 100%}
+  [data-scene=B3] .network-scene {object-position: 46% 100%}
+  .network-credits {max-width: 70%; overflow-wrap: anywhere}
+}
+
+/* A, second pass. Keep the map and type in place as the sky comes into view. */
+#area[data-reveal] {
+  --skyline: clamp(228px, 23vw, 490px);
+  --sky-duration: .8s;
+  --sky-ease: cubic-bezier(.39,.575,.565,1);
+  --sky-fade: opacity var(--sky-duration) var(--sky-ease);
+  --route: #8aafc0;
+  background: #f5f9fa;
+}
+#area[data-reveal].sky-visible {--sky-duration: 1s}
+#area[data-reveal]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: linear-gradient(173deg, #c1dff1, #e9f5fa 54%, #f5f9fa 80%);
+}
+#area[data-reveal] .network-scene,
+#area[data-map-style=veil] :is(.network-districts, .office-counties),
+#area[data-reveal]::before {
+  opacity: 0;
+  transition: var(--sky-fade);
+}
+#area[data-reveal].sky-visible .network-scene,
+#area[data-map-style=veil].sky-visible :is(.network-districts, .office-counties),
+#area[data-reveal].sky-visible::before {opacity: 1}
+#area[data-reveal][data-scene=B2] .network-scene {
+  mask-image: linear-gradient(to top, #000 calc(var(--skyline) * .68), #0009 var(--skyline),
+    #0004 calc(var(--skyline) + 11vw), transparent 99%);
+}
+#area[data-reveal] .territory {max-width: 29em}
+#area[data-reveal] .company-name {margin: 0}
+#area[data-reveal] .territory > p {color: #36556c; margin-top: 1.2em}
+#area[data-reveal] #cities {margin-top: clamp(42px, 4.3vw, 80px)}
+#area[data-reveal] #cities:before {background: var(--route)}
+#area[data-reveal] #cities button {color: #38576e; font-size: clamp(17px, 1.32vw, 23px)}
+#area[data-reveal] #cities button[aria-pressed=true] {font-weight: 650; color: #054769}
+#area[data-reveal] #cities button:hover {color: var(--marine)}
+#area[data-reveal] #cities button:before {
+  background: #729aaf;
+  box-shadow: 0 0 0 4px #edf7fa;
+}
+#area[data-reveal] #cities button:is([aria-pressed=true],:hover):before {
+  background: var(--marine);
+  box-shadow: 0 0 0 5px #d1e7ef, 0 0 0 10px #70a5be38;
+}
+#area[data-reveal] #branch {margin-top: 1.65em; min-height: 1.85em}
+#area[data-reveal] #branch p {font-size: .94em; letter-spacing: .065em}
+#area[data-reveal] .company-link {margin-top: clamp(34px, 3.25vw, 66px)}
+#area[data-reveal] .map img:first-child {
+  filter: brightness(1.035) sepia(0) hue-rotate(153deg) saturate(0) drop-shadow(0 1px 1px #497e9d35);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #area[data-reveal] .map img:first-child {transition: filter var(--sky-duration) var(--sky-ease)}
+  #area[data-reveal]:not(.sky-visible) .map img:first-child {
+    filter: brightness(.88) sepia(.2) hue-rotate(153deg) saturate(1.9) drop-shadow(0 1px 1px #497e9d35);
+  }
+}
+#area[data-reveal] .map:before {border-color: #89b1c59c}
+@media (max-width: 760px) {
+  #area[data-reveal] {--skyline: clamp(185px, 46vw, 264px)}
+  #area[data-reveal][data-scene=B2]::before {background: linear-gradient(#c1dff1, #deeff8 50%, #d5eaf4 80%)}
+  #area[data-reveal] .territory {max-width: none}
+  #area[data-reveal] .territory > p {margin-top: .95em}
+  #area[data-reveal] #cities {margin-top: 35px}
+  #area[data-reveal] #cities button {font-size: 16px; padding-top: 29px}
+  #area[data-reveal] #branch {margin-top: 1.25em}
+  #area[data-reveal] .company-link {margin-top: 25px}
+  #area[data-reveal] .wrap {gap: 30px}
+}
+@media (prefers-reduced-motion: reduce) {
+  #area[data-reveal] {--sky-fade: none}
+  #area[data-reveal] .network-scene, #area[data-reveal]::before {opacity: 1; transition: none}
+}
+
+/* Keep the pins on their route when changing between map projections. */
+#area[data-reveal] .map button {transition: color .23s}
+#area[data-reveal] .map button[aria-pressed=false] {opacity: .8}
+
+/* Alternate finishes share the three existing city buttons. */
+#area[data-map-style] .map .network-ink {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  filter: none;
+  opacity: 0;
+  transition: var(--sky-fade);
+}
+#area[data-reveal].sky-visible .network-ink {opacity: 1}
+#area[data-map-style] .map {--lead: clamp(43px,4vw,87px)}
+#area[data-map-style] .map button {
+  --wire: var(--lead);
+  gap: var(--wire);
+  color: #0a2940;
+  font-weight: 600;
+  text-shadow: 0 1px 5px #ffffffd9;
+}
+#area[data-map-style] .map button::after {
+  content: "";
+  position: absolute;
+  height: 1px;
+  width: calc(var(--wire) - 15px);
+  right: 18px;
+  background: #336988ab;
+  box-shadow: 0 1px 0 #ffffffa8;
+}
+#area[data-map-style] .map [data-city="0"] {--wire: calc(var(--lead) * 1.25)}
+#area[data-map-style] .map [data-city="0"]::after {left: 18px; right: auto}
+#area[data-map-style] .map button[aria-pressed=false] {opacity: 1; font-weight: 450}
+#area[data-map-style] .map button::before {transition: background .35s,box-shadow .35s}
+#area[data-map-style].sky-visible .map button::before {
+  background: #0a537a;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 6px #1e7ca338;
+}
+#area[data-map-style=blue].sky-visible .map button::before {
+  background: white;
+  box-shadow: 0 0 0 2px #045577, 0 0 0 5px #ffffff59;
+}
+#area[data-map-style].sky-visible .map button[aria-pressed=true]::before {
+  background: #063a61;
+  box-shadow: 0 0 0 3px white, 0 0 0 8px #9fdaef8c, 0 0 0 13px #4198c543;
+}
+@media (max-width: 760px) {
+  #area[data-map-style] .map {--lead: clamp(30px,9vw,43px)}
+}
+
+/* Fit every relief inside B's unmodified map frame and background ring. */
+#area[data-relief] .map {--lead: clamp(29px,2.6vw,46px)}
+#area[data-relief] .map button::after {box-shadow: none; background: #416e8b80}
+.network-relief {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(2px 3px 2px #20394a24) drop-shadow(12px 14px 12px #25476036);
+}
+.network-route {
+  fill: none;
+  stroke: #0a708b;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 2 4;
+  opacity: .8;
+}
+#area[data-relief] .map button {
+  min-height: 44px;
+  letter-spacing: .08em;
+  transform: translateY(-50%);
+  text-shadow: 0 1px 4px white, 0 0 8px #fffd;
+}
+/* Pin centres in the cropped hero viewBox. */
+#area[data-relief] .map [data-city="0"] {--wire: calc(var(--lead) * 1.8); left: calc(73.02% - 7px); top: 9.68%}
+#area[data-relief] .map [data-city="1"] {--wire: calc(var(--lead) * .82); right: calc(70.56% - 7px); top: 32.66%}
+#area[data-relief] .map [data-city="2"] {right: calc(80.38% - 7px); top: 69.52%}
+#area[data-relief] .map button[aria-pressed]::before {
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  background: white;
+  border: 2px solid var(--marine);
+  box-shadow: 0 1px 5px #13557530;
+}
+#area[data-relief] .map button:is([aria-pressed=true],:hover) {color: #064c70}
+#area[data-relief] .map button[aria-pressed]:is([aria-pressed=true],:hover)::before {
+  background: #05758d;
+  border-color: white;
+  box-shadow: 0 0 0 5px #0e789218;
+  outline: 1px solid #087b92;
+  outline-offset: 5px;
+}
+@media (max-width: 760px) {
+  #area[data-relief] .map {--lead: 23px}
+  .network-relief {filter: drop-shadow(1px 2px 1px #20394a24) drop-shadow(7px 9px 8px #25476033)}
+  .network-route {stroke-width: 1.2; stroke-dasharray: 1.5 3}
+}
+
+/* Districts use the original B map's dimensions and background ring.
+   The small ring follows the selected office, not a delivery boundary. */
+#area[data-districts] .map {
+  --pin: #0a6282;
+  --label: #074464;
+  --spot: #ffdf80;
+  --halo: clamp(100px, 8.8vw, 172px);
+}
+#area:is([data-map-style=mist],[data-map-style=cloud]) .map {
+  --pin: #245c7e;
+  --label: #183f5e;
+  --spot: #0b5075;
+  --active-label: white;
+  --halo-line: #ffffffed;
+  --halo-edge: #315f7a42;
+}
+#area[data-map-style=cloud] .map {
+  --halo-line: #5387a8;
+  --halo-edge: #ffffffb0;
+}
+#area[data-map-style=harbor] .map {
+  --pin: #174967;
+  --label: #123958;
+  --spot: #ffe7ae;
+  --halo-edge: #20496938;
+}
+#area[data-map-style=jade] .map {
+  --pin: #118872;
+  --label: #08574e;
+  --spot: #fff27f;
+}
+#area[data-map-style=focus] .map {
+  --pin: #095779;
+  --label: #184662;
+  --spot: #074d70;
+  --active-label: #fff;
+  --halo: clamp(78px, 7vw, 132px);
+  --halo-line: #0d688b85;
+  --halo-edge: #ffffffad;
+}
+#area[data-map-style=veil] .map {
+  --pin: #135e65;
+  --label: #144851;
+  --spot: #fff1c7;
+  --halo-edge: #1e635c40;
+  --county-rest: 0;
+  --county-active: .62;
+}
+#area[data-map-style=veil] .map img:first-child {
+  position: absolute;
+  inset: 0;
+  filter: brightness(.88) sepia(.2) hue-rotate(153deg) saturate(1.9) drop-shadow(0 1px 1px #497e9d35);
+  transition: var(--sky-fade);
+}
+#area[data-map-style=veil].sky-visible .map img:first-child {opacity: 0}
+#area[data-map-style=veil] .office-counties {stroke: none}
+#area[data-map-style=outline] .map {
+  --pin: #154965;
+  --label: #133e58;
+  --spot: #145573;
+  --active-label: #fff;
+  --halo-line: #286381a1;
+  --halo-edge: #ffffff80;
+}
+/* Cross-fade the office counties using the same selection as the address. */
+.office-counties {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: #89bdc4;
+  stroke: white;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+}
+.office-counties path {fill-opacity: var(--county-rest, .67)}
+.map:has([data-city="0"][aria-pressed=true]) .new-taipei,
+.map:has([data-city="1"][aria-pressed=true]) .taichung,
+.map:has([data-city="2"][aria-pressed=true]) .kaohsiung {
+  fill: var(--marine);
+  fill-opacity: var(--county-active, 1);
+}
+#area[data-districts] .map .network-districts {
+  position: relative;
+  object-fit: contain;
+  filter: none;
+}
+#area[data-map-style=focus] .map .network-districts {filter: drop-shadow(0 3px 5px #15426324)}
+#area[data-map-style=outline] .map .network-districts {filter: drop-shadow(0 1px 1px #fff)}
+#area[data-districts] .map button {
+  --marker-fill: #fff;
+  min-height: 44px;
+  color: var(--label);
+  transform: translateY(-50%);
+  text-shadow: none;
+  gap: clamp(12px,1.1vw,23px);
+  letter-spacing: .09em;
+}
+#area[data-districts] .map [data-city="0"] {left: calc(72.83% - 6px); top: 8.19%}
+#area[data-districts] .map [data-city="1"] {right: calc(66.61% - 6px); top: 34.21%}
+#area[data-districts] .map [data-city="2"] {right: calc(84.25% - 6px); top: 77.65%}
+#area[data-districts] .map button[aria-pressed=true] {
+  --marker-fill: var(--spot);
+  color: var(--active-label, var(--label));
+}
+#area[data-districts] .map button span {
+  position: relative;
+  isolation: isolate;
+  padding: .23em .9em .25em;
+  border: 1.5px solid transparent;
+  font-weight: 600;
+}
+.office-bubble {display: none}
+#area[data-districts]:not([data-map-style=outline]) .office-bubble {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  z-index: -1;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 5px #144a6520);
+}
+.map [data-city="0"] .office-bubble {transform: scaleX(-1)}
+.office-bubble path {fill: var(--marker-fill); stroke: white; stroke-width: 2; stroke-linejoin: round}
+.map button:is(:hover,:focus-visible) .office-bubble path {stroke: var(--pin)}
+#area[data-districts] .map button[aria-pressed][data-city]::before {
+  width: 12px;
+  height: 12px;
+  background: var(--marker-fill);
+  border: 2px solid var(--pin);
+  box-shadow: 0 0 0 2px #fffd;
+}
+#area[data-districts] .map button[data-city]::after {
+  z-index: -1;
+  top: 50%;
+  width: var(--halo);
+  height: var(--halo);
+  right: calc(6px - var(--halo) / 2);
+  border-radius: 50%;
+  border: 1.5px solid var(--halo-line, var(--spot));
+  background: radial-gradient(#ffffff38, #ffffff13 75%);
+  box-shadow: 0 0 0 1px var(--halo-edge, #88642622);
+  transform: translateY(-50%) scale(.3);
+  opacity: 0;
+  pointer-events: none;
+}
+#area[data-districts] .map button[data-city="0"]::after {left: calc(6px - var(--halo) / 2); right: auto}
+#area[data-districts] .map button[aria-pressed=true]::after {
+  opacity: 1;
+  transform: translateY(-50%);
+}
+#area[data-map-style=outline] .map button {
+  --leader: clamp(20px, 2.15vw, 42px);
+  gap: var(--leader);
+}
+#area[data-map-style=outline] .map [data-city="0"] {--leader: clamp(29px, 3.7vw, 72px)}
+#area[data-map-style=outline] .map button span {
+  padding: .12em .45em;
+  border: 0;
+  border-radius: 2px;
+  background: var(--marker-fill);
+}
+#area[data-map-style=outline] .map button:is(:hover,:focus-visible) span {box-shadow: 0 0 0 2px var(--pin)}
+#area[data-map-style=outline] .map button[aria-pressed=false] span {
+  background: #ffffff58;
+  text-shadow: 0 1px 3px white;
+}
+#area[data-map-style=outline] .map button span::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  height: 1px;
+  width: var(--leader);
+  right: auto;
+  left: 100%;
+  background: var(--pin);
+}
+#area[data-map-style=outline] .map [data-city="0"] span::before {right: 100%; left: auto}
+@media (max-width: 760px) {
+  #area[data-districts] .map {--halo: min(23vw,94px)}
+  #area[data-districts] .map button {gap: 11px}
+  #area[data-map-style=outline] .map button {gap: var(--leader)}
+  #area[data-districts] .map button span {padding-inline: .7em}
+}
+@media (prefers-reduced-motion: no-preference) {
+  .office-counties path {transition: fill .42s, fill-opacity .42s}
+  #area[data-districts] .map button::after {transition: transform .54s var(--ease), opacity .3s}
+  .office-bubble path {transition: fill .22s, stroke .16s}
+  #area[data-map-style=outline] .map button span {transition: background .22s, box-shadow .22s}
+}

@@ -1,0 +1,24 @@
+/* trace：細線引出文字，線條收尾後不佔空間。保留 ::after 給這個效果。 */
+.motion-ready [data-motion="trace"].is-visible {
+  position: relative;
+  animation: starter-motion-trace var(--motion-duration, 1.2s) ease var(--motion-wait) backwards;
+}
+.motion-ready [data-motion="trace"].is-visible::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: auto 0 -.055em;
+  height: var(--motion-stroke, 2px);
+  background: var(--motion-ink, currentColor);
+  transform: scaleX(0);
+  animation: starter-motion-trace-line var(--motion-duration, 1.2s) var(--motion-ease, cubic-bezier(.65, 0, .25, 1)) var(--motion-wait) backwards;
+}
+@keyframes starter-motion-trace {
+  0%, 22% { color: transparent; }
+}
+@keyframes starter-motion-trace-line {
+  0% { transform-origin: left; transform: scaleX(0); }
+  46% { transform-origin: left; transform: scaleX(1); }
+  47% { transform-origin: right; transform: scaleX(1); }
+  100% { transform-origin: right; transform: scaleX(0); }
+}

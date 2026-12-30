@@ -1,0 +1,397 @@
+/* F–J. All layouts share the service copy and artwork. */
+#service[data-scenes] {
+  --sv-air: clamp(56px,6vw,104px);
+  --sv-gutter: max(7vw, (100vw - 1410px)/2);
+  padding-block: calc(var(--sv-air) + var(--section-extra, 0px));
+  background: #fff;
+}
+[data-scenes] .sv-inner {width: calc(100% - 2 * var(--sv-gutter))}
+[data-scenes] .company-name {margin: 0}
+.sv-stories {min-width: 0}
+.sv-stories .sv-info {min-width: 0}
+.sv-stories h3 {font-size:clamp(26px,2.25vw,41px);letter-spacing:.055em}
+.sv-stories h3 small {
+  display:flex;
+  align-items:center;
+  gap:1em;
+  font:600 clamp(12px,.95vw,16px)/1.45 DM,sans-serif;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  margin:0 0 1.05em;
+}
+.sv-stories h3 b {
+  display:inline-flex;
+  align-items:center;
+  font:500 1.3em/1 DM,sans-serif;
+  letter-spacing:.015em;
+  font-variant-numeric:tabular-nums;
+}
+.sv-stories h3 b:after {content:"";width:2em;height:1px;background:currentColor;opacity:.56;margin-left:.72em}
+.sv-stories p {
+  margin:1.05em 0 0;
+  max-width:25em;
+  font-size:clamp(16px,1.18vw,20px);
+  letter-spacing:.045em;
+  line-height:1.97;
+  text-wrap:pretty;
+}
+
+/* The foreground can pass the upper edge. Clip only the distant artwork. */
+.sv-scene {
+  --sky:#dff0fb;
+  --haze:#b3d8f2;
+  position:relative;
+  aspect-ratio:2 / 1;
+  width:100%;
+  pointer-events:none;
+  view-timeline-name: --sv-scene;
+}
+.sv-scene[data-model=supplements] {--sky:#e1f5f0;--haze:#b1dfda}
+.sv-scene[data-model=nutrition] {--sky:#fbf3e6;--haze:#f1ddbb}
+.sv-scene[data-model=oem] {--sky:#e4f0fc;--haze:#becfed}
+.sv-sky {
+  position:absolute;inset:0;overflow:hidden;
+  border-radius: 4px 4px 4px clamp(34px,4.4vw,76px);
+  background:linear-gradient(160deg,var(--sky) 4%,var(--haze) 92%);
+}
+.sv-sky:after {
+  content:"";position:absolute;inset:68% -10% -10%;
+  background:linear-gradient(172deg,#ffffff9c,transparent 70%);
+  border-radius:50% 50% 0 0;
+}
+.sv-sky .sv-horizon {position:absolute;inset:-6%;width:112%;height:112%;object-fit:fill}
+.sv-object {
+  position:absolute;
+  left:50%;bottom:2%;
+  width:85%;
+  transform:translateX(-50%);
+}
+.sv-object:before {
+  content:"";position:absolute;z-index:-1;
+  inset:78% 10% 2%;
+  background:radial-gradient(ellipse closest-side,#204f7c63,transparent);
+}
+.sv-object img {height:auto;transition:transform .7s var(--ease)}
+.sv-entry:is(:hover,:focus-within) .sv-object img {transform:translateY(-2%) scale(1.03)}
+/* F. A numbered illustration and a short text column per service. */
+[data-services=F] .sv-inner {max-width:1220px}
+[data-services=F] .company-name {text-align:center}
+[data-services=F] .company-name small {justify-content:center}
+[data-services=F] .company-name small:after {content:"";width:38px;height:2px;background:currentColor}
+[data-services=F] .sv-stories {
+  display:grid;
+  gap:clamp(68px,7.1vw,132px);
+  margin:clamp(72px,6.3vw,114px) auto 0;
+  width:94%;
+}
+[data-services=F] .sv-entry {display:grid;grid-template-columns:50% 1fr;align-items:center;column-gap:9%}
+[data-services=F] .sv-info {max-width:26em}
+[data-services=F] .sv-entry:nth-child(even) .sv-sky {border-radius:4px clamp(34px,4.4vw,76px) 4px 4px}
+@supports (animation-timeline:view()) {
+  @media (prefers-reduced-motion:no-preference) {
+    :is([data-services=F],[data-services=H]) .sv-horizon {
+      animation:sv-distance linear both;animation-timeline:--sv-scene;animation-range:entry 0% exit 100%;
+    }
+    :is([data-services=F],[data-services=H]) .sv-object {
+      animation:sv-rise linear both;animation-timeline:--sv-scene;animation-range:entry 0% exit 100%;
+    }
+    @keyframes sv-distance {from{translate:0 -4%}to{translate:0 4%}}
+    @keyframes sv-rise {from{translate:0 8%}to{translate:0 -9%}}
+  }
+}
+/* G. Alternate foreground sketches and documentary photographs. */
+#service[data-services=G] {background:#f4f8f9}
+[data-services=G] .sv-inner {max-width:1220px}
+[data-services=G] .sv-stories {margin-top:var(--sv-space);display:grid;gap:clamp(58px,6.5vw,130px)}
+[data-services=G] .sv-entry {display:grid;grid-template-columns:53% 35%;justify-content:space-between;align-items:center}
+[data-services=G] .sv-entry:nth-child(even) {grid-template-columns:35% 53%}
+[data-services=G] .sv-entry:nth-child(even) .sv-journal {grid-area:1/2}
+[data-services=G] .sv-entry:nth-child(even) .sv-info {padding-left:7%}
+.sv-journal {position:relative;view-timeline-name:--sv-photo}
+.sv-journal .sv-photo {aspect-ratio:1.83;border-radius:2px clamp(48px,7vw,128px) 2px 2px}
+.sv-journal .sv-photo img {height:100%}
+[data-services=G] .sv-entry:nth-child(even) .sv-photo {border-radius:clamp(48px,7vw,128px) 2px 2px}
+[data-services=G] .sv-entry:last-child .sv-photo img {object-position:42% 43%}
+.sv-stamp {
+  position:absolute;
+  right:-9%;bottom:6%;
+  display:grid;place-items:center;
+  width:25%;aspect-ratio:1;
+  border-radius:50%;
+  background:#fff;
+  box-shadow:0 9px 28px #0a426509;
+  transition:transform .6s var(--ease);
+}
+[data-services=G] .sv-entry:nth-child(even) .sv-stamp {left:-9%;right:auto}
+.sv-stamp .sv-drawing {width:81%;grid-area:auto}
+.sv-stamp .sv-disc {fill:none}
+@supports (animation-timeline:view()) {
+  @media (prefers-reduced-motion:no-preference) {
+    .sv-stamp {animation:sv-stamp linear both;animation-timeline:--sv-photo}
+    @keyframes sv-stamp {from{translate:0 25%}to{translate:0 -28%}}
+  }
+}
+
+/* H. Short two-up spreads with the copy resting on the same surface. */
+#service[data-services=H] {background:white}
+[data-services=H] .sv-stories {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:clamp(32px,3.1vw,64px) clamp(20px,2vw,36px);
+  margin-top:clamp(50px,4.25vw,80px);
+}
+[data-services=H] .sv-entry {isolation:isolate;display:flex;padding:clamp(26px,2.4vw,48px);align-items:stretch}
+[data-services=H] .sv-info {display:flex;flex-direction:column;width:54%}
+[data-services=H] .sv-entry h3 {font-size:clamp(22px,1.8vw,31px)}
+[data-services=H] .sv-entry p {font-size:clamp(15px,1.08vw,18px);margin:.83em 0 1.2em;line-height:1.82;flex:1}
+[data-services=H] .sv-scene {z-index:-1;position:absolute;inset:0;height:100%;aspect-ratio:auto}
+[data-services=H] .sv-sky {border-radius:4px;background:linear-gradient(105deg,#f6fafc 1%,var(--sky) 61%,var(--haze))}
+[data-services=H] .sv-horizon {mask-image:linear-gradient(90deg,transparent 45%,#000 79%)}
+[data-services=H] .sv-sky:after {inset:64% -19% -26% 45%}
+[data-services=H] .sv-object {left:76%;width:52%;bottom:12%}
+[data-services=H] .sv-object:before {inset:75% 15% 0}
+
+/* I. Scroll through the descriptions, keeping a single changing display in view. */
+#service[data-services=I] {
+  background:linear-gradient(92deg,#f0f7fa 0%,#f8fbfc 50%,white 72%);
+}
+.sv-follow {
+  display:grid;
+  grid-template-columns:minmax(0,48%) minmax(0,42%);
+  justify-content:space-between;
+  align-items:start;
+}
+.sv-display {
+  position:sticky;
+  top:max(calc(var(--offset) + 17px),calc(50svh - min(22vw,33svh) - 24px));
+  display:grid;
+  justify-items:center;
+}
+.sv-display .company-name {justify-self:start}
+.sv-turntable {
+  position:relative;
+  width:min(100%,67svh);
+  aspect-ratio:1.38;
+  margin:clamp(18px,2.05vw,40px) 0;
+}
+.sv-turntable:before {
+  content:"";position:absolute;inset:4% 12%;
+  border:1px solid #90b6caaa;border-radius:50%;
+  transform:rotate(-26deg) scale(1.13,.82);
+}
+.sv-turntable .sv-scene {
+  position:absolute;inset:0;height:100%;aspect-ratio:auto;
+  opacity:0;transition:opacity .55s var(--ease);
+}
+.sv-turntable .sv-scene.is-current {opacity:1}
+.sv-turntable .sv-sky {inset:0 13.75%;border-radius:50%}
+.sv-turntable .sv-horizon {object-fit:cover;object-position:15% center}
+.sv-turntable .sv-object {width:89%;bottom:11%;translate:0 7%;transition:translate .77s var(--ease)}
+.sv-turntable .is-current .sv-object {translate:0 0}
+.sv-chapters {display:flex;gap:12px}
+.sv-chapters button {
+  border-radius:50%;border:1px solid #abc6d2;font:500 15px/1 DM,sans-serif;
+  width:44px;height:44px;color:var(--marine);transition:background .32s,color .32s;
+}
+.sv-chapters button[aria-pressed=true] {color:white;background:var(--marine);border-color:var(--marine)}
+.sv-chapters button:hover {border-color:var(--marine)}
+[data-services=I] .sv-stories {padding-block:clamp(58px,8vh,120px)}
+[data-services=I] .sv-entry {
+  padding-block:clamp(30px,3.1vw,64px);
+  min-height:32svh;
+  display:flex;flex-direction:column;justify-content:center;
+  border-bottom:1px solid #cbdde6;
+}
+[data-services=I] .sv-entry:first-child {border-top:1px solid #cbdde6}
+[data-services=I] .sv-entry:before {
+  content:"";position:absolute;top:0;left:0;width:20%;height:3px;
+  background:var(--marine);scale:0 1;transform-origin:left;
+  transition:scale .5s var(--ease);
+}
+[data-services=I] .sv-entry.is-current:before {scale:1}
+[data-services=I] .sv-entry.is-current h3 {color:var(--marine)}
+[data-services=I] .sv-entry .sv-scene {display:none}
+
+/* I1–I5 share the same stage and text. Art is centred in the same place on every slide. */
+[data-art] .sv-sky {background:linear-gradient(138deg,#e9f5fb,#cde5f4)}
+[data-art] .sv-sky:after {display:none}
+[data-art] .sv-object {
+  width:100%;height:100%;inset:0;
+  transform:none;display:grid;place-items:center;
+}
+[data-art] .sv-object:before {display:none}
+[data-art=I1] .sv-sky {background:none}
+[data-art=I1] .sv-object .sv-drawing {
+  display:block;grid-area:auto;margin:0;
+  height:100%;width:100%;position:absolute;
+}
+[data-art=I1] .sv-disc {fill:#dfedf8}
+[data-art=I1] .sv-drawing > g {transform-origin:center;scale:.88}
+[data-art=I2] .sv-object {transition:scale .9s var(--ease);scale:.955}
+[data-art=I2] .sv-turntable .sv-object {translate:none}
+[data-art=I2] .is-current .sv-object {scale:1}
+[data-art=I2] .sv-object .sv-closeup {
+  position:absolute;width:auto;height:100%;aspect-ratio:1;
+  object-fit:cover;border-radius:50%;transform:none;
+}
+[data-art=I2] [data-model=distribution] .sv-closeup {object-position:41% center}
+[data-art=I2] [data-model=oem] .sv-closeup {object-position:65% center}
+[data-art=I4] .sv-sky {background:linear-gradient(155deg,#e4f0f8,#fcfbf5 78%)}
+[data-art=I5] .sv-sky {background:linear-gradient(148deg,#cde9fa,#fcffff 56%,#d3eaf7)}
+.sv-sheet {
+  position:absolute;
+  width:98%;aspect-ratio:1.5;overflow:hidden;
+  filter:drop-shadow(0 12px 10px #0d43661c);
+}
+[data-art=I4] .sv-sheet {width:96%;filter:none}
+[data-art=I3] [data-model=supplements] .sv-sheet {margin-left:-6%}
+[data-art=I3] [data-model=oem] .sv-sheet {margin-left:4%}
+[data-art=I5] [data-model=supplements] .sv-sheet {margin-left:-3%}
+/* Each transparent sheet contains four compositions with a clear central gutter. */
+.sv-object .sv-sheet img {
+  position:absolute;
+  width:200%;max-width:none;height:200%;object-fit:fill;
+  pointer-events:none;
+}
+.sv-object .sv-sheet img,.sv-entry:is(:hover,:focus-within) .sv-sheet img {transform:none}
+:is([data-model=supplements],[data-model=oem]) .sv-sheet img {right:0}
+:is([data-model=nutrition],[data-model=oem]) .sv-sheet img {bottom:0}
+
+/* J. A horizontal print series using the moving blue line drawings. */
+#service[data-services=J] {background:#f1f7fa}
+.sv-gallery-head {display:flex;align-items:end;justify-content:space-between;gap:12px}
+.sv-gallery-nav {display:flex;align-items:center;gap:10px}
+.sv-gallery-nav button {
+  display:grid;place-items:center;
+  width:46px;height:46px;border-radius:50%;
+  background:transparent;color:var(--marine);border:1px solid #84a9bc;
+}
+.sv-gallery-nav button:disabled {opacity:.35;cursor:default}
+.sv-gallery-nav button:not(:disabled):hover {background:var(--marine);color:white}
+.sv-gallery-nav output {white-space:pre;font:500 15px/1 DM,sans-serif;color:#36647d;margin-right:1em;font-variant-numeric:tabular-nums}
+[data-services=J] .sv-stories {
+  --gap:clamp(18px,2.4vw,42px);
+  display:grid;grid-auto-flow:column;
+  grid-auto-columns:calc((100% - 2 * var(--gap)) / 3);
+  gap:var(--gap);
+  overflow:auto hidden;overscroll-behavior-inline:contain;
+  scroll-snap-type:x mandatory;scrollbar-width:none;
+  padding:var(--sv-space) 0 6px;
+  position:relative;
+}
+[data-services=J] .sv-entry {scroll-snap-align:start;display:flex;flex-direction:column}
+[data-services=J] .sv-info {display:flex;flex-direction:column;flex:1;padding-top:clamp(23px,2.3vw,40px)}
+[data-services=J] .sv-entry h3 {font-size:clamp(23px,1.86vw,34px)}
+[data-services=J] .sv-entry p {flex:1;max-width:23em;font-size:clamp(15px,1.08vw,18px);line-height:1.85}
+[data-services=J] .sv-scene {aspect-ratio:1.54}
+[data-services=J] .sv-sky {
+  background:linear-gradient(151deg,#12476b,#177998 80%,#66adc2);
+  border-radius:3px;
+}
+[data-services=J] [data-model=supplements] .sv-sky {background:linear-gradient(150deg,#195776,#408e99 92%)}
+[data-services=J] [data-model=nutrition] .sv-sky {background:linear-gradient(150deg,#31577a,#6999b3)}
+[data-services=J] [data-model=oem] .sv-sky {background:linear-gradient(150deg,#173b68,#446e9a)}
+[data-services=J] .sv-sky:before {
+  position:absolute;content:"";inset:0;opacity:.38;
+  background-image:linear-gradient(#ffffff33 1px, transparent 1px),linear-gradient(90deg,#ffffff33 1px, transparent 1px);
+  background-size:7.14% 11%;
+}
+[data-services=J] .sv-sky:after {display:none}
+[data-services=J] .sv-horizon {opacity:.36}
+[data-services=J] .sv-object {
+  width:55%;height:100%;bottom:0;display:grid;place-items:center;
+  transition:translate .65s var(--ease);
+}
+[data-services=J] .sv-object:before {
+  inset:auto;width:100%;aspect-ratio:1;border-radius:50%;
+  background:none;border:1px solid #ffffff70;
+  outline:1px dashed #ffffff63;outline-offset:8px;
+}
+[data-services=J] .sv-drawing {grid-area:auto;width:100%;margin:0;color:#114e72;overflow:visible;filter:drop-shadow(0 6px 9px #10365144)}
+[data-services=J] .sv-drawing .sv-disc {fill:none}
+@supports (animation-timeline:view(inline)) {
+  @media (prefers-reduced-motion:no-preference) {
+    [data-services=J] .sv-scene {view-timeline-axis:inline}
+    [data-services=J] .sv-horizon {animation:sv-slide linear both;animation-timeline:--sv-scene}
+    [data-services=J] .sv-object {animation:sv-slide linear reverse both;animation-timeline:--sv-scene}
+    @keyframes sv-slide {from{translate:-5% 0}to{translate:5% 0}}
+  }
+}
+@media(max-width:1160px) {
+  #service[data-scenes] {--sv-gutter:5.5vw}
+  [data-services=F] .sv-stories {width:100%}
+  [data-services=F] .sv-entry {column-gap:7%}
+  [data-services=G] .sv-entry {grid-template-columns:49% 41%}
+  [data-services=G] .sv-entry:nth-child(even) {grid-template-columns:41% 49%}
+  [data-services=G] .sv-entry:nth-child(even) .sv-info {padding-left:0}
+  .sv-journal .sv-photo {aspect-ratio:1.53}
+  [data-services=H] .sv-entry {padding:24px}
+  [data-services=H] .sv-info {width:57%}
+  [data-services=H] .sv-object {left:78%;width:50%;bottom:19%}
+  .sv-follow {grid-template-columns:46% 47%}
+}
+@media(max-width:980px) {
+  [data-services=H] .sv-entry {flex-direction:column;padding:0;gap:20px}
+  [data-services=H] .sv-info {width:100%;flex:1}
+  [data-services=H] .sv-scene {position:relative;height:auto;aspect-ratio:2}
+  [data-services=H] .sv-sky {background:linear-gradient(160deg,var(--sky),var(--haze))}
+  [data-services=H] .sv-horizon {mask-image:none}
+  [data-services=H] .sv-object {left:50%;width:83%;bottom:1%}
+  [data-services=J] .sv-stories {grid-auto-columns:calc((100% - var(--gap)) / 2)}
+}
+@media(min-width:761px) and (max-height:780px) {
+  #service[data-services=I] {--sv-air:clamp(24px,5.6svh,44px)}
+  .sv-display .company-name {font-size:clamp(30px,3vw,42px)}
+  .sv-turntable {width:min(100%,62svh,max(165px,calc((100svh - 308px) * 1.38)));margin:16px 0}
+}
+@media(max-width:760px) {
+  #service[data-scenes] {--sv-gutter:6.5vw;--sv-air:52px}
+  .sv-stories h3 {font-size:25px}
+  .sv-stories h3 small {font-size:12px;margin-bottom:.72em}
+  .sv-stories p {margin:.8em 0 0;font-size:15px;line-height:1.85;max-width:30em}
+  [data-services=F] .sv-stories {margin-top:48px;gap:56px}
+  [data-services=F] .sv-entry,[data-services=G] .sv-entry:nth-child(n) {display:flex;flex-direction:column;align-items:stretch;gap:25px}
+  [data-services=F] .sv-info {max-width:none}
+  .sv-journal .sv-photo,.sv-entry:nth-child(even) .sv-journal .sv-photo {aspect-ratio:1.8;border-radius:2px 40px 2px 2px}
+  .sv-stamp,[data-services=G] .sv-entry:nth-child(even) .sv-stamp {right:4%;bottom:-14%;left:auto;width:26%}
+  [data-services=G] .sv-stories {gap:44px}
+  [data-services=G] .sv-entry h3 small {margin-bottom:1.1em}
+  .sv-follow {display:block}
+  #service[data-services=I] {background:#f1f7fa}
+  .sv-display {position:static;display:block}
+  .sv-turntable,.sv-chapters {display:none}
+  [data-services=I] .sv-stories {padding:6px 0 0}
+  [data-services=I] .sv-entry {padding:28px 0 32px;min-height:0}
+  [data-services=I] .sv-entry:first-child {border:0}
+  [data-services=I] .sv-entry:before {content:none}
+  [data-services=I] .sv-entry .sv-scene {display:block;aspect-ratio:2.3;margin:0 auto 25px;max-width:450px}
+  [data-services=I] .sv-entry .sv-sky {border-radius:50%;inset:0 28.26%}
+  [data-services=I] .sv-entry .sv-horizon {object-fit:cover}
+  [data-services=I] .sv-entry .sv-object {width:64%;bottom:0}
+  [data-art] .sv-entry .sv-object {margin:auto}
+  [data-art] .sv-entry .sv-scene > :is(.sv-sky,.sv-object) {scale:1.12}
+  [data-services=I] .sv-entry:nth-child(even) .sv-scene {transform:translateX(6%)}
+  [data-services=I] .sv-entry:nth-child(odd) .sv-scene {transform:translateX(-6%)}
+  [data-services=I] .sv-entry:nth-child(n) h3 {color:var(--ink)}
+  .sv-gallery-nav {gap:6px}
+  .sv-gallery-nav button {width:40px;height:40px}
+  .sv-gallery-nav output {font-size:13px;margin-right:4px}
+  [data-services=J] .sv-stories {--gap:16px;grid-auto-columns:calc((100% - var(--gap)) / 2)}
+}
+@media(max-width:600px) {
+  [data-services=H] .sv-stories {grid-template-columns:1fr;gap:25px;margin-top:34px}
+  [data-services=H] .sv-entry {display:flex;flex-direction:row;padding:23px 18px 18px;gap:0}
+  [data-services=H] .sv-info {width:61%;flex:none}
+  [data-services=H] .sv-entry h3 {font-size:21px}
+  [data-services=H] .sv-entry h3 small {font-size:11px;gap:.55em;letter-spacing:.06em}
+  [data-services=H] .sv-entry h3 b:after {width:1.25em;margin-left:.48em}
+  [data-services=H] .sv-entry p {font-size:14px}
+  [data-services=H] .sv-scene {position:absolute;height:100%}
+  [data-services=H] .sv-sky {background:linear-gradient(115deg,#f6fafc,var(--sky) 60%,var(--haze))}
+  [data-services=H] .sv-horizon {mask-image:linear-gradient(90deg,transparent 53%,#000 93%)}
+  [data-services=H] .sv-object {left:79%;width:46%;bottom:25%}
+  [data-services=J] .sv-stories {grid-auto-columns:100%}
+  [data-services=J] .sv-entry h3 {font-size:24px}
+}
+@media(max-width:365px) {
+  .sv-gallery-nav output {display:none}
+}

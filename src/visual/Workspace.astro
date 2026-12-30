@@ -1,0 +1,80 @@
+---
+import { resolveSite } from '../site/resolve'
+export const prerender = false
+if (!import.meta.env.DEV || Astro.url.port !== '4616' || ![40,50].includes(Astro.locals.user?.role ?? 0)) {
+  return new Response(null, {status:404, headers:{'Cache-Control':'private, no-store'}})
+}
+Astro.response.headers.set('Cache-Control', 'private, no-store')
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow')
+const {news} = await resolveSite(new URL('/news/', Astro.url))
+const views = [
+  ['首頁', '/', '/en/'],
+  ['關於嘉林', '/#about', '/en/#about'],
+  ['隱私權政策', '/privacy-policy/', '/en/privacy/'],
+  ['消息列表', '/news/', '/en/latest-news/'],
+  ...news.map(item=>[item.title, item.url, item.alternate])
+]
+---
+<!doctype html>
+<html lang="zh-TW">
+  <head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>嘉林藥品 · 視覺編輯實驗</title>
+    <style is:global>
+      *{box-sizing:border-box}body{margin:0;background:#e6ecea;color:#18362e;font:14px/1.5 "Microsoft JhengHei",sans-serif;
+        display:grid;grid-template-rows:auto 1fr;height:100dvh}#emdash-toolbar{display:none!important}
+      header{background:white;border-bottom:1px solid #ccd7d4;padding:12px 20px 10px}
+      nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px}strong{font-size:16px;margin-right:12px}
+      select,button,a{border:1px solid #b9cbc5;border-radius:5px;padding:6px 11px;background:white;color:inherit;
+        text-decoration:none;cursor:pointer;font:inherit}select{min-width:0;max-width:100%}#section{width:215px}
+      button[aria-pressed=true],button:hover,a:hover{background:#185348;color:white;border-color:#185348}
+      output{display:block;margin-top:8px;color:#545f5d}iframe{margin:auto;border:0;display:block;width:100%;height:100%;
+        max-width:100%;background:white}iframe.mobile{width:390px;max-height:844px}
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <strong>嘉林藥品 · 隔離副本</strong>
+        <select id="section" aria-label="選擇頁面">{views.map(([title,zh,en],i)=>
+          <option value={i} data-zh={zh} data-en={en}>{title}</option>)}</select>
+        <select id="lang" aria-label="切換語言"><option value="zh">中文</option><option value="en">English</option></select>
+        <select id="mode" aria-label="檢視方式"><option value="edit">畫面編輯</option><option value="draft">預覽草稿</option><option value="live">已發布</option></select>
+        <button id="wide" aria-pressed="true">桌機</button><button id="mobile" aria-pressed="false">手機</button>
+        <button id="refresh">重新讀取</button>
+        <a href="/_emdash/admin" target="_blank" rel="noopener">開啟後台</a>
+      </nav>
+      <output id="tip">先在下方 EmDash 工具列開啟編輯。請勿同時開啟同一筆內容編輯。</output>
+    </header>
+    <iframe title="視覺編輯預覽" src="/?visual=edit"></iframe>
+    <script is:inline>
+      const pick = id => document.getElementById(id)
+      const frame = document.querySelector('iframe')
+      const section = pick('section'), lang = pick('lang'), mode = pick('mode')
+      function refresh(){
+        const path = section.selectedOptions[0].dataset[lang.value]
+        if (!path) { lang.value = 'zh'; alert('這篇文章沒有可用的英文版本。'); return }
+        const url = new URL(path, location.origin)
+        if (url.origin !== location.origin) return
+        url.searchParams.set('visual', mode.value)
+        frame.src = url.href
+      }
+      for(const el of [section,lang,mode]) el.onchange = refresh
+      pick('refresh').onclick = refresh
+      for(const id of ['wide','mobile']) pick(id).onclick = () => {
+        frame.classList.toggle('mobile', id === 'mobile')
+        for(const x of ['wide','mobile']) pick(x).setAttribute('aria-pressed', String(x===id))
+      }
+      frame.onload = () => {
+        const doc = frame.contentDocument
+        const active = doc?.getElementById('emdash-edit-toggle')?.checked
+        const current = doc && new URL(doc.URL).searchParams.get('visual')
+        pick('tip').textContent = !current ? '已離開編輯頁。請按「重新讀取」返回所選頁面。' :
+          current === 'live' ? '目前顯示副本已發布的版本。' :
+          !active ? '請先在下方 EmDash 工具列開啟編輯，才能查看或修改草稿。請勿同時編輯同一筆。' :
+          current === 'draft' ? '目前預覽已儲存的草稿。切回畫面編輯可繼續修改。' :
+          '點選文字修改，按 Esc 取消，離開欄位即存稿。請等候儲存完成再切換。發布會套用整筆雙語內容，消息請進單篇發布。'
+      }
+    </script>
+  </body>
+</html>

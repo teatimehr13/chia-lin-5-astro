@@ -1,0 +1,268 @@
+/* Shared service typography and the original A–E layouts. */
+#service[data-services] {
+  scroll-margin-top: var(--offset);
+  padding: clamp(64px,5.7vw,110px) 0;
+  background: #f1f6f8;
+  --accent: #076c88;
+  --sv-space: clamp(32px,3vw,62px);
+  --sv-rule: #bacfd9;
+}
+.sv-inner {width: min(86%,1410px); margin: auto}
+.sv-inner .company-name {margin-bottom: var(--sv-space)}
+.sv-entry {min-width: 0; position: relative}
+.sv-entry h3,.sv-view h3 {font-size: clamp(21px,1.6vw,31px); line-height: 1.4; letter-spacing: .065em}
+.sv-entry h3 small,.sv-view h3 small {
+  display: block;
+  margin-bottom: .48em;
+  font: 550 clamp(12px, .98vw, 17px)/1.35 DM,sans-serif;
+  letter-spacing: .055em;
+  color: var(--accent);
+}
+.sv-entry p,.sv-copy p {
+  color: #40586d;
+  font-size: clamp(15px,1.09vw,19px);
+  line-height: 1.85;
+  letter-spacing: .035em;
+  text-wrap: balance;
+}
+.sv-photo {overflow: hidden; background: #dbe6e9}
+.sv-photo img {height: 100%; object-fit: cover; transition: transform .75s var(--ease)}
+@media (hover:hover) {
+  .sv-entry:hover .sv-photo img {transform: scale(1.045)}
+}
+/* A — daylight photography, all four actions visible. */
+[data-services=A] .company-name, [data-services=E] .company-name {text-align: center}
+[data-services=A] .company-name small, [data-services=E] .company-name small {justify-content: center}
+:is([data-services=A],[data-services=E]) .company-name small:after {
+  content: ""; width: 38px; height: 2px; background: currentColor;
+}
+[data-services=A] .sv-items {display: grid; grid-template-columns: repeat(4,1fr); gap: clamp(18px,2.05vw,39px)}
+[data-services=A] .sv-entry {display:flex; flex-direction:column}
+[data-services=A] .sv-photo {aspect-ratio: 1.12; margin-bottom: clamp(20px,1.9vw,38px)}
+[data-services=A] .sv-entry:first-child img {object-position: 40% center}
+[data-services=A] .sv-entry p {margin: .85em 0 1em; flex: 1}
+/* B — a main photograph for distribution, with three adjacent service rows. */
+#service[data-services=B] {background: #f4f7f8}
+[data-services=B] .sv-items {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: clamp(36px,4.5vw,86px);
+}
+[data-services=B] .sv-entry:first-child {
+  isolation: isolate;
+  grid-row: 1 / 4;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  padding: clamp(27px,3vw,58px);
+  color: white;
+  min-height: clamp(456px,34vw,620px);
+}
+[data-services=B] .sv-entry:first-child .sv-photo,
+[data-services=B] .sv-entry:first-child .sv-photo:after {
+  position: absolute;
+  content: "";
+  inset: 0;
+  z-index: -1;
+}
+[data-services=B] .sv-entry:first-child img {object-position: 71% center}
+[data-services=B] .sv-entry:first-child .sv-photo:after {
+  z-index: 0;
+  background: linear-gradient(0deg, #06223af5, #09233cbc 22%, transparent 64%);
+}
+[data-services=B] .sv-entry:first-child h3 {font-size: clamp(28px,2.28vw,42px)}
+[data-services=B] .sv-entry:first-child :is(small,p) {color: white}
+[data-services=B] .sv-entry:first-child p {margin: .64em 0 1.25em}
+[data-services=B] .sv-entry:first-child i {border-color: #ffffffcf}
+[data-services=B] .sv-entry:first-child:is(:hover,:focus-within) i {background: white; color: var(--marine)}
+[data-services=B] .sv-entry:not(:first-child) {
+  display: grid;
+  align-content: center;
+  grid-template-columns: 26% 1fr;
+  column-gap: clamp(15px,1.8vw,35px);
+  padding: clamp(18px,1.6vw,30px) 0;
+  border-bottom: 1px solid var(--sv-rule);
+}
+[data-services=B] .sv-entry:nth-child(2) {border-top: 1px solid var(--sv-rule)}
+[data-services=B] .sv-entry:not(:first-child) .sv-photo {grid-row: 1 / 3; aspect-ratio: 1.26; align-self: center}
+[data-services=B] .sv-entry:not(:first-child) h3 {align-self: end}
+[data-services=B] .sv-entry:not(:first-child) p {grid-column: 2; margin-top: .45em}
+/* C — four tabs, one full-width panel, manual navigation only. */
+#service[data-services=C] {padding-bottom: 0; background: #f1f6f8}
+[data-services=C] .sv-inner {width: auto}
+.sv-heading {
+  width: min(86%,1410px);
+  margin: 0 auto var(--sv-space);
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+}
+.sv-heading .company-name {margin: 0}
+.sv-tabs {display: flex; gap: clamp(23px,3vw,55px)}
+.sv-tabs button {
+  font-size: clamp(16px,1.25vw,24px);
+  font-weight: 550;
+  color: #52697b;
+  position: relative;
+  letter-spacing: .045em;
+  padding: 0 .1em .5em;
+  min-height: 44px;
+}
+.sv-tabs button:after {
+  position: absolute;
+  content: "";
+  background: var(--accent);
+  inset: auto 0 0;
+  height: 3px;
+  transform: scaleX(0);
+  transition: transform .35s var(--ease);
+}
+.sv-tabs button:is(:hover,[aria-selected=true]) {color: var(--marine)}
+.sv-tabs button:is(:hover,[aria-selected=true]):after {transform: scaleX(1)}
+.sv-feature {
+  position: relative;
+  background: #103e58;
+  color: white;
+  touch-action: pan-y pinch-zoom;
+  --gutter: max(7vw,(100vw - 1410px)/2);
+}
+.sv-view {display: grid; grid-template-columns: 42% 58%; min-height: clamp(420px,34vw,640px)}
+.sv-view .sv-photo {grid-area: 1/2; position: relative}
+.sv-view .sv-photo img {position: absolute; inset: 0}
+.sv-view:first-child .sv-photo img {object-position: 68% 50%}
+.sv-copy {grid-area: 1/1; padding: clamp(44px,5vw,110px) 5vw 135px var(--gutter); align-self: center}
+.sv-view h3 {font-size: clamp(31px,2.65vw,51px)}
+.sv-view h3 small {color: #9ddce0; font-size: clamp(16px,1.3vw,23px); margin-bottom: .85em}
+.sv-copy p {font-size: clamp(16px,1.2vw,22px); color: #e8f5fb; margin: 1.1em 0 1.4em; text-wrap: balance}
+.sv-step {position: absolute; left: var(--gutter); bottom: clamp(31px,3.2vw,64px); display: flex; gap: 22px; align-items: center}
+.sv-step button {display:grid; place-items:center; border: 1px solid #a9c0d0; border-radius: 50%; width: 46px; height: 46px}
+.sv-step button:hover {color:var(--ink);background:white}
+.sv-step output {font: 500 15px DM; letter-spacing: .12em; white-space: pre}
+@media (prefers-reduced-motion:no-preference) {
+  .sv-view:not([hidden]) .sv-copy {animation: sv-in .4s var(--ease) both}
+  .sv-view:not([hidden]) img {animation: sv-photo .6s var(--ease) both}
+  @keyframes sv-in {from {opacity:0;transform:translateY(9px)}}
+  @keyframes sv-photo {from {opacity:.55;transform:scale(1.025)}}
+}
+/* D — scan down the index and follow the arrow in the same row. */
+#service[data-services=D] {background: #f3f7f8}
+[data-services=D] .sv-inner {display:grid; grid-template-columns: 22% 1fr; gap: 4%}
+[data-services=D] .company-name {align-self: start}
+[data-services=D] .sv-items {border-bottom: 1px solid var(--sv-rule)}
+[data-services=D] .sv-entry {
+  padding: clamp(18px,1.7vw,32px) 0;
+  border-top: 1px solid var(--sv-rule);
+  display: grid;
+  grid-template-columns: 19% 25% 1fr;
+  align-items: center;
+  gap: 3%;
+}
+[data-services=D] .sv-photo {aspect-ratio: 1.84}
+[data-services=D] .sv-entry:is(:hover,:focus-within) h3 {color: var(--accent)}
+/* E — line illustrations, separated by a single cross rule. */
+#service:is([data-services=E],[data-services=G],[data-services=J],[data-art=I1]) {
+  --sv-fill: #83b6dc;
+  --sv-mid: color-mix(in srgb, var(--sv-fill) 65%, white);
+  --sv-wash: color-mix(in srgb, var(--sv-fill) 36%, white);
+  --sv-pale: color-mix(in srgb, var(--sv-fill) 12%, white);
+}
+#service[data-services=E] {background: var(--mist)}
+#service[data-services=E][data-tone="1"] {--sv-fill: #bddbf1}
+#service[data-services=E][data-tone="3"] {--sv-fill: #4286bc}
+[data-services=E] .sv-items {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); --gap: clamp(28px,4vw,70px)}
+[data-services=E] .sv-entry {
+  display: grid;
+  grid-template-columns: 30% 1fr;
+  column-gap: clamp(18px,2.05vw,42px);
+  align-content: center;
+  padding-block: clamp(28px,2.6vw,46px);
+}
+[data-services=E] .sv-entry:nth-child(odd) {border-right: 1px solid var(--sv-rule); padding-right: var(--gap)}
+[data-services=E] .sv-entry:nth-child(even) {padding-left: var(--gap)}
+[data-services=E] .sv-entry:nth-child(n+3) {border-top: 1px solid var(--sv-rule)}
+.sv-drawing {grid-area: 1/1/3/2; align-self: center; width:100%; color:var(--marine)}
+.sv-drawing .sv-disc {fill:color-mix(in srgb, var(--sv-fill) 18%, white); transform-origin:76px 64px}
+.sv-drawing .sv-blister {transform-origin:106px 74px}
+.sv-drawing .sv-leaf {transform-origin:86px 72px}
+.sv-drawing .sv-sachet {transform-origin:53px 98px}
+.sv-drawing .sv-spoon {transform-origin:110px 67px}
+[data-services=E] .sv-entry p {margin-top: .65em}
+@media (max-width: 1150px) {
+  .sv-inner, .sv-heading {width: 89%}
+  .sv-feature {--gutter: 5.5vw}
+  [data-services=B] .sv-items {grid-template-columns: 46% 1fr; column-gap: 3.5%}
+  [data-services=B] .sv-entry:not(:first-child) {grid-template-columns: 24% 1fr}
+  [data-services=D] .sv-inner {display: block}
+  [data-services=D] .sv-entry {grid-template-columns: 17% 22% 1fr}
+  [data-services=E] .sv-items {--gap: 3vw}
+  [data-services=E] .sv-entry {grid-template-columns: 26% 1fr}
+}
+@media (max-width: 970px) {
+  [data-services=A] .sv-items {grid-template-columns: repeat(2,minmax(0,1fr)); gap: 42px 26px}
+  [data-services=A] .sv-photo {aspect-ratio: 1.6}
+  [data-services=B] .sv-items {display: block}
+  [data-services=B] .sv-entry:first-child {min-height: 395px; margin-bottom: 22px}
+  [data-services=B] .sv-entry:first-child img {object-position: 72% 39%}
+  [data-services=B] .sv-entry:nth-child(2) {border-top: none}
+  [data-services=B] .sv-entry:not(:first-child) .sv-photo {aspect-ratio: 1.54}
+  .sv-view {grid-template-columns: 47% 53%}
+  .sv-tabs {gap: 1.9vw}
+  .sv-heading .company-name {font-size: 32px}
+  [data-services=E] .sv-entry {grid-template-columns: 1fr; align-content: start}
+  .sv-drawing {grid-area: auto; width: 117px; margin-bottom: 16px}
+}
+@media (max-width: 760px) {
+  #service[data-services] {padding-block: 52px; --sv-space: 28px}
+  #service[data-services=C] {padding-bottom: 0}
+  .sv-inner,.sv-heading {width: var(--width)}
+  .sv-heading {display: block; margin-bottom: 0}
+  .sv-inner .company-name {font-size: 30px}
+  .sv-entry h3 {font-size: 20px; letter-spacing: .04em}
+  .sv-entry h3 small {margin-bottom: .32em}
+  .sv-entry p {font-size: 15px; line-height: 1.8}
+  [data-services=A] .sv-items {gap: 30px 4vw}
+  [data-services=A] .sv-photo {aspect-ratio: 1.05; margin-bottom: 15px}
+  [data-services=A] .sv-entry h3 {font-size: clamp(17px,4.5vw,21px)}
+  [data-services=A] .sv-entry p {font-size: 14px; line-height: 1.78; letter-spacing: .015em; margin: .65em 0 .75em}
+  [data-services=B] .sv-entry:first-child {min-height: 340px; margin-bottom: 3px; padding: 20px 22px}
+  [data-services=B] .sv-entry:first-child .sv-photo {background:#06223a}
+  [data-services=B] .sv-entry:first-child img {height: 84%; object-position: 73% 45%}
+  [data-services=B] .sv-entry:first-child .sv-photo:after {background: linear-gradient(0deg,#06223a 16%,#082239b8 37%,transparent 71%)}
+  [data-services=B] .sv-entry:first-child h3 {font-size: 25px}
+  [data-services=B] .sv-entry:first-child p {margin: .45em 0 .6em}
+  [data-services=B] .sv-entry:not(:first-child) {grid-template-columns: 29% 1fr; column-gap: 12px; padding: 22px 0}
+  [data-services=B] .sv-entry:not(:first-child) .sv-photo {aspect-ratio: .9}
+  [data-services=B] .sv-entry:not(:first-child) h3 {align-self: center; font-size: 18px}
+  [data-services=B] .sv-entry:not(:first-child) p {grid-column: 2 / 4; font-size: 14px}
+  .sv-heading .company-name {margin-bottom: 24px}
+  .sv-tabs {display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+  .sv-tabs button {font-size: 15px; min-height: 48px; padding: .52em 0}
+  .sv-tabs button:after {height: 3px}
+  .sv-tabs button[aria-selected=true] {font-weight: 700; background: #e1edf1}
+  .sv-view {display: flex; flex-direction: column; min-height: 0}
+  .sv-view .sv-photo {height: min(57vw,330px)}
+  .sv-copy {align-self: stretch; padding: 30px 6.5vw 32px}
+  .sv-view h3 {font-size: 27px; padding-right: 32%}
+  .sv-view h3 small {font-size: 14px; margin-bottom: .4em}
+  .sv-copy p {font-size: 15px; margin: 1em 0; min-height: 3.7em}
+  .sv-step {bottom: auto; top: calc(min(57vw,330px) + 39px); left: auto; right: 6.5vw; gap: 10px}
+  .sv-step output {display: none}
+  .sv-step button {width: 42px; height: 42px}
+  [data-services=D] .sv-entry {grid-template-columns: 26% 1fr; padding: 20px 0; gap: 9px 4%}
+  [data-services=D] .sv-photo {aspect-ratio: 1.3}
+  [data-services=D] .sv-entry p {grid-column: 1/-1; font-size:14px}
+  [data-services=D] .sv-entry h3 {font-size: 18px}
+  [data-services=E] .sv-inner .company-name {margin-bottom: 10px}
+  [data-services=E] .sv-items {grid-template-columns: 1fr}
+  [data-services=E] .sv-items .sv-entry {padding: 24px 0; grid-template-columns: 28% 1fr; column-gap: 5%; border: 0}
+  [data-services=E] .sv-items .sv-entry + .sv-entry {border-top: 1px solid var(--sv-rule)}
+  [data-services=E] .sv-drawing {grid-area: 1/1/3/2; width: 100%; margin: 0}
+  [data-services=E] .sv-entry p {font-size: 14px; margin-top: .5em}
+}
+@media (max-width:360px) {
+  [data-services=B] .sv-entry:not(:first-child) {grid-template-columns: 26% 1fr 31px; column-gap: 8px}
+  .sv-view h3 {font-size: 23px; padding-right: 0}
+  .sv-step {gap: 6px}
+  .sv-step button {width: 38px; height: 38px}
+}

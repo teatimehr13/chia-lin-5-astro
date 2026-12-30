@@ -1,0 +1,15 @@
+---
+import Icon from './Icon.astro'
+import {photoAttrs} from '../images/pictures.ts'
+import type {SitePage} from './resolve'
+interface Props {site:SitePage}
+const {front,info,logo,company,urls,en}=Astro.props.site
+---
+<footer class="wrap" id="footer">
+  <a class="logo" href={front?'#top':urls.home} data-identity={!logo?'':undefined}><img {...photoAttrs(logo||'/mix/common/identity.png','logo')} alt={company}/></a>
+  <address>{info.address}<br/><a href={'tel:'+info.phone.replace(/[^0-9+]/g,'')}>{info.phone}</a>　<a href={'mailto:'+info.email}>{info.email}</a></address>
+  <a href="#top" aria-label={en?'Back to top':'回到頁首'} class="up"><Icon name="arrow-up"/></a>
+  <div><small>{en
+    ? 'Portfolio preview. This is not the official website. ' + (front ? 'The scenes are AI-generated illustrations. ' : '') + 'Product information comes from this site’s catalog.'
+    : '作品集展示，非官方網站。'+(front?'情境圖為 AI 示意，':'')+'產品資料來自本站型錄。'}</small>{urls.privacy&&<a href={urls.privacy}>{en?'Privacy Policy':'隱私權政策'}</a>}</div>
+</footer>

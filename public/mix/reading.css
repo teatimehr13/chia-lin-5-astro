@@ -1,0 +1,223 @@
+/* The integrated briefing keeps I's components. Explicit rhythm studies stay unchanged. */
+@font-face {
+  font-family: "CL Reading Latin";
+  src: url("common/fonts/reading-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "CL Reading Ming";
+  src: url("common/fonts/reading-ming.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+.cl-reading, .cl-inner {
+  --reading-serif: "CL Reading Latin", "CL Reading Ming", "Songti TC", serif;
+  --reading-edge: max(8.9vw, (100vw - 1480px) / 2);
+  --reading-title: clamp(54px, 6.65vw, 116px);
+  --reading-copy: clamp(16px, 1.2vw, 19px);
+  --reading-caption: clamp(15px, 1.17vw, 20px);
+}
+
+/* type.css sets a family on every descendant, including the temporary motion spans. */
+.cl-reading #top main :is(.briefing-copy h1, .briefing-copy h1 span,
+  .company-name [data-word],
+  .company-intro p, .company-intro p span, .territory > p,
+  .company-photos figcaption, .company-photos figcaption b, .sv-info h3) {
+  font-family: var(--reading-serif) !important;
+}
+.cl-reading #top main .company-name,
+.cl-inner #top main:where([data-view=G], [data-style=A], [data-layout=G]) .company-name {
+  font-family: var(--reading-serif) !important;
+  font-size: var(--reading-caption);
+  font-weight: 500;
+  letter-spacing: .19em;
+  line-height: 1.42;
+  gap: clamp(6px, .65vw, 12px);
+}
+.cl-reading #top main .company-name small,
+.cl-inner #top main:where([data-view=G], [data-style=A], [data-layout=G]) .company-name small {
+  font-family: var(--reading-serif) !important;
+  font-size: var(--reading-title);
+  font-weight: 400;
+  letter-spacing: -.036em;
+  line-height: 1.1;
+}
+.cl-reading #hero .briefing-copy h1 {
+  font-weight: 500;
+  letter-spacing: .075em;
+  line-height: 1.4;
+}
+.cl-reading #hero .photo-controls button {width: 44px}
+@media (max-width: 620px) and (max-height: 535px) and (orientation: landscape) {
+  .cl-reading #top #hero:has(.photo-controls:not([hidden])) .briefing-copy {margin-bottom: 54px}
+  .cl-reading #hero .photo-controls {right: 50%; transform: translateX(50%); bottom: 3px}
+}
+.cl-reading #about[data-profile=A] .company-intro p,
+.cl-reading #area[data-reveal] .territory > p {
+  font-size: var(--reading-copy);
+  font-weight: 500;
+  line-height: 2.17;
+  letter-spacing: .09em;
+}
+.cl-reading #about .company-intro p {
+  max-width: 22em;
+  text-wrap: pretty;
+}
+.cl-reading #about .company-intro p:first-of-type {text-wrap: balance}
+.cl-reading .company-intro p + p {margin-top: 1.45em}
+.cl-reading .company-intro .company-name {margin-bottom: clamp(30px, 2.8vw, 52px)}
+.cl-reading #service .sv-stories h3 {
+  font-size: clamp(26px, 2.1vw, 38px);
+  letter-spacing: .095em;
+  font-weight: 500;
+}
+.cl-reading #service .sv-info p {
+  max-width: 26em;
+  line-height: 2.06;
+  letter-spacing: .055em;
+}
+
+@media (min-width: 1081px) and (min-height: 536px) {
+  .cl-reading #hero .briefing-copy {margin-left: var(--reading-edge)}
+  .cl-reading #hero .briefing-copy h1 {font-size: clamp(46px, 4.1vw, 74px)}
+  .cl-reading #hero .briefing-copy p {font-size: clamp(17px, 1.3vw, 21px)}
+}
+
+/* Align the dispatch caption with the bottom of the picking photo. */
+.cl-reading #about .company-photos {align-items: end}
+.cl-reading #about .company-photos figure {margin-top: 0}
+.cl-reading #about .company-photos figure img {aspect-ratio: 1.34}
+@media (min-width: 821px) {
+  .cl-reading #about[data-profile=A] .company-pair {
+    width: auto;
+    margin-inline: var(--reading-edge) max(0px, (100vw - 2060px) / 2);
+    padding-block: clamp(80px, 7.8vw, 144px);
+    align-items: center;
+    grid-template-columns: minmax(0, min(32vw, 512px)) minmax(0, 1fr);
+    column-gap: clamp(42px, 5vw, 100px);
+  }
+  .cl-reading #about .company-photos {
+    grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
+    gap: clamp(14px, 1.65vw, 32px);
+  }
+  .cl-reading #about .company-photos > img {aspect-ratio: .78}
+  .cl-reading #about .company-photos figcaption {margin-right: min(4.6vw, 88px)}
+}
+
+@media (min-width: 761px) {
+  /* Allow enough height for the pinned artwork and all four service controls. */
+  .cl-reading #service[data-scenes] {
+    --service-width: min(88cqi, 1480px);
+    --reading-title: clamp(48px, 5.65vw, 98px);
+  }
+  .cl-reading #service .sv-follow {grid-template-columns: 47% 42%}
+  .cl-reading #service .sv-display .company-name {margin-inline-start: 0}
+  .cl-reading #service .sv-turntable {
+    width: min(100%, 67svh, max(176px, (100svh - var(--offset) - var(--reading-title) * 1.1 - 180px) * 1.38));
+  }
+  .cl-reading #service .sv-stories {margin-right: 2vw}
+  .cl-reading #service .sv-entry {padding-block: clamp(40px, 3.7vw, 72px)}
+
+  .cl-reading #products[data-products], .cl-inner #listing[data-view=G] {
+    --reading-title: clamp(52px, 6vw, 106px);
+  }
+  .cl-reading #products[data-products] {
+    --pd-pad: clamp(82px, 7.9vw, 150px);
+  }
+  .cl-reading #products .pd-inner {width: min(97%, 1760px)}
+  .cl-reading #products .pd-head {margin-inline: min(3.5vw, 68px)}
+
+  /* The skyline and marker coordinates stay on their original map. */
+  .cl-reading #area[data-reveal] {
+    padding-top: calc(clamp(64px, 6.9vw, 137px) + var(--section-extra));
+  }
+  .cl-reading #area[data-reveal] .wrap {
+    width: min(78%, 1370px);
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    column-gap: 8%;
+  }
+  .cl-reading #area[data-reveal] .territory {
+    align-self: start;
+    margin-top: 0;
+    max-width: min(100%, 425px);
+  }
+  .cl-reading #area[data-reveal] .territory > p {margin-top: 1.72em}
+  .cl-reading #area[data-reveal] #cities {margin-top: clamp(40px, 3.85vw, 72px)}
+  .cl-reading #area[data-reveal] .map {
+    width: clamp(190px, 18.4vw, 342px);
+    margin-top: clamp(22px, 2.8vw, 54px);
+  }
+  .cl-reading #area[data-reveal] #branch p {line-height: 1.9; letter-spacing: .05em}
+
+  /* The lists use a shorter measure than the photographic sections. */
+  .cl-reading #area + #news[data-news=D], .cl-inner #newsroom[data-style=A] {
+    --reading-title: clamp(46px, 5.45vw, 94px);
+  }
+  .cl-reading #area + #news[data-news=D] {
+    --nw-air: clamp(78px, 8.35vw, 154px);
+  }
+  .cl-reading #news .nw-inner {width: min(76%, 1260px)}
+  .cl-reading #news .nw-lines {min-width: 0}
+  .cl-reading #news .nw-subject {font-weight: 500; line-height: 1.85}
+  .cl-reading #contact[data-contact=I], .cl-inner #inquiry[data-layout=G] {
+    --reading-title: clamp(44px, 5.6vw, 98px);
+  }
+  .cl-reading #contact[data-contact=I] {
+    --ct-pad: clamp(76px, 7.6vw, 145px);
+  }
+  .cl-reading #contact .ct-inner {width: min(82.2%, 1400px)}
+}
+
+@media (min-width: 761px) and (max-width: 1100px) {
+  .cl-reading {--reading-edge: 6.5vw}
+  .cl-reading #about[data-profile=A] .company-pair {
+    grid-template-columns: 36vw minmax(0, 1fr);
+  }
+  .cl-reading #service .sv-follow {grid-template-columns: 45% 48%}
+  .cl-reading #service .sv-stories {margin-right: 0}
+  .cl-reading #area[data-reveal] .wrap,
+  .cl-reading #contact .ct-inner {width: 87%}
+  .cl-reading #news .nw-inner {width: 84%}
+  .cl-reading #area[data-reveal] .territory {max-width: 100%}
+  .cl-reading #area[data-reveal] #cities button {font-size: 16px}
+  .cl-reading #contact .ct-directory {grid-template-columns: 33% 1fr; gap: 4%}
+}
+
+@media (max-width: 820px) {
+  .cl-reading #about[data-profile=A] .company-pair {
+    width: 100%;
+    padding-block: clamp(70px, 17vw, 110px) clamp(54px, 13vw, 85px);
+  }
+  .cl-reading #about .company-intro {width: min(84%, 470px); margin-inline: auto}
+  .cl-reading #about .company-intro .company-name {margin-bottom: 24px}
+  .cl-reading #about .company-intro p + p {margin-top: 1em}
+  .cl-reading #about .company-photos {
+    width: min(92%, calc(50% + 235px));
+    margin: clamp(24px, 7vw, 40px) 0 0 auto;
+    gap: 3vw;
+    grid-template-columns: 43fr 57fr;
+  }
+  .cl-reading #about .company-photos > img {aspect-ratio: .72}
+  .cl-reading #about .company-photos figcaption {margin-right: 6vw}
+  .cl-reading #about .company-intro p {max-width: none; line-height: 2.03; letter-spacing: .05em}
+}
+
+@media (max-width: 760px) {
+  .cl-reading, .cl-inner {
+    --reading-title: clamp(40px, 12.2vw, 68px);
+    --reading-caption: 15px;
+  }
+  .cl-reading #hero .briefing-copy h1 {letter-spacing: .055em}
+  .cl-reading #top main .company-name {gap: 6px}
+  .cl-reading #service[data-scenes] {--sv-air: clamp(58px, 15vw, 84px)}
+  .cl-reading #service .sv-stories h3 {font-size: 24px}
+  .cl-reading #service .sv-info p {letter-spacing: .04em}
+  .cl-reading #area[data-reveal] {padding-top: clamp(64px, 17vw, 92px)}
+  .cl-reading #area[data-reveal] .territory > p {margin-top: 1.36em; letter-spacing: .06em}
+  .cl-reading #area[data-reveal] .wrap {row-gap: 38px}
+  .cl-reading #area + #news[data-news=D] {--nw-air: clamp(54px, 15vw, 88px)}
+  .cl-reading #news[data-news=D] .nw-inner {gap: 34px}
+  .cl-reading #contact[data-contact=I] {--ct-pad: clamp(62px, 16vw, 95px)}
+}

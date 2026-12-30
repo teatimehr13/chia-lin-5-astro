@@ -1,0 +1,47 @@
+---
+import { pageSizes } from '../catalog/pagination';
+import Layout from './Layout.astro';
+import Detail from './Detail.astro';
+import Categories from './Categories.astro';
+import Search from './Search.astro';
+import { localPath, productPath, type Lang } from '../catalog/model';
+import { labels } from '../catalog/labels';
+import type { Page } from '../catalog/live';
+
+interface Props extends Page { lang: Lang; status: number }
+const { lang, status, item, items = [], nav, group, parent, path, hasEnglish, preview, query } = Astro.props;
+const ui = labels(lang);
+const error = status === 404 ? ui.missing : status === 503 ? ui.unavailable : undefined;
+const heading = error || group?.title || (query === undefined ? ui.list : ui.results);
+const title = item?.seoTitle || heading + ' | ' + ui.brand;
+---
+<Layout {lang} {title} {path} {hasEnglish} {preview} description={item?.seoDescription} image={item?.images[0]}>
+  {error ? <h1>{error}</h1> : item ? <Detail {lang} {item} /> : (
+    <>
+      {group && (parent ? <Categories {lang} links={[parent]} /> : <p class="category">{ui.category}</p>)}
+      <div class="list-head">
+        <h1>{heading}</h1>
+        <Search {lang} query={items.length ? query : undefined} />
+      </div>
+      {nav && nav.total > 0 && <nav class="pager" aria-label={lang==='zh'?'商品分頁':'Pagination'}>
+        <span>{lang==='zh'?`共 ${nav.total} 件`:`${nav.total} items`}</span>
+        <span>{lang==='zh'?'每頁':'Per page'}</span>
+        {pageSizes.map(n=><a href={nav.href(1,n)} aria-current={nav.size===n?'true':undefined}>{n}</a>)}
+        <span class="page-index">{nav.page} / {nav.pages}</span>
+        {nav.page>1 && <a rel="prev" href={nav.href(nav.page-1)}>{lang==='zh'?'上一頁':'Previous'}</a>}
+        {nav.page<nav.pages && <a rel="next" href={nav.href(nav.page+1)}>{lang==='zh'?'下一頁':'Next'}</a>}
+      </nav>}
+      {items.length ? <ul class="listing">
+        {items.map(row => <li data-code={row.code}>
+          {row.photo && <div class="thumb"><img loading="lazy" src={row.photo} alt={row.alt} /></div>}
+          <div>
+            <p>{ui.code} {row.code}{row.nhi && ' · ' + ui.nhi + ' ' + row.nhi}</p>
+            <h2><a href={localPath(lang, productPath(row.slug))}>{row.title}</a></h2>
+            <Categories {lang} links={row.categories} />
+          </div>
+          {row.specification && <div class="spec"><span>{ui.specification}</span>{row.specification}</div>}
+        </li>)}
+      </ul> : <p class="empty">{ui.empty}</p>}
+    </>
+  )}
+</Layout>

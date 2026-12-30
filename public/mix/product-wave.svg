@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 440" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="blue" x2="100%" y2="0">
+      <stop stop-color="#558fbd" stop-opacity=".39"/>
+      <stop offset=".15" stop-color="#699fcd" stop-opacity=".25"/>
+      <stop offset=".37" stop-color="#83b6dc" stop-opacity="0"/>
+      <stop offset=".63" stop-color="#83b6dc" stop-opacity="0"/>
+      <stop offset=".85" stop-color="#699fcd" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#558fbd" stop-opacity=".38"/>
+    </linearGradient>
+    <path id="curve" d="M-50 98 C160 88 196 358 493 316 S935 58 1190 213 Q1355 316 1490 227"/>
+    <g id="strand" stroke="url(#blue)" stroke-width=".85">
+      <use href="#curve"/>
+      <use href="#curve" transform="rotate(.8 718 203) translate(0 4)"/>
+      <use href="#curve" transform="rotate(1.6 718 203) translate(0 8)"/>
+    </g>
+  </defs>
+  <use href="#strand" transform="rotate(-6 718 203) translate(0 -30)" opacity=".36"/>
+  <use href="#strand" transform="rotate(-3 718 203) translate(0 -15)" opacity=".62"/>
+  <use href="#strand" opacity=".88"/>
+  <use href="#strand" transform="rotate(3 718 203) translate(0 15)" opacity=".65"/>
+  <use href="#strand" transform="rotate(6 718 203) translate(0 30)" opacity=".32"/>
+  <use href="#curve" stroke="url(#blue)" stroke-width="2.4" stroke-dasharray=".1 9" stroke-linecap="round" transform="rotate(-8 718 203) translate(0 -50)"/>
+</svg>

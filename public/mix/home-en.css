@@ -1,0 +1,110 @@
+/* English typography for the shared homepage sections. */
+.cl-reading:lang(en) #top main .company-name {
+  letter-spacing: .1em;
+}
+.cl-reading:lang(en) #top :is(#service,#products,#news) .company-name {
+  flex-direction: column;
+}
+.cl-reading:lang(en) #top :is(#service,#products) .company-name small {
+  text-transform: capitalize;
+}
+.cl-reading:lang(en) #top main .company-link {letter-spacing: .02em}
+.cl-reading:lang(en) #hero .briefing-copy h1 {
+  font-size: clamp(42px, 4.55vw, 82px);
+  letter-spacing: -.02em;
+  line-height: 1.12;
+}
+.cl-reading:lang(en) #hero .briefing-copy h1 span {display: block}
+.cl-reading:lang(en) #hero .briefing-copy p {
+  max-width: min(38em, 59vw);
+  line-height: 1.58;
+  letter-spacing: .015em;
+}
+.cl-reading:lang(en) #about[data-profile=A] .company-intro p {
+  font-size: clamp(17px, 1.33vw, 22px);
+  max-width: 29em;
+  text-wrap: pretty;
+  line-height: 1.7;
+  letter-spacing: .015em;
+}
+.cl-reading:lang(en) #about .company-intro p + p {margin-top: 1em}
+.cl-reading:lang(en) #service .sv-info h3 {letter-spacing: -.01em}
+.cl-reading:lang(en) #service .sv-info p {
+  max-width: 31em;
+  letter-spacing: .015em;
+  line-height: 1.8;
+}
+.cl-reading:lang(en) #products .pd-slot :is(h3,h3 a,button) {
+  line-height: 1.42;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+.cl-reading:lang(en) #products[data-caption="3"] .pd-center {height: 6.95rem}
+.cl-reading:lang(en) #area[data-reveal] #branch p {letter-spacing: .01em; line-height: 1.68}
+.cl-reading:lang(en) #area #branch:has(p:empty) h3 {
+  position: static;
+  clip-path: none;
+  block-size: auto;
+  inline-size: auto;
+  color: #38556b;
+  font-size: var(--type-body);
+  font-weight: 400;
+  letter-spacing: .01em;
+}
+.cl-reading:lang(en) #area[data-reveal] #cities button {letter-spacing: 0}
+.cl-reading:lang(en) #area[data-districts] .map button span {
+  letter-spacing: 0;
+  white-space: nowrap;
+  padding-inline: .68em;
+}
+.cl-reading:lang(en) #news .nw-subject {letter-spacing: .015em; overflow-wrap: anywhere}
+.cl-reading:lang(en) dialog h2 {padding-right: 1.5em; letter-spacing: .015em}
+.cl-reading:lang(en) dialog .options {flex-wrap: wrap}
+.cl-reading:lang(en) dialog .options:has(#clearList) button {flex: 1 1 auto}
+.cl-reading:lang(en) dialog .results button {letter-spacing: 0}
+@media (min-width: 821px) {
+  .cl-reading:lang(en) #about[data-profile=A] .company-pair {
+    grid-template-columns: minmax(0, min(36vw, 560px)) minmax(0, 1fr);
+  }
+}
+@media (max-width: 1080px) {
+  .cl-reading:lang(en) #hero .briefing-copy p {font-size: 17px; max-width: min(39em, 90vw - 282px)}
+}
+@media (min-width: 761px) and (max-width: 1040px) {
+  .cl-reading:lang(en) #products[data-caption="3"] .pd-center {height: 10.5rem}
+  .cl-reading:lang(en) #area[data-reveal] #cities button {font-size: 15px}
+  .cl-reading:lang(en) #area[data-reveal] #branch {min-height: 5.2em}
+  .cl-reading:lang(en) #area[data-districts] .map button span {font-size: 13px}
+}
+@media (max-width: 760px) {
+  .cl-reading:lang(en) #hero .briefing-copy h1 {font-size: clamp(28px, 8.4vw, 46px)}
+  .cl-reading:lang(en) #hero .briefing-copy p {
+    font-size: clamp(14px, 3.85vw, 17px);
+    max-width: 36em;
+    margin-inline: auto;
+  }
+  .cl-reading:lang(en) #products[data-caption="3"] .pd-center {height: 8rem}
+  .cl-reading:lang(en) #area[data-reveal] #branch {min-height: 5.2em}
+  .cl-reading:lang(en) #area[data-districts] .map button span {font-size: 13px}
+  .cl-reading:lang(en) #area[data-reveal] #cities button {font-size: clamp(14px, 3.7vw, 16px)}
+}
+@media (max-width: 520px) {
+  .cl-reading:lang(en) #products[data-caption="3"] .pd-center {height: 10rem}
+  .cl-reading:lang(en) #products .pd-slot h3 a {font-size: 15px}
+  .cl-reading:lang(en) #products .pd-slot button {font-size: 13px}
+  .cl-reading:lang(en) #area[data-districts] .map button {gap: 6px}
+  .cl-reading:lang(en) #area[data-districts] .map button span {font-size: 12px}
+}
+@media (max-width: 370px) {
+  .cl-reading:lang(en) #products .pd-slot h3 a {font-size: 14px}
+  .cl-reading:lang(en) #area[data-reveal] .wrap {width: 91%}
+  .cl-reading:lang(en) #area[data-districts] .map button span {font-size: 11.5px}
+}
+@media (max-height: 535px) and (orientation: landscape) {
+  .cl-reading:lang(en) #hero .briefing-copy h1 {font-size: clamp(20px, 4.5vw, 31px)}
+  .cl-reading:lang(en) #hero .briefing-copy h1 span {display: inline}
+  .cl-reading:lang(en) #hero .briefing-copy p {max-width: min(55vw, 90vw - 270px); font-size: 14px; line-height: 1.45; margin-inline: 0}
+}
+@media (max-width: 620px) and (max-height: 535px) and (orientation: landscape) {
+  .cl-reading:lang(en) #hero .briefing-copy p {max-width: 100%; font-size: 13px}
+}

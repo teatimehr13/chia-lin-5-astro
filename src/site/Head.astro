@@ -1,0 +1,38 @@
+---
+import type {SitePage} from './resolve'
+interface Props {site:SitePage;nonce?:string}
+const {site:s,nonce}=Astro.props
+const {page,en,front,alternate,canonical,company,title,description,item}=s
+const absolute=(path:string)=>new URL(path,Astro.site??Astro.url.origin).href
+const primary=canonical&&!s.catalog.preview?absolute(canonical):''
+const zh=en?alternate:canonical
+const english=en?canonical:alternate
+const display=title?title+' – '+company:company
+---
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="robots" data-catalog-index={page==='catalog'&&import.meta.env.CHIA_PUBLIC&&primary&&!Astro.url.searchParams.has('preview')?'yes':undefined} content={import.meta.env.CHIA_PUBLIC && primary && !Astro.url.searchParams.has('q') && !Astro.url.searchParams.has('s') && !Astro.url.searchParams.has('preview') ? 'index,follow' : 'noindex,nofollow,noarchive'}/>
+<title>{display}</title>
+{description&&<meta name="description" content={description}/>}
+<link rel="icon" href="/mix/favicon.ico" sizes="48x48"/>
+<link rel="apple-touch-icon" href="/mix/apple-touch-icon.png"/>
+{primary&&<>
+  <link rel="canonical" href={primary}/>
+  {zh&&<link rel="alternate" hreflang="zh-TW" href={absolute(zh)}/>}
+  {english&&<link rel="alternate" hreflang="en" href={absolute(english)}/>}
+  <link rel="alternate" hreflang="x-default" href={absolute(zh||canonical)}/>
+  <meta property="og:type" content={['story','product'].includes(page)?'article':'website'}/>
+  <meta property="og:site_name" content={company}/>
+  <meta property="og:title" content={display}/>
+  <meta property="og:url" content={primary}/>
+  <meta property="og:locale" content={en?'en_US':'zh_TW'}/>
+  <meta property="og:description" content={description}/>
+  <meta property="og:image" content={absolute(item?.photo||'/mix/share.jpg')}/>
+  <meta name="twitter:card" content="summary_large_image"/>
+</>}
+{front&&<script is:inline {nonce}>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion-ready')</script>}
+<link rel="stylesheet" href={front?'/optimized/home.css':'/optimized/inner.css'}/>
+<link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/mix/common/fonts/manrope.woff2"/>
+<link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="/mix/common/fonts/reading-latin.woff2"/>
+{front&&en&&<link rel="stylesheet" href="/mix/home-en.css"/>}
+<link rel="stylesheet" href="/optimized/scenes.css" />

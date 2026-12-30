@@ -1,0 +1,12 @@
+---
+import type { Link } from './menu'
+interface Props {items:Link[]}
+const {items} = Astro.props
+---
+<ul class="nav-tree">
+  {items.map(({label,href,title,target,active,children})=><li>
+    {href==='#'?<span class="nav-heading">{label}</span>:
+      <a {href} {title} {target} rel={target?'noopener noreferrer':undefined} aria-current={active}>{label}</a>}
+    {children.length>0 && <Astro.self items={children}/>}
+  </li>)}
+</ul>

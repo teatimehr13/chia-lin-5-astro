@@ -1,0 +1,21 @@
+[data-cl-translation], [data-cl-publish-warning] {
+  margin-block: .35rem;
+  line-height: 1.55;
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}
+[data-cl-locale], [data-cl-publish-warning] {
+  padding: .55rem .8rem;
+  background: #f2f6fa;
+  border-left: .2rem solid #507594;
+  border-radius: .25rem;
+  color: #223d56;
+}
+[data-cl-locale] + [data-cl-locale] { margin-top: .35rem }
+[data-cl-locale][data-state="翻譯已完成"] { background: #edf7f2; color: #17523e; border-color: #318263 }
+[data-cl-translation] strong { margin-right: .75rem }
+[data-cl-translation] p { margin-block: .2rem }
+[data-cl-translation] [role=alert] { color: #922f12; font-weight: 600 }
+[data-cl-locale]:has([role=alert]), [data-cl-publish-warning] { background: #fff3eb; color: #77240b; border-color: #b4411c }
+[data-cl-translation] summary { display: list-item; cursor: pointer }
+[data-cl-translation] button { color: inherit; font-weight: 600; margin-left: .65rem; cursor: pointer; text-decoration: underline; text-underline-offset: .14em }

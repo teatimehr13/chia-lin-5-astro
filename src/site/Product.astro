@@ -1,0 +1,57 @@
+---
+import Icon from './Icon.astro'
+import {photoAttrs} from '../images/pictures.ts'
+import type {SitePage} from './resolve'
+interface Props {site:SitePage}
+const {en,catalog,item:p,urls}=Astro.props.site
+const t=(zh:string,english:string)=>en?english:zh
+const {items,related,preview}=catalog
+const categories=p?[p.groupSlug,p.subgroupSlug].flatMap(slug=>
+  slug ? catalog.tree.find(c=>c.slug===slug) ?? [] : []
+):[]
+const rows=p?[[t('主成分','Active ingredients'),p.ingredient],[t('適應症','Indications'),p.indication],[t('用法用量','Dosage and administration'),p.dosage],[t('備註','Notes'),p.notes]].filter(r=>r[1]):[]
+const parts=p?.gallery||[]
+const matches=related.flatMap(s=>items.filter(x=>x.slug===s))
+const duplicate=catalog.duplicateTitle
+---
+<main id="product" tabindex="-1" hidden={!p} data-code={p?.code} data-detail="A">
+  {p&&<div class="product-inner">
+    {preview&&<div class="notice"><strong>{t('僅供預覽，尚未發布','Draft preview')}</strong></div>}
+    <nav class="product-nav" aria-label={t('產品導覽','Product navigation')}>
+      <a data-return href={urls.catalog}><Icon name="arrow-left"/>{t('返回產品列表','Back to products')}</a>
+      <span class="crumb">
+        {categories.map(c=><span class="crumb-step"><a href={c.url}>{c.title}</a><Icon name="chevron-right"/></span>)}<span aria-current="page">{p.title}</span>
+      </span>
+    </nav>
+    <div class="product-overview">
+      <div class:list={{'product-album':parts.length>1,'single-photo':parts.length<2}} role="group" aria-label={t('產品相簿','Product gallery')}>
+        <figure class="product-photo">{p.photo?<button class="photo-open" type="button" aria-haspopup="dialog" aria-label={t('放大產品圖片','Enlarge image')}><img {...photoAttrs(p.photo,'detail',true,p.galleryWidths[0])} alt={p.alt}/><span class="zoom-mark" aria-hidden="true"><Icon name="plus"/></span></button>:t('暫無產品圖片','No image')}</figure>
+        {parts.length>1&&<div class="album-controls">
+          <button type="button" data-slide="-1" aria-label={t('上一張','Previous image')}><Icon name="chevron-left"/></button>
+          <div class="album-thumbs">{parts.map((url,i)=><button type="button" data-photo={i} aria-label={en?'Image '+(i+1):'第 '+(i+1)+' 張圖片'} aria-pressed={i===0}><img {...photoAttrs(url,'thumb',false,p.galleryWidths[i])} alt=""/></button>)}</div>
+          <button type="button" data-slide="1" aria-label={t('下一張','Next image')}><Icon name="chevron-right"/></button>
+        </div>}
+      </div>
+      <div class="product-summary">
+        <div class="product-category">{[p.group,p.subgroup].filter(Boolean).join('　/　')}</div>
+        <h1>{p.title}</h1>
+        {p.description&&<p>{p.description}</p>}
+        {(duplicate||p.spec||p.fields.nhi_code)&&<dl class="product-specs">
+          {duplicate&&<div><dt>{t('品號','Item no.')}</dt><dd>{p.code}</dd></div>}
+          {p.spec&&<div><dt>{t('產品規格','Specification')}</dt><dd data-spec>{p.spec}</dd></div>}
+          {p.fields.nhi_code&&<div><dt>{t('健保碼','NHI code')}</dt><dd>{p.fields.nhi_code}</dd></div>}
+        </dl>}
+        {!preview&&<div class="product-actions"><button class="pick" data-pick={p.rank} aria-pressed="false"><Icon name="plus"/><span>{t('加入詢價','Add to inquiry')}</span></button></div>}
+      </div>
+    </div>
+    {rows.length>0&&<section class="product-info">
+      <h2>{t('產品資訊','Product information')}</h2>
+      <div><dl>{rows.map(([label,value])=><div><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+      <p>{t('本頁為展示資料，產品資訊請以核准仿單或實際包裝標示為準。','For display only. Please refer to the approved package insert or product label for product information.')}</p></div>
+    </section>}
+    {matches.length>0&&<section class="related with-cards"><h2>{t('相關產品','Related products')}</h2><div>
+      {matches.map(o=><article data-code={o.code}><a class="inspect" data-product={o.code} href={o.url}><span class="category">{o.group}</span><span class="pack">{o.photo&&<img {...photoAttrs(o.photo,'card')} alt={o.alt}/>}</span><span class="name"><span class="maker">{o.brand}</span><strong>{o.name}</strong></span></a>
+        <div class="cap-row"><span class="spec">{t('規格　','Package ')}{o.spec}</span></div></article>)}
+    </div></section>}
+  </div>}
+</main>

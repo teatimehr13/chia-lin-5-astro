@@ -1,0 +1,85 @@
+{
+  "scenes": [
+    [
+      "briefing",
+      "業務拜訪"
+    ],
+    [
+      "family",
+      "親子時光"
+    ],
+    [
+      "consult",
+      "藥師關懷"
+    ],
+    [
+      "park",
+      "公園散步"
+    ],
+    [
+      "partners",
+      "夥伴洽談"
+    ]
+  ],
+  "heading": "穩定供應，\n成就長期信賴",
+  "summary": "嘉林深耕藥品經銷逾 20 年，\n為醫院、診所與藥局提供專業服務。",
+  "about_1": "嘉林藥品成立於 2002 年，總部位於新北三重，在台中與高雄也設有服務據點。",
+  "about_2": "我們代理台灣藥廠與生技公司的產品，供應各地醫院、診所與藥局，也與藥廠合作開發自有學名藥。",
+  "services": [
+    {
+      "art": "stock",
+      "title": "學名藥經銷",
+      "eyebrow": "Distribution",
+      "summary": "嘉林已通過 GDP 運銷認證，協助醫院、診所與藥局採購處方調劑品項、藥膏與針劑。",
+      "unchanged": true
+    },
+    {
+      "art": "nutrition",
+      "title": "保健食品",
+      "eyebrow": "Supplements",
+      "summary": "為藥局及零售通路引進不同成分、劑型與包裝規格的保健食品。",
+      "unchanged": true
+    },
+    {
+      "art": "sachets",
+      "title": "減重食品",
+      "eyebrow": "Weight care",
+      "summary": "提供體重管理相關食品，歡迎洽詢品項與供貨條件。",
+      "unchanged": true
+    },
+    {
+      "art": "lab",
+      "title": "保健藥品代工",
+      "eyebrow": "OEM",
+      "summary": "與符合 PIC/S 規範的藥廠合作，協助品牌規劃配方、劑型與包裝，安排委託生產。",
+      "unchanged": true
+    }
+  ],
+  "regions": [
+    {
+      "region": "北部",
+      "city_zh": "三重",
+      "city_en": "Sanchong HQ",
+      "name_zh": "三重總部",
+      "name_en": "Sanchong HQ"
+    },
+    {
+      "region": "中部",
+      "city_zh": "台中",
+      "city_en": "Taichung",
+      "name_zh": "台中據點",
+      "name_en": "Taichung",
+      "description_zh": "台中及中部地區的採購需求，請透過總部洽詢。",
+      "short_zh": "中部採購請洽三重總部。"
+    },
+    {
+      "region": "南部",
+      "city_zh": "高雄",
+      "city_en": "Kaohsiung",
+      "name_zh": "高雄據點",
+      "name_en": "Kaohsiung",
+      "description_zh": "高雄及南部地區的通路合作，請透過總部洽詢。",
+      "short_zh": "南部通路合作請洽三重總部。"
+    }
+  ]
+}

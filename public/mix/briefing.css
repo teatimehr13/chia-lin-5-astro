@@ -1,0 +1,226 @@
+/* The photograph extends behind the desktop navigation. The menu and the
+   scrolled header keep the shared opaque background. */
+.briefing #mast .logo {width: clamp(170px, 14.15vw, 246px)}
+.briefing #mast .tools [data-search] svg {width: 1.1em; height: 1.1em}
+@media (min-width: 1081px) and (max-width: 1260px) {
+  .briefing #mast .logo {width: 160px}
+}
+@media (max-width: 760px) {
+  .briefing #mast .logo {width: clamp(144px, 40vw, 172px)}
+}
+@media (min-width: 1081px) {
+  .briefing body:not(.scrolled) #mast:not(.mega-open) {
+    background: transparent;
+  }
+  .briefing #mast .rail {
+    padding-inline: 3.35vw;
+    gap: 2.35vw;
+  }
+  .briefing #mast .rail nav {
+    font-size: 16px;
+    gap: clamp(18px, 2.1vw, 44px);
+  }
+  .briefing #mast .tools {
+    gap: .6em;
+    font-size: inherit;
+  }
+  .briefing #mast .tools::before {
+    content: "";
+    height: 1.05em;
+    width: 1px;
+    background: currentColor;
+    opacity: .38;
+    margin-right: .35em;
+  }
+  .briefing #mast .tools :is(button, a) {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font-weight: 600;
+  }
+  .briefing #mast .tools button {font-size: 1.18em}
+  .briefing #mast .tools button:hover {color: var(--marine)}
+  .briefing #mast .tools span {display: none}
+}
+
+.briefing #hero {
+  display: flex;
+  align-items: end;
+  height: clamp(535px, 48.65vw, 92svh);
+  max-height: none;
+  color: #fff;
+  background: #526777;
+}
+.consultation, .consultation::after {
+  position: absolute;
+  inset: 0;
+}
+.consultation {z-index: -1}
+.consultation picture {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.consultation picture[aria-hidden="false"] {opacity: 1}
+/* Fade the incoming photo over the last fully opaque one. */
+@media (prefers-reduced-motion: no-preference) {
+  .consultation picture {transition: opacity 0s 1s}
+  .consultation picture[aria-hidden="false"] {
+    z-index: 1;
+    transition: opacity 1s ease-in-out;
+  }
+}
+.photo-controls {
+  position: absolute;
+  right: 3.35%;
+  bottom: clamp(26px, 3.6vw, 7svh);
+  display: flex;
+  align-items: center;
+}
+.photo-controls button {
+  width: 36px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: white;
+}
+.photo-controls button[aria-pressed]::before {
+  content: "";
+  width: 27px;
+  height: 3px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: .45;
+  box-shadow: 0 1px 3px #0b24334f;
+  transition: opacity .25s;
+}
+.photo-controls button:is([aria-pressed="true"], [aria-pressed]:hover)::before {opacity: 1}
+.photo-controls .photo-toggle {width: 44px}
+.photo-toggle::before {
+  content: "";
+  width: 5px;
+  height: 13px;
+  border-inline: 3px solid;
+}
+.photo-toggle.paused::before {
+  width: 0;
+  height: 0;
+  border: 7px solid transparent;
+  border-left: 11px solid;
+  margin-left: 9px;
+}
+.consultation img {
+  height: 100%;
+  object-position: 59% 44%;
+}
+.consultation::after {
+  z-index: 2;
+  content: "";
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / .88), rgb(255 255 255 / .58) 72px, transparent 165px),
+    linear-gradient(0deg, rgb(4 25 46 / .72), rgb(6 28 48 / .43) var(--briefing-shade, 24%), transparent var(--briefing-clear, 54%)),
+    radial-gradient(ellipse 64% 55% at 14% 90%, rgb(7 27 50 / .35), transparent);
+}
+.briefing-copy {
+  margin: 0 7% clamp(42px, 4.55vw, 9svh);
+  text-shadow: 0 1px 8px rgb(8 28 43 / .16);
+}
+.briefing-copy h1 {
+  font-size: clamp(38px, 3.68vw, 80px);
+  line-height: 1.35;
+  letter-spacing: .055em;
+  font-weight: 700;
+}
+.briefing-copy p {
+  font-size: clamp(17px, 1.38vw, 26px);
+  line-height: 1.7;
+  margin-top: .86em;
+  font-weight: 500;
+  letter-spacing: .04em;
+}
+.briefing-copy p span {display: block}
+@media (prefers-reduced-motion: no-preference) {
+  .briefing-copy {animation: briefing-entry .8s var(--ease) both}
+  @keyframes briefing-entry {
+    from {opacity: 0; transform: translateY(10px)}
+    to {opacity: 1; transform: translateY(0)}
+  }
+}
+@media (max-width: 1080px) {
+  .briefing #hero {margin-top: var(--offset); height: clamp(430px, 62vw, 75svh)}
+  .consultation::after {
+    background: linear-gradient(0deg, rgb(4 25 46 / .8), rgb(6 28 48 / .54) 26%, transparent 56%);
+  }
+  .briefing-copy {margin: 0 6% 38px}
+}
+@media (max-aspect-ratio: 4/5) and (max-width: 1080px), (max-width: 760px) and (orientation: portrait) {
+  .briefing #hero {height: clamp(510px, 70svh, 122vw)}
+  .consultation img {object-position: 50% 22%}
+}
+@media (max-width: 760px) {
+  .briefing #hero {min-height: 390px}
+  .briefing-copy {width: 100%; margin: 0 4% 32px; text-align: center}
+  .briefing-copy h1 {font-size: clamp(26px, 5.8vw, 36px)}
+  .briefing-copy p {font-size: clamp(14px, 3.85vw, 17px); line-height: 1.65; margin-top: .95em}
+}
+@media (max-width: 760px) and (min-height: 536px), (max-width: 600px) and (orientation: portrait) {
+  .briefing #hero:has(.photo-controls:not([hidden])) .briefing-copy {margin-bottom: 56px}
+  .photo-controls {right: 50%; transform: translateX(50%); bottom: 5px}
+  .photo-controls button[aria-pressed] {width: 32px}
+  .photo-controls button[aria-pressed]::before {width: 23px}
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .briefing #hero {height: clamp(460px, max(69svh, min(100vw, 88svh)), 148vw)}
+  .consultation img {object-position: 50% 22%}
+  .briefing-copy h1 {font-size: clamp(28px, 7.45vw, 38px)}
+  .briefing-copy h1 span {display: block}
+  .consultation::after {
+    background: linear-gradient(0deg, rgb(4 25 46 / .82), rgb(5 26 47 / .52) 27%, transparent 56%);
+  }
+}
+@media (max-width: 760px) and (orientation: portrait) and (min-aspect-ratio: 3/5) {
+  .consultation img {object-position: 50% 43%}
+  .consultation [data-scene="park"] img {object-position: 50% 67%}
+  .briefing-copy h1 {font-size: clamp(28px, 6.4vw, 36px)}
+}
+@media (max-width: 760px) and (orientation: landscape) and (min-height: 536px) {
+  .briefing-copy {text-align: left}
+  .briefing-copy h1 {font-size: 4.5vw}
+  .consultation img {object-position: 78% 44%}
+}
+@media (max-height: 535px) and (orientation: landscape) {
+  .briefing #hero {height: max(270px, calc(100svh - var(--offset))); min-height: 0}
+  .briefing-copy {margin: 0 5% 4svh; text-align: left}
+  .briefing-copy h1 {font-size: clamp(21px, 3.6vw, 6.6svh)}
+  .briefing-copy p {font-size: 14px; margin-top: .4em; line-height: 1.5}
+  .briefing-copy p span {display: inline}
+  .consultation img {object-position: 59% 30%}
+  .photo-controls {right: 2%; bottom: calc(4svh + 16px)}
+  .photo-controls button[aria-pressed] {width: 26px}
+  .photo-controls button[aria-pressed]::before {width: 18px}
+}
+@media (max-width: 565px) and (orientation: landscape) {
+  .briefing-copy {width: auto; margin-inline: 4%}
+  .briefing-copy h1 {font-size: min(5vw, 21px)}
+  .briefing-copy p {font-size: min(3.3vw, 14px)}
+  .briefing-copy p span {display: block}
+  .photo-controls {bottom: 4svh}
+  .photo-controls button[aria-pressed] {width: min(4vw, 22px)}
+  .photo-controls button[aria-pressed]::before {width: min(3vw, 16px)}
+  .photo-controls .photo-toggle {width: 8vw}
+}
+
+/* 自訂輪播長度。少量圖片保留核定尺寸，超過一列寬度才壓縮或換行。 */
+.photo-controls[hidden] {display:none}
+@media (max-width: 760px) {
+  .photo-controls:has(button:nth-child(9)) {width:min(95vw, 450px);justify-content:center}
+  .photo-controls:has(button:nth-child(9)) button[aria-pressed] {flex-shrink:1;min-width:0}
+  .photo-controls:has(button:nth-child(9)) button[aria-pressed]::before {max-width:70%}
+}
+.sv-chapters:has(button:nth-child(7)) {flex-wrap:wrap;gap:6px}
+dialog .options:has(#clearList) {flex-wrap:wrap}

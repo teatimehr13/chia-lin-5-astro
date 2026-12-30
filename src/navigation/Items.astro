@@ -1,0 +1,25 @@
+---
+import Icon from '../site/Icon.astro'
+import type { Link } from './menu'
+import Children from './Children.astro'
+interface Props {items:Link[],mobile?:boolean,front:boolean,en:boolean,news:string,inquiry:string}
+const {items,mobile,front,en,news,inquiry}=Astro.props
+---
+{items.map(({label,href,title,target,active,mega,children})=>
+  mega&&!mobile ?
+    <button id="browse" {title} aria-controls="mega" aria-expanded="false" aria-current={active}>{label}<Icon name="chevron-down"/></button>
+  :<>
+    {children.length>0&&!mobile ?
+      <div class="nav-parent">
+        {href!=='#'&&<a {href} {title} {target} rel={target?'noopener noreferrer':undefined} aria-current={active}
+          data-news-link={!front&&href===news?'':undefined} data-inquiry={!front&&href===inquiry?'':undefined}>{label}</a>}
+        <details>
+          <summary aria-label={(en?'Submenu for ':'子選單 · ')+label}>{href==='#'&&label}<Icon name="chevron-down"/></summary>
+          <Children items={children}/>
+        </details>
+      </div>
+    :href==='#' ? <span class="nav-heading">{label}</span>
+    :<a {href} {title} {target} rel={target?'noopener noreferrer':undefined} aria-current={active}
+        data-news-link={!front&&href===news?'':undefined} data-inquiry={!front&&href===inquiry?'':undefined}>{label}</a>}
+    {mobile&&children.length>0&&<Children items={children}/>}
+  </>)}

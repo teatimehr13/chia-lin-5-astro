@@ -1,0 +1,14 @@
+/* wipe：由左往右擦出（遮罩）。適合大標題 */
+.motion-ready [data-motion="wipe"].is-visible {
+  animation: starter-motion-wipe var(--motion-duration, 1.2s) var(--motion-ease, cubic-bezier(0.86, 0, 0.07, 1)) var(--motion-wait) backwards;
+}
+
+@keyframes starter-motion-wipe {
+  from {
+    clip-path: inset(-20% 100% -20% 0);
+  }
+
+  to {
+    clip-path: inset(-20% 0 -20% 0);
+  }
+}

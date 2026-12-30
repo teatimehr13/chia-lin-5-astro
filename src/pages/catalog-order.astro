@@ -1,0 +1,37 @@
+---
+import { collections, type Collection } from '../sorting/rank'
+import OrderEditor from '../sorting/OrderEditor'
+import '../sorting/order.css'
+export const prerender = false
+const headers = { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex', 'X-Frame-Options': 'DENY', 'Vary': 'Cookie' }
+if (!Astro.locals.user?.id || Astro.locals.user.role !== 50)
+  return new Response('請先以管理員身分登入後台。', { status: 403, headers })
+for (const [key, value] of Object.entries(headers)) Astro.response.headers.set(key, value)
+const key = Astro.url.searchParams.get('collection') ?? 'products'
+const name = (Object.hasOwn(collections, key) ? key : 'products') as Collection
+---
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <link rel="icon" href="data:," />
+    <title>{collections[name]}排序 · 嘉林藥品</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <a href={'/_emdash/admin/content/' + name}>← 返回{collections[name]}管理</a>
+        <h1>排序管理</h1>
+        <nav aria-label="排序項目">
+          {Object.entries(collections).map(([key, title]) => (
+            <a href={'/catalog-order/?collection=' + key} aria-current={key === name ? 'page' : undefined}>{title}</a>
+          ))}
+        </nav>
+      </header>
+      <OrderEditor client:load name={name} />
+      <noscript>請啟用 JavaScript 操作排序。</noscript>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+---
+import Layout from './Layout.astro';
+import Search from './Search.astro';
+import { language, localPath } from '../catalog/model';
+import { labels } from '../catalog/labels';
+const lang = language(Astro.url);
+const ui = labels(lang);
+---
+<Layout {lang} title={ui.list + ' | ' + ui.brand} path="/" hasEnglish>
+  <section class="intro">
+    <h1>{ui.list}</h1>
+    <Search {lang} />
+    <a href={localPath(lang, '/products/')}>{ui.open}</a>
+  </section>
+</Layout>
