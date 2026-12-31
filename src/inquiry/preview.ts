@@ -1,4 +1,4 @@
-// 預覽 API 只收已同意的選品資料。姓名、電話、郵件及留言留在表單所在的分頁。
+// 預覽 API 只收選品資料。姓名、電話、郵件及留言留在表單所在的分頁。
 type Language = 'zh' | 'en'
 type Identity = { code: string; productId: string; selectionVersion: string; wpId: number }
 type Product = Identity & { title: string; spec: string; photo?: string }
@@ -76,9 +76,9 @@ export async function preview(request: Request, read: ReadCatalogue) {
   let body
   try { body = await readInput(request) } catch { return fail(400) }
   if (body === undefined) return fail(413)
-  if (!object(body) || url.search || Object.keys(body).length !== 5) return fail(400)
+  if (!object(body) || url.search || Object.keys(body).length !== ('consent' in body ? 5 : 4)) return fail(400)
   // local 是 UI 與 API 共用的預覽識別字，權限界線是 loopback、同源與公開資料。
-  if (body.nonce !== 'local' || body.consent !== true || body.website !== '') return fail(403)
+  if (body.nonce !== 'local' || ('consent' in body && body.consent !== true) || body.website !== '') return fail(403)
   const { lang, items } = body
   if ((lang !== 'zh' && lang !== 'en') || !validItems(items)) return fail(400)
   const data = await checkSelection(lang,items,read)

@@ -44,7 +44,9 @@ const updates={
   nav:{previous:'album',folder:'real-O684Fy',id:'cloud-e6a0ae',digest:'01e27848672607887712ae0c3f504a02442cf9a3007741ab2fc444a25b74e86f'}
 }
 const release=mode.split('-')[0]
-const concise=release==='concise'
+const automatic=release==='automatic'
+const submitLabel=automatic||release==='submit'
+const concise=submitLabel||release==='concise'
 const turnstile=concise||release==='turnstile'
 const spinner=turnstile||release==='spinner'
 const complete=spinner||release==='complete'
@@ -66,6 +68,10 @@ if(delivery){
   updates.turnstile={previous:'spinner',folder:'real-QzyhxZ',id:'cloud-9BARoZ',digest:'ce6c7475c2e35306611ae2a06c9e4d0415c79405dabfedcaacea5508794acad7'}
   actions.push('concise-deploy','concise-reopen','concise-verify')
   updates.concise={previous:'turnstile',folder:'real-WTrGsE',id:'cloud-DgaM6D',digest:'a14c812f438e1a7143f63dde497d46f264b689df68d311ecf819dbfa916089f0'}
+  actions.push('submit-deploy','submit-reopen','submit-verify')
+  updates.submit={previous:'concise',folder:'real-ukrONK',id:'cloud-VhdEL6',digest:'17d7c19fc105644fa12df04a1dae2ec0a5752fdaef960901051051987c7fe796'}
+  actions.push('automatic-deploy','automatic-reopen','automatic-verify')
+  updates.automatic={previous:'submit',folder:'real-ya2wyQ',id:'cloud-Dykg3U',digest:'bdbd0c4327d0ece934d806cbe658a5ee8aa10ea48fe7799f4e0551796707a174'}
 }
 const update=updates[release]
 // Permit only an exact redirect stub. An arbitrary 302 HTML document is a failure.
@@ -429,6 +435,8 @@ async function execute(){
           if(spinner)expect(!deployed.includes('iq-omit')&&!deployed.includes('本次不附詢價清單')&&!deployed.includes('Send without my product list'),'inquiry list opt-out removed')
           if(turnstile)expect(widgetBound&&[...widgetKeys,'data-access','iq-challenge','challenges.cloudflare.com/turnstile/v0/siteverify'].every(k=>deployed.includes(k)),'shared verification module')
           if(concise)expect(!/勾選後由 Cloudflare|LINE 通知只顯示遮罩姓名|Turnstile checks for spam|A LINE alert includes/.test(deployed),'extra form copy removed')
+          if(submitLabel)expect(deployed.includes('送出表單')&&deployed.includes('Submit form'),'submit label')
+          if(automatic)expect(deployed.includes('iq-privacy')&&!deployed.includes('iq-consent'),'privacy notice without checkbox')
           expect(active===await currentDeploy(),'same live deployment')
           record('live inquiry module and provider URLs')
         }

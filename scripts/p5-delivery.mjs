@@ -12,7 +12,9 @@ import {localBrowser} from './browser.mjs'
 import {databaseFile} from './d1-install.mjs'
 import {DatabaseSync,backup} from 'node:sqlite'
 import {generateKeyPair,exportJWK,SignJWT} from 'jose'
-const concise=process.argv[2]==='private-concise'
+const automatic=process.argv[2]==='private-automatic'
+const submitLabel=automatic||process.argv[2]==='private-submit'
+const concise=submitLabel||process.argv[2]==='private-concise'
 const turnstile=concise||process.argv[2]==='private-turnstile'
 const spinner=turnstile||process.argv[2]==='private-spinner'
 const complete=spinner||process.argv[2]==='private-complete'
@@ -144,7 +146,8 @@ try {
   assert.equal(raw.status,200)
   const bytes=(await raw.arrayBuffer()).byteLength
   step('live catalogue with private local media',{code,bytes})
-  const body={contact,website:'',kind:'products',lang:'zh',token:'test-token',consent:true,items:[{productId,wpId,code,selectionVersion,qty:3}]}
+  const autoWidget=automatic||indexing
+  const body={contact,website:'',kind:'products',lang:'zh',token:'test-token',...(autoWidget?{}:{consent:true}),items:[{productId,wpId,code,selectionVersion,qty:3}]}
   const deliver=async(data,expected)=>{
     const r=await post('/api/inquiry-send/',data)
     const response=await r.json()
@@ -200,7 +203,7 @@ try {
     const request=route.request(),url=new URL(request.url())
     if(url.href==='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'){
       widget++
-      return route.fulfill({contentType:'text/javascript',body:"window.turnstile={render(el,opts){this.opts=opts;opts.callback('test-token');return 'test'},remove(){this.opts=null},reset(){this.opts.callback('test-token')}}"})
+      return route.fulfill({contentType:'text/javascript',body:"window.turnstile={render(el,opts){el.style.height='65px';this.opts=opts;opts.callback('test-token');return 'test'},remove(){this.opts=null},reset(){this.opts.callback('test-token')}}"})
     }
     if(url.origin!==origin)return route.abort()
     const name='workers/default/assets'+url.pathname
@@ -238,6 +241,16 @@ try {
         console.log(width,path,result)
         assert.ok(result.art&&result.full)
         assert.equal(result.label,path.startsWith('/en/')?'Continue to inquiry':'前往詢價')
+        if(submitLabel&&(path==='/contact/'||path==='/en/contact-us/')){
+          const submit=page.locator('#request [type=submit]:enabled')
+          await submit.waitFor()
+          assert.equal(await submit.textContent(),path==='/contact/'?'送出表單':'Submit form')
+          assert.equal(await submit.locator('i,svg').count(),0)
+          assert.equal(await page.locator('#iq-challenge').isVisible(),automatic)
+          const gap=await submit.evaluate((el,target)=>el.getBoundingClientRect().top-document.querySelector(target).getBoundingClientRect().bottom,automatic?'#iq-challenge':'.iq-consent')
+          assert.ok(Math.abs(gap-24)<1,'button gap '+gap)
+          if(path==='/contact/')await page.locator('.iq-end').screenshot({path:join(root,'.local','submit-'+width+'.png')})
+        }
         if(path==='/products/'||path==='/contact/'||path==='/news/'){
           await page.screenshot({path:join(root,'.local','styles-'+width+'-'+path.split('/')[1]+'.png'),
             clip:{x:0,y:0,width,height:width>500?365:280},animations:'disabled'})
@@ -252,9 +265,10 @@ try {
   }
   await page.setViewportSize({width:390,height:844})
   async function checkForm(){
-    assert.equal(await page.locator('#iq-consent').count(),1)
+    assert.equal(await page.locator('#iq-consent').count(),automatic?0:1)
+    if(automatic)assert.ok(await page.locator('.iq-privacy a').isVisible())
     assert.equal(await page.locator('#iq-challenge[data-key]').count(),1)
-    assert.equal(await page.locator('.iq-end > p:visible:not(.iq-consent)').count(),0)
+    assert.equal(await page.locator('.iq-end > p:visible:not(.iq-consent,.iq-privacy)').count(),0)
   }
   async function checkConfirmation(en){
     const result=page.locator('#iq-complete')
@@ -278,9 +292,23 @@ try {
   assert.equal(await page.locator('#request').getAttribute('data-mode'),'live')
   const button=page.locator('#request [type=submit]:enabled')
   await button.waitFor()
-  assert.equal(widget,0)
+  assert.equal(widget,autoWidget?(styles?5:1):0)
+  if(autoWidget){
+    await page.evaluate(()=>window.turnstile.opts['expired-callback']())
+    assert.ok(await page.locator('#request [type=submit]').isDisabled())
+    await page.evaluate(()=>document.querySelector('#request').requestSubmit())
+    assert.deepEqual(statuses,[])
+    await page.evaluate(()=>window.turnstile.opts.callback('test-token'))
+    await button.waitFor()
+  }
   for(const [name,value] of Object.entries({...contact,email:'browser@example.invalid'}))await page.locator('#request [name="'+name+'"]').fill(value)
-  await page.locator('#iq-consent').check()
+  if(!autoWidget)await page.locator('#iq-consent').check()
+  if(submitLabel){
+    await button.waitFor()
+    assert.equal(await button.textContent(),'送出詢價')
+    assert.equal(await page.locator('#iq-challenge').evaluate(el=>el.hidden),false)
+    assert.equal(widget,automatic?5:1)
+  }
   if(complete){
     const send=page.locator('#request [type=submit]')
     const before=await send.boundingBox()
@@ -293,6 +321,7 @@ try {
       const request=page.waitForRequest(origin+'/api/inquiry-send/')
       await button.click()
       const payload=(await request).postDataJSON()
+      if(automatic)assert.ok(!('consent' in payload))
       if(spinner){
         assert.equal(payload.kind,'products')
         assert.deepEqual(payload.items,body.items)
@@ -327,7 +356,7 @@ try {
     assert.doesNotMatch(await page.locator('#request').innerText(),/私有站會實際寄送|CL-\d{8}-/)
   }
   assert.deepEqual(statuses,[200])
-  assert.equal(widget,access&&!turnstile?0:1)
+  assert.equal(widget,automatic?5:access&&!turnstile?0:1)
   assert.equal(await page.locator('#iq-note').inputValue(),'')
   assert.equal(received.line.length,3)
   if(confirmation||indexing){
@@ -337,10 +366,11 @@ try {
     if(concise)await checkForm()
     assert.doesNotMatch(await page.locator('#request').innerText(),/Private site\. Submitting/)
     for(const [name,value] of Object.entries({...contact,email:'browser@example.invalid'}))await page.locator('#request [name="'+name+'"]').fill(value)
-    await page.locator('#iq-consent').check()
+    if(!autoWidget)await page.locator('#iq-consent').check()
     const sent=page.waitForRequest(origin+'/api/inquiry-send/')
     await button.click()
     const payload=(await sent).postDataJSON()
+    if(autoWidget)assert.ok(!('consent' in payload))
     assert.equal(payload.kind,'contact')
     assert.deepEqual(payload.items,[])
     if(complete||indexing)await checkConfirmation(true)
@@ -351,7 +381,7 @@ try {
     step('Exact bilingual success messages without receipt, provider references retained')
   }
   assert.deepEqual(report.errors,[])
-  step('Chromium on isolated HTTPS, consent → verification → live POST → receipt',{version:browser.version(),statuses,widget,verify:received.verify})
+  step('Chromium on isolated HTTPS, verification → live POST → receipt',{version:browser.version(),statuses,widget,verify:received.verify})
   const n=()=>db.prepare('SELECT COUNT(*) n FROM chia_inquiry').first('n')
   assert.equal(await n(),confirmation||indexing?4:3)
   await db.prepare('UPDATE chia_inquiry SET expires=0 WHERE receipt GLOB ?').bind(receipt+':*').run()

@@ -41,7 +41,7 @@ pass('Fail closed for every missing setting, non-production, mock on public host
 const product={code:'QA-1',selectionVersion:'a'.repeat(32),productId:'A1',wpId:21,title:'同名測試',spec:'測試包'}
 const selection={code:'QA-1',productId:'A1',wpId:21,selectionVersion:product.selectionVersion,qty:2}
 const contact={company:'Co',name:'Sample',email:'test@example.invalid',phone:'（０２） ００００－００００ # ３',message:'mock-only\n<content>'}
-const body={kind:'products',lang:'en',token:'verification',website:'',consent:true,contact,items:[selection]}
+const body={kind:'products',lang:'en',token:'verification',website:'',contact,items:[selection]}
 const headers={origin,'Content-Type':'application/json','CF-Connecting-IP':'192.0.2.20','Sec-Fetch-Site':'same-origin'}
 const good={success:true,action:'inquiry',hostname:new URL(origin).hostname}
 const read=async lang=>({lang,items:[lang==='en'?{...product,title:'Example',spec:'Package'}:product]})

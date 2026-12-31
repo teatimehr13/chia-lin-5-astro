@@ -33,7 +33,7 @@ const link = (...codes) => '?'+new URLSearchParams({
   item_versions: codes.map(code=>find('zh',code).selectionVersion).join(',')
 })
 const pair = [select('zh', '81', 7), select('zh', '230')]
-const payload = { nonce: 'local', consent: true, website: '', lang: 'zh', items: pair }
+const payload = { nonce: 'local', website: '', lang: 'zh', items: pair }
 const headers = { origin, 'content-type': 'application/json', 'sec-fetch-site': 'same-origin' }
 const submit = (changes = {}, options = {}, source = read) => preview(new Request(origin + '/api/inquiry/', {
   method: 'POST', headers, body: JSON.stringify({ ...payload, ...changes }), ...options
@@ -68,7 +68,8 @@ test('全量型錄的十三組同名產品在 LINE 前六十字和郵件均保�
   }
 })
 
-test('缺漏同意、陷阱欄位、非同源及非本機請求受拒，聯絡資料不可夾帶至預覽 API', async () => {
+test('預覽免勾選，拒絕舊版明確不同意、陷阱欄位、非同源、非本機及夾帶聯絡資料的請求', async () => {
+  assert.equal((await submit({ consent: true })).status, 200)
   for (const changes of [{ consent: false }, { website: 'bot' }, { nonce: 'invalid' }]) {
     assert.equal((await submit(changes)).status, 403)
   }

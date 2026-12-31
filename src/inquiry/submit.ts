@@ -117,9 +117,12 @@ export async function submit(request:Request, config:Config|null, db:D1Database,
   let body
   try { body=await readInput(request,maxBytes) } catch { return reply(400,'invalid') }
   if (body===undefined) return reply(413,'size')
-  if (!body || typeof body!=='object' || Array.isArray(body) || Object.keys(body).length!==7) return reply(400,'invalid')
-  const {kind,lang,items,contact,consent,website,token}=body as Record<string,unknown>
-  if (consent!==true || website!=='' || typeof token!=='string' || !token || token.length>2048) return reply(403,'verify')
+  if (!body || typeof body!=='object' || Array.isArray(body)) return reply(400,'invalid')
+  // Older open tabs can still submit the previous form. Never infer a checked box.
+  if ('consent' in body && body.consent!==true) return reply(403,'verify')
+  if (Object.keys(body).length!==('consent' in body?7:6)) return reply(400,'invalid')
+  const {kind,lang,items,contact,website,token}=body as Record<string,unknown>
+  if (website!=='' || typeof token!=='string' || !token || token.length>2048) return reply(403,'verify')
   const person=contactFields(contact)
   if (!person || (lang!=='zh' && lang!=='en') || !validItems(items) ||
     kind!==(items.length?'products':'contact')) return reply(400,'invalid')

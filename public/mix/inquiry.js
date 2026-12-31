@@ -28,7 +28,7 @@ const inquiryView = (() => {
   let token = ''
   function updatePurpose(products) {
     submit.querySelector('span').textContent = live
-      ? products ? t('送出詢價','Send inquiry') : t('送出留言','Send message')
+      ? products ? t('送出詢價','Send inquiry') : t('送出表單','Submit form')
       : products ? t('預覽詢價', 'Preview inquiry') : t('預覽留言', 'Preview message')
     field('message').placeholder = products
       ? t('請說明您需要的規格或詢價需求。','Tell us which specifications or quantities you need.')
@@ -37,7 +37,7 @@ const inquiryView = (() => {
 
   function actions() {
     const busy = !ready || sending || Boolean(pending) || form.dataset.mode === 'closed'
-    submit.disabled = busy || (live && field('consent').checked && !token)
+    submit.disabled = busy || (live && !token)
     if (live && sending) {
       submit.setAttribute('aria-busy', 'true')
       submit.setAttribute('aria-label', t('送出中', 'Sending'))
@@ -48,15 +48,15 @@ const inquiryView = (() => {
     if (simulate) simulate.disabled = busy
   }
 
-  // Load the official widget only after consent and only on the configured HTTPS site.
+  // Only the live contact page has a configured widget.
   if (live && challenge) {
     const problem = () => {
       token = ''
       actions()
-      feedback(t('驗證無法完成，請重新勾選同意或改用電話。', 'Verification unavailable. Check the consent box again or call us.'), true)
+      feedback(t('驗證無法完成，請重新整理頁面。', 'Verification unavailable. Please reload the page.'), true)
     }
     function renderChallenge() {
-      if (!field('consent').checked || widget != null) return
+      if (widget != null) return
       challenge.hidden = false
       widget = window.turnstile.render(challenge, {
         sitekey: challenge.dataset.key, action: 'inquiry', size: challenge.clientWidth < 300 ? 'compact' : 'flexible',
@@ -65,20 +65,14 @@ const inquiryView = (() => {
         'error-callback': problem
       })
     }
-    field('consent').addEventListener('change', () => {
-      token = ''
-      if (widget != null) window.turnstile.remove(widget)
-      widget = undefined
-      challenge.hidden = true
-      actions()
-      if (!field('consent').checked) return
-      if (window.turnstile) return renderChallenge()
+    if (window.turnstile) renderChallenge()
+    else {
       const script = document.createElement('script')
       script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
       script.onload = renderChallenge
       script.onerror = problem
       document.head.append(script)
-    })
+    }
   }
 
   function resetPreview() {
@@ -229,8 +223,7 @@ const inquiryView = (() => {
     name: t('請填寫姓名。', 'Please fill in this field.'),
     phone: t('請填寫有效的聯絡電話，可加區碼或分機。', 'Please enter a valid phone number. An extension is optional.'),
     email: t('請填寫有效的電子信箱。', 'Please enter a valid email, e.g. name@example.com.'),
-    message: t('請填寫留言及問題。', 'Please fill in this field.'),
-    consent: t('請先同意資料使用說明。', 'Please agree to the use of your information.')
+    message: t('請填寫留言及問題。', 'Please fill in this field.')
   }
   function invalid(input) {
     const value = input.value.normalize('NFKC').trim()
@@ -252,7 +245,7 @@ const inquiryView = (() => {
     processForm(live)
   }
   async function processForm(send) {
-    if (!ready || sending || pending || form.dataset.mode === 'closed') return
+    if (!ready || sending || pending || form.dataset.mode === 'closed' || (live && !token)) return
     resetPreview()
     rows.querySelectorAll('input').forEach(setQuantity)
     inquiryList.save()
@@ -289,7 +282,7 @@ const inquiryView = (() => {
       const res = await fetch(ChiaWP.preview.url, {
         method: 'POST', mode: 'same-origin', redirect: 'error', credentials: 'omit', referrerPolicy: 'origin',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nonce: ChiaWP.preview.nonce, lang: ChiaWP.catalog.lang, consent: field('consent').checked, website: '', items: lines }),
+        body: JSON.stringify({ nonce: ChiaWP.preview.nonce, lang: ChiaWP.catalog.lang, website: '', items: lines }),
         signal: AbortSignal.any([task.signal, AbortSignal.timeout(15000)])
       })
       const result = await res.json()
@@ -356,7 +349,7 @@ const inquiryView = (() => {
         method: 'POST', mode: 'same-origin', redirect: 'error', credentials: form.dataset.access === 'required' ? 'same-origin' : 'omit', referrerPolicy: 'origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ kind: lines.length ? 'products' : 'contact', lang: ChiaWP.catalog.lang, items: lines,
-          website: field('website').value, consent: field('consent').checked, contact, token: live ? token : 'local-test' }),
+          website: field('website').value, contact, token: live ? token : 'local-test' }),
         signal: AbortSignal.any([task.signal, AbortSignal.timeout(25000)])
       })
       const result = await res.json()
@@ -369,7 +362,6 @@ const inquiryView = (() => {
             refreshPicks()
           }
           renderItems()
-          field('consent').dispatchEvent(new Event('change'))
           showConfirmation()
         } else feedback(prefix + t('模擬受理成功。', 'Simulation successful.') + ref)
       } else feedback(prefix + (messages[result.code] || uncertain) + ref, true)
@@ -381,7 +373,8 @@ const inquiryView = (() => {
       controls.forEach(el => el.disabled = false)
       if (live && widget != null) {
         token = ''
-        window.turnstile.reset(widget)
+        if (form.hidden) window.turnstile.remove(widget)
+        else window.turnstile.reset(widget)
       }
       actions()
       if (!form.hidden && !status.hidden) status.scrollIntoView({ block: 'nearest' })

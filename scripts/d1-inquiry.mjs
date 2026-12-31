@@ -77,7 +77,7 @@ try {
       if(url.pathname==='/api/inquiry/'&&request.method()==='POST'){
         const payload=request.postDataJSON()
         const keys=obj=>Object.keys(obj).sort().join(',')
-        if(keys(payload)==='consent,items,lang,nonce,website'&&payload.website===''&&payload.nonce==='local'&&payload.consent&&
+        if(keys(payload)==='items,lang,nonce,website'&&payload.website===''&&payload.nonce==='local'&&
            payload.items.every(row=>keys(row)==='code,productId,qty,selectionVersion,wpId')){
           report.posts.push({lang:payload.lang,items:payload.items})
           return route.continue()
@@ -97,7 +97,7 @@ try {
   const fill=async()=>{
     for(const [name,value] of Object.entries({name:'Test',phone:'00000000',email:'test@example.invalid',message:'Local test'}))
       await page.locator('#request [name="'+name+'"]').fill(value)
-    await page.locator('#iq-consent').check()
+    assert.equal(await page.locator('#iq-consent').count(),0)
   }
   const expectBlocked=async (label,remaining=0)=>{
     assert.equal(await rows.count(),remaining)

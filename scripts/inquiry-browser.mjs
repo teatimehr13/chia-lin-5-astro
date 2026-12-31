@@ -39,8 +39,8 @@ await context.route('**/*', async route=>{
     }
   else if (request.method()==='POST' && url.href===origin+'/api/inquiry/') {
     const payload = request.postDataJSON()
-    if (exact(payload,'consent|items|lang|nonce|website') && payload.website==='' &&
-        payload.nonce==='local' && payload.consent===true && ['zh','en'].includes(payload.lang) &&
+    if (exact(payload,'items|lang|nonce|website') && payload.website==='' &&
+        payload.nonce==='local' && ['zh','en'].includes(payload.lang) &&
         payload.items.every(item => exact(item,'code|productId|qty|selectionVersion|wpId') && /^\d+$/.test(item.code)
           && /^[a-z0-9]{26}$/i.test(item.productId) && /^[0-9a-f]{32}$/.test(item.selectionVersion))) {
       net.verification++
@@ -115,7 +115,7 @@ async function switchLanguage(destination) {
 async function validContact() {
   for (const [key,value] of Object.entries({name:'LOCAL QA',phone:'00000000',email:'test@example.invalid',message:'Local only'}))
     await input(key).fill(value)
-  await input('consent').check()
+  assert.equal(await input('consent').count(),0)
 }
 async function checkPairs() {
   start('十三組同名商品的雙語通知逐列核對')
@@ -166,9 +166,6 @@ async function verifyForm(lang) {
   await submit()
   assert.equal(await page.evaluate(()=>document.activeElement.name),'message')
   await input('message').fill('<em>QA</em> & 0123456789'.repeat(4))
-  await submit()
-  assert.equal(await page.evaluate(()=>document.activeElement.name),'consent')
-  await input('consent').check()
   await input('website').evaluate(el=>el.value='bot')
   await submit()
   assert.equal(await el('#iq-status.invalid').count(),1)

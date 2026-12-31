@@ -55,7 +55,7 @@ try {
   }
   async function fill(){
     for(const [key,value] of Object.entries({name:'QA mock-only',phone:'00000000',email:'mock-only@example.invalid',message:'Test in local lab only'})) await field(key).fill(value)
-    await field('consent').check()
+    assert.equal(await field('consent').count(),0)
   }
   async function capture(name){
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
@@ -143,7 +143,7 @@ try {
   const send=ui.locator('#request [type=submit]')
   await ui.locator('#request [type=submit]:enabled').waitFor()
   for(const [key,value] of Object.entries(contact)) await ui.locator('#request [name="'+key+'"]').fill(value)
-  await ui.locator('#iq-consent').check()
+  assert.equal(await ui.locator('#iq-consent').count(),0)
   assert.equal(await ui.locator('#iq-challenge').getAttribute('data-size'),'compact')
   await send.click()
   await ui.locator('#iq-status.invalid').waitFor()
@@ -153,7 +153,6 @@ try {
   assert.equal(await ui.locator('#iq-complete h1').innerText(),'表單已送出。')
   assert.equal(await ui.locator('#iq-complete p').innerText(),'感謝您的來信，我們會盡快與您聯繫。')
   assert.equal(await ui.locator('#iq-note').inputValue(),'')
-  assert.equal(await ui.locator('#iq-consent').isChecked(),false)
   assert.deepEqual(tokens,['first-test','second-test'])
   pass('Browser fixture only, live form compact widget, fresh token retry and clearing after accepted response')
   assert.equal(evidence.external,0)

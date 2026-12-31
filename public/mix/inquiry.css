@@ -271,12 +271,9 @@ body:has(#iq-complete) #footer {border-top:1px solid var(--rule)}
 #iq-clear:hover,#iq-unavailable button:hover,.iq-description:hover {color:var(--marine);text-decoration:underline;text-underline-offset:4px}
 #iq-unavailable {font-size:var(--type-note);color:var(--iq-required);overflow-wrap:anywhere}
 #iq-unavailable button {text-decoration:underline;text-underline-offset:4px}
-#request .iq-consent {display:flex;align-items:flex-start;gap:10px;text-align:left}
-#request #iq-consent {flex:none;width:17px;height:17px;padding:0;margin:.2em 0 0;cursor:pointer;accent-color:var(--marine)}
-#iq-consent:focus-visible {outline:2px solid var(--marine);outline-offset:3px}
-#request #iq-consent[aria-invalid=true] {outline:2px solid var(--iq-required);outline-offset:2px}
-.iq-consent label {cursor:pointer}
-.iq-consent a {white-space:nowrap}
+#request .iq-privacy {text-align:left}
+.iq-privacy a {white-space:nowrap}
+#request .iq-end [type=submit] {margin-top:10px}
 #request .primary:disabled {opacity:.6;cursor:wait}
 #request .primary[aria-busy=true] {position:relative;opacity:1;background:var(--marine)}
 #request .primary[aria-busy=true] > * {visibility:hidden}
