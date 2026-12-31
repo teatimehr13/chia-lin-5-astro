@@ -349,8 +349,6 @@ const inquiryView = (() => {
       const result = await res.json()
       const ref = /^CL-\d{8}-\d{3,}$/.test(result.receipt) ? t(' 編號 ', ' Reference ') + result.receipt : ''
       if (res.ok && result.success === true && result.code === 'accepted' && result.mock === !live && ref) {
-        const accepted = live ? t('郵件服務已受理，請保留編號，無須重送。', 'Email accepted for processing. Keep this reference. No need to resend.')
-          : t('模擬受理成功。', 'Simulation successful.')
         if (live) {
           form.reset()
           if (lines.length) {
@@ -360,7 +358,8 @@ const inquiryView = (() => {
           renderItems()
           field('consent').dispatchEvent(new Event('change'))
         }
-        feedback(prefix + accepted + ref)
+        feedback(live ? t('表單已送出。', 'Form submitted.')
+          : prefix + t('模擬受理成功。', 'Simulation successful.') + ref)
       } else feedback(prefix + (messages[result.code] || uncertain) + ref, true)
     } catch {
       feedback(prefix + uncertain, true)

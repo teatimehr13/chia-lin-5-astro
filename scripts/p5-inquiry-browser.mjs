@@ -149,7 +149,7 @@ try {
   await ui.locator('#iq-status.invalid').waitFor()
   assert.equal(await ui.locator('#iq-note').inputValue(),contact.message)
   await send.click()
-  await ui.waitForFunction(()=>document.querySelector('#iq-status').textContent.includes('郵件服務已受理'))
+  await ui.waitForFunction(()=>document.querySelector('#iq-status').textContent==='表單已送出。')
   assert.equal(await ui.locator('#iq-note').inputValue(),'')
   assert.equal(await ui.locator('#iq-consent').isChecked(),false)
   assert.deepEqual(tokens,['first-test','second-test'])

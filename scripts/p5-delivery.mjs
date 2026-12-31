@@ -12,10 +12,11 @@ import {localBrowser} from './browser.mjs'
 import {databaseFile} from './d1-install.mjs'
 import {DatabaseSync,backup} from 'node:sqlite'
 import {generateKeyPair,exportJWK,SignJWT} from 'jose'
-const styles=process.argv[2]==='private-styles'
+const confirmation=process.argv[2]==='private-confirmation'
+const styles=confirmation||process.argv[2]==='private-styles'
 const access=styles||process.argv[2]==='private-inquiry'
-const location=access?join(root,'.local',styles?'real-we7KWQ':'real-ZI2qto','chia-lin-5-astro'):root
-const id=styles?'cloud-Nkk1xf':access?'cloud-5Jr4uG':process.argv[2]
+const location=access?join(root,'.local',confirmation?'real-dcYPoO':styles?'real-we7KWQ':'real-ZI2qto','chia-lin-5-astro'):root
+const id=confirmation?'cloud-7dj9Ap':styles?'cloud-Nkk1xf':access?'cloud-5Jr4uG':process.argv[2]
 assert.equal(basename(root),'chia-lin-5-astro')
 assert.match(id,/^cloud-[a-zA-Z0-9]{6}$/)
 const base=join(location,'.local',id)
@@ -244,21 +245,40 @@ try {
   for(const [name,value] of Object.entries({...contact,email:'browser@example.invalid'}))await page.locator('#request [name="'+name+'"]').fill(value)
   await page.locator('#iq-consent').check()
   await button.click()
-  await page.waitForFunction(()=>document.querySelector('#iq-status').textContent.includes('郵件服務已受理'))
+  if(access&&!confirmation){
+    await page.waitForFunction(()=>document.querySelector('#iq-status').textContent.includes('郵件服務已受理'))
+  }else{
+    await page.waitForFunction(()=>document.querySelector('#iq-status').textContent==='表單已送出。')
+    assert.doesNotMatch(await page.locator('#request').innerText(),/私有站會實際寄送|CL-\d{8}-/)
+  }
   assert.deepEqual(statuses,[200])
   assert.equal(widget,access?0:1)
   assert.equal(await page.locator('#iq-note').inputValue(),'')
   assert.equal(received.line.length,3)
+  if(confirmation){
+    const first=received.email.at(-1)
+    assert.equal(received.line.at(-1),first)
+    await page.goto(origin+'/en/contact-us/')
+    assert.doesNotMatch(await page.locator('#request').innerText(),/Private site\. Submitting/)
+    for(const [name,value] of Object.entries({...contact,email:'browser@example.invalid'}))await page.locator('#request [name="'+name+'"]').fill(value)
+    await page.locator('#iq-consent').check()
+    await button.click()
+    await page.waitForFunction(()=>document.querySelector('#iq-status').textContent==='Form submitted.')
+    assert.notEqual(first,received.email.at(-1))
+    assert.equal(received.email.at(-1),received.line.at(-1))
+    assert.equal(received.line.length,4)
+    step('Exact bilingual success messages without receipt, provider references retained')
+  }
   assert.deepEqual(report.errors,[])
   step('Chromium on isolated HTTPS, consent → verification → live POST → receipt',{version:browser.version(),statuses,widget,verify:received.verify})
   const n=()=>db.prepare('SELECT COUNT(*) n FROM chia_inquiry').first('n')
-  assert.equal(await n(),3)
+  assert.equal(await n(),confirmation?4:3)
   await db.prepare('UPDATE chia_inquiry SET expires=0 WHERE receipt GLOB ?').bind(receipt+':*').run()
   await db.prepare("WITH RECURSIVE cnt(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM cnt WHERE i<101) INSERT INTO chia_inquiry (fingerprint,receipt,expires,lease) SELECT 'old'||i,'expired'||i,-i,0 FROM cnt").run()
   const newer=await deliver(body,200)
   assert.ok(newer&&newer!==receipt)
   assert.equal(received.email.at(-1),newer)
-  assert.equal(await n(),4)
+  assert.equal(await n(),confirmation?5:4)
   step('D1 expiry backlog rotates old receipt inside the same statement',{older:101,remaining:1})
   await db.prepare('UPDATE chia_inquiry SET expires=0 WHERE receipt GLOB ?').bind(newer+':*').run()
   if(!access){

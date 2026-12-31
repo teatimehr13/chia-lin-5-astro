@@ -67,7 +67,6 @@ const mock = mode==='mock'
             <input id="iq-consent" type="checkbox" name="consent" required />
             <span><label for="iq-consent">{en ? 'I agree to the use of my details to process and reply to this inquiry.' : '我同意填寫資料僅供處理及回覆本次詢價或聯絡使用。'}</label> <a href={urls.privacy} target="_blank" rel="noopener noreferrer">{en ? 'Privacy Policy' : '隱私權政策'}</a> <b>*</b></span>
           </p>
-          {config?.access && <p>{en ? 'Private site. Submitting sends an email and a LINE alert to the site operator. Use test details only.' : '私有站會實際寄送 Email 和 LINE 通知給網站管理者，請只填測試資料。'}</p>}
           {live && !config?.access && <>
             <p>{en ? 'Please omit medical and other sensitive details. Cloudflare Turnstile checks for spam. Brevo forwards this form to our team by email.' : '請勿填寫病歷或敏感資料。勾選後由 Cloudflare Turnstile 驗證，送出時由 Brevo 將表單轉寄本公司。'}</p>
             <div id="iq-challenge" data-key={config?.site} hidden></div>

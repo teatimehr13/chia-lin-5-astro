@@ -44,13 +44,16 @@ const updates={
   nav:{previous:'album',folder:'real-O684Fy',id:'cloud-e6a0ae',digest:'01e27848672607887712ae0c3f504a02442cf9a3007741ab2fc444a25b74e86f'}
 }
 const release=mode.split('-')[0]
-const styles=release==='styles'
+const confirmation=release==='confirmation'
+const styles=confirmation||release==='styles'
 const delivery=release==='inquiry'||styles
 if(delivery){
   actions.push('inquiry-review','inquiry-deploy','inquiry-reopen','inquiry-verify','inquiry-resume')
   updates.inquiry={previous:'contacthero',folder:'real-ZI2qto',id:'cloud-5Jr4uG',digest:'61a75210fd7324f73ff198fcea7db4e037564be7b9d442549502f1f01df6a988'}
   actions.push('styles-deploy','styles-reopen','styles-verify')
   updates.styles={previous:'inquiry',folder:'real-we7KWQ',id:'cloud-Nkk1xf',digest:'596fea54de89ce14202d6a70da970dce9dc3a14380f92ed258098db53d661bbe'}
+  actions.push('confirmation-deploy','confirmation-reopen','confirmation-verify')
+  updates.confirmation={previous:'styles',folder:'real-dcYPoO',id:'cloud-7dj9Ap',digest:'f1f55f770ef8200604738b5132196553b25233ca881e929feeb0a12820620827'}
 }
 const update=updates[release]
 // Permit only an exact redirect stub. An arbitrary 302 HTML document is a failure.
@@ -395,9 +398,10 @@ async function execute(){
           expect(r.ok,'read deployed code '+r.status)
           const deployed=await r.text()
           for(const marker of ['INQUIRY_DELIVERY','Cf-Access-Jwt-Assertion','api.brevo.com/v3/smtp/email',
-            'api.line.me/v2/bot/message/push','私有站會實際寄送',...(styles?['title page-banner','前往詢價','Continue to inquiry']:[])]){
+            'api.line.me/v2/bot/message/push',...(styles?['title page-banner','前往詢價','Continue to inquiry']:[])]){
             expect(deployed.includes(marker),'live delivery module')
           }
+          if(confirmation)expect(!deployed.includes('私有站會實際寄送')&&!deployed.includes('Private site. Submitting'),'operator notice removed')
           expect(active===await currentDeploy(),'same live deployment')
           record('live inquiry module and provider URLs')
         }
