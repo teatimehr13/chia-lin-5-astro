@@ -48,14 +48,24 @@ const mock = mode==='mock'
           <div class="iq-heading"><h2>{en ? 'Contact details' : '聯絡資料'}</h2><small><b>*</b> {en ? 'Required' : '必填'}</small></div>
           <div class="iq-fields">
             <label>{en ? 'Company' : '單位名稱'}<input name="company" autocomplete="organization" type="text" maxlength="160" /></label>
-            <label><span>{en ? 'Name' : '姓名'} <b>*</b></span><input name="name" autocomplete="name" maxlength="100" required /></label>
-            <label><span>{en ? 'Phone' : '聯絡電話'} <b>*</b></span><input type="tel" name="phone" autocomplete="tel" maxlength="50" required /></label>
-            <label><span>{en ? 'Email' : '電子信箱'} <b>*</b></span><input type="email" name="email" autocomplete="email" maxlength="254" required /></label>
+            <div>
+              <label><span>{en ? 'Name' : '姓名'} <b>*</b></span><input name="name" autocomplete="name" maxlength="100" required /></label>
+              <span class="iq-error" id="iq-error-name" hidden></span>
+            </div>
+            <div>
+              <label><span>{en ? 'Phone' : '聯絡電話'} <b>*</b></span><input type="tel" name="phone" autocomplete="tel" maxlength="50" required /></label>
+              <span class="iq-error" id="iq-error-phone" hidden></span>
+            </div>
+            <div>
+              <label><span>{en ? 'Email' : '電子信箱'} <b>*</b></span><input type="email" name="email" autocomplete="email" maxlength="254" required /></label>
+              <span class="iq-error" id="iq-error-email" hidden></span>
+            </div>
           </div>
         </section>
         <section class="iq-section iq-message">
           <div class="iq-heading"><h2><label for="iq-note">{en ? 'Message' : '留言及問題'} <b>*</b></label></h2></div>
           <textarea id="iq-note" name="message" rows="4" maxlength="4000" required placeholder={en ? 'Please describe your inquiry.' : '請描述您想詢問的品項、規格或合作需求'}></textarea>
+          <span class="iq-error" id="iq-error-message" hidden></span>
         </section>
         <div class="iq-end">
           <input type="text" name="website" tabindex="-1" autocomplete="off" hidden aria-hidden="true" />

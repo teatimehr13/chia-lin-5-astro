@@ -220,10 +220,10 @@ const inquiryView = (() => {
   }
 
   const errors = {
-    name: t('請填寫姓名。', 'Please fill in this field.'),
-    phone: t('請填寫有效的聯絡電話，可加區碼或分機。', 'Please enter a valid phone number. An extension is optional.'),
-    email: t('請填寫有效的電子信箱。', 'Please enter a valid email, e.g. name@example.com.'),
-    message: t('請填寫留言及問題。', 'Please fill in this field.')
+    name: t('請填寫姓名。', 'Enter your name.'),
+    phone: t('請填寫聯絡電話。', 'Enter your phone number.'),
+    email: t('請填寫電子信箱。', 'Enter your email address.'),
+    message: t('請填寫留言及問題。', 'Enter your message.')
   }
   function invalid(input) {
     const value = input.value.normalize('NFKC').trim()
@@ -235,9 +235,27 @@ const inquiryView = (() => {
     }
     return false
   }
+  function checkField(input) {
+    const hint = $('#iq-error-' + input.name)
+    const error = invalid(input)
+    if (error) {
+      let message = errors[input.name]
+      if (input.value.trim() && input.name === 'email') message = t('請輸入完整的電子信箱。', 'Enter a valid email address.')
+      if (input.value.trim() && input.name === 'phone') message = t('請輸入有效的聯絡電話。', 'Enter a valid phone number.')
+      hint.textContent = message
+      input.setAttribute('aria-invalid', 'true')
+      input.setAttribute('aria-describedby', hint.id)
+    } else {
+      hint.textContent = ''
+      input.removeAttribute('aria-invalid')
+      input.removeAttribute('aria-describedby')
+    }
+    hint.hidden = !error
+    return error
+  }
   form.oninput = event => {
     resetPreview()
-    event.target.removeAttribute('aria-invalid')
+    if (Object.hasOwn(errors, event.target.name) && event.target.hasAttribute('aria-invalid')) checkField(event.target)
   }
   if (simulate) simulate.onclick = () => processForm(true)
   form.onsubmit = event => {
@@ -257,15 +275,9 @@ const inquiryView = (() => {
       feedback(t('驗證未通過，請再試一次。', 'Verification failed. Please try again.'), true)
       return
     }
-    const invalidFields = Object.keys(errors).map(field).filter(invalid)
+    const invalidFields = Object.keys(errors).map(field).filter(checkField)
     if (invalidFields.length) {
-      for (const input of invalidFields) input.setAttribute('aria-invalid', 'true')
-      const first = invalidFields[0]
-      feedback(errors[first.name], true)
-      first.focus()
-      first.setCustomValidity(errors[first.name])
-      first.reportValidity()
-      first.setCustomValidity('')
+      invalidFields[0].focus()
       return
     }
 

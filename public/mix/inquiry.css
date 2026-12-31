@@ -73,7 +73,12 @@ body:has(#iq-complete) #footer {border-top:1px solid var(--rule)}
 #request textarea {resize:vertical;min-height:135px}
 #request textarea::placeholder {color:#617684}
 #request :is(input,textarea):focus {outline:2px solid var(--marine);outline-offset:2px;box-shadow:none}
-#request [aria-invalid=true] {border-color:var(--iq-required)}
+#inquiry #request [aria-invalid=true] {border-color:var(--iq-required);outline-color:var(--iq-required)}
+#request .iq-fields label:has([aria-invalid=true]),#request .iq-message:has([aria-invalid=true]) label {color:var(--iq-required)}
+#request .iq-error:not([hidden]),#iq-status.invalid {
+  color:var(--iq-required);font-size:14px;line-height:1.5;letter-spacing:.02em;text-align:left
+}
+#request .iq-error:not([hidden]) {display:block;margin-top:6px}
 #request [data-qty] {width:76px;padding:0 4px}
 .iq-message .iq-heading {margin-bottom:12px}
 .iq-message h2 {font-size:var(--type-body);font-weight:500;color:var(--ink)}
@@ -85,7 +90,7 @@ body:has(#iq-complete) #footer {border-top:1px solid var(--rule)}
 #iq-status {border-left:3px solid var(--marine);padding:12px 16px;background:var(--tint);color:var(--marine);overflow-wrap:anywhere;min-width:0}
 #iq-challenge {width:100%;min-width:0}
 #request .iq-end button[hidden] {display:none}
-#iq-status.invalid {border-color:var(--iq-required);background:#fff5f2;color:var(--iq-required)}
+#iq-status.invalid {border:0;background:none;padding:0}
 
 /* A and G · Shared contact column. */
 .iq-side .iq-inner {

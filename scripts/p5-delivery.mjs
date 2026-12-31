@@ -12,7 +12,8 @@ import {localBrowser} from './browser.mjs'
 import {databaseFile} from './d1-install.mjs'
 import {DatabaseSync,backup} from 'node:sqlite'
 import {generateKeyPair,exportJWK,SignJWT} from 'jose'
-const automatic=process.argv[2]==='private-automatic'
+const inline=process.argv[2]==='private-inline'
+const automatic=inline||process.argv[2]==='private-automatic'
 const submitLabel=automatic||process.argv[2]==='private-submit'
 const concise=submitLabel||process.argv[2]==='private-concise'
 const turnstile=concise||process.argv[2]==='private-turnstile'
@@ -249,6 +250,29 @@ try {
           assert.equal(await page.locator('#iq-challenge').isVisible(),automatic)
           const gap=await submit.evaluate((el,target)=>el.getBoundingClientRect().top-document.querySelector(target).getBoundingClientRect().bottom,automatic?'#iq-challenge':'.iq-consent')
           assert.ok(Math.abs(gap-24)<1,'button gap '+gap)
+          if(inline){
+            const en=path.startsWith('/en/')
+            const form=page.locator('#request')
+            const hints=form.locator('.iq-error:visible')
+            await submit.click()
+            assert.equal(await hints.count(),4)
+            assert.equal(await form.locator(':focus').getAttribute('name'),'name')
+            assert.equal(await form.locator('#iq-status').isVisible(),false)
+            assert.equal(await hints.first().innerText(),en?'Enter your name.':'請填寫姓名。')
+            assert.equal(await form.locator('[aria-invalid=true]').count(),4)
+            assert.ok(await form.evaluate(f=>Array.from(f.querySelectorAll('[aria-invalid]')).every(el=>{
+              const hint=document.getElementById(el.getAttribute('aria-describedby'))
+              return hint.getBoundingClientRect().top>=el.getBoundingClientRect().bottom &&
+                getComputedStyle(hint).color===getComputedStyle(el).borderTopColor
+            })))
+            if(!en)await form.locator('.iq-entries').screenshot({path:join(root,'.local','errors-'+width+'.png'),animations:'disabled'})
+            await form.locator('[name=email]').fill('invalid@')
+            assert.equal(await form.locator('#iq-error-email').innerText(),en?'Enter a valid email address.':'請輸入完整的電子信箱。')
+            for(const [name,value] of Object.entries(contact))await form.locator('[name="'+name+'"]').fill(value)
+            assert.equal(await hints.count(),0)
+            assert.equal(await form.locator('[aria-invalid],[aria-describedby^="iq-error-"]').count(),0)
+            assert.deepEqual(statuses,[])
+          }
           if(path==='/contact/')await page.locator('.iq-end').screenshot({path:join(root,'.local','submit-'+width+'.png')})
         }
         if(path==='/products/'||path==='/contact/'||path==='/news/'){

@@ -44,7 +44,8 @@ const updates={
   nav:{previous:'album',folder:'real-O684Fy',id:'cloud-e6a0ae',digest:'01e27848672607887712ae0c3f504a02442cf9a3007741ab2fc444a25b74e86f'}
 }
 const release=mode.split('-')[0]
-const automatic=release==='automatic'
+const inline=release==='inline'
+const automatic=inline||release==='automatic'
 const submitLabel=automatic||release==='submit'
 const concise=submitLabel||release==='concise'
 const turnstile=concise||release==='turnstile'
@@ -72,6 +73,8 @@ if(delivery){
   updates.submit={previous:'concise',folder:'real-ukrONK',id:'cloud-VhdEL6',digest:'17d7c19fc105644fa12df04a1dae2ec0a5752fdaef960901051051987c7fe796'}
   actions.push('automatic-deploy','automatic-reopen','automatic-verify')
   updates.automatic={previous:'submit',folder:'real-ya2wyQ',id:'cloud-Dykg3U',digest:'bdbd0c4327d0ece934d806cbe658a5ee8aa10ea48fe7799f4e0551796707a174'}
+  actions.push('inline-deploy','inline-reopen','inline-verify')
+  updates.inline={previous:'automatic',folder:'real-IOi6tA',id:'cloud-rfE2SU',digest:'8785163732820853c6a42c3b8f204edceeb766de61fb902e7fd2ee3d78c26d11'}
 }
 const update=updates[release]
 // Permit only an exact redirect stub. An arbitrary 302 HTML document is a failure.
@@ -437,6 +440,7 @@ async function execute(){
           if(concise)expect(!/勾選後由 Cloudflare|LINE 通知只顯示遮罩姓名|Turnstile checks for spam|A LINE alert includes/.test(deployed),'extra form copy removed')
           if(submitLabel)expect(deployed.includes('送出表單')&&deployed.includes('Submit form'),'submit label')
           if(automatic)expect(deployed.includes('iq-privacy')&&!deployed.includes('iq-consent'),'privacy notice without checkbox')
+          if(inline)expect(['name','phone','email','message'].every(key=>deployed.includes('iq-error-'+key)),'inline form errors')
           expect(active===await currentDeploy(),'same live deployment')
           record('live inquiry module and provider URLs')
         }
