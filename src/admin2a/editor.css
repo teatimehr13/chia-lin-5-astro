@@ -69,6 +69,8 @@ button[data-cl-cover] {
 button[data-cl-cover]:is(:hover,:focus-visible) { border-color: currentColor; }
 button[data-cl-cover]:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 body:has([data-cl-conflict]) #cl-product-fields { padding-bottom: 11rem; }
+/* Keep native comment buttons below sticky tabs even on hover. */
+#cl-product-fields { isolation: isolate; }
 #cl-product-fields [data-editorial-field] { scroll-margin-top: 7rem; }
 [data-cl-sections] {
   display: flex;

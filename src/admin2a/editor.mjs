@@ -1,4 +1,4 @@
-import {FooterMenu,Social,mountSettings} from './settings.mjs'
+import {FooterMenu,Social,mountSettings,SettingText} from './settings.mjs'
 import {createElement as h, useEffect} from 'react'
 import {Picker} from './picker.mjs'
 import {Topic} from '../topics/admin.mjs'
@@ -12,7 +12,7 @@ import './medicine.css'
 import { medicinePicker } from './medicine-tree.mjs'
 import { includeLegacyPhoto, syncGallery, revealGalleryError } from './gallery.mjs'
 import { importedSeo } from '../site/metadata.ts'
-import {mountList} from './lists.mjs'
+import {mountList,syncSettingsRoute} from './lists.mjs'
 const disposeMedicine = medicinePicker()
 
 // Display auto-filled import values as empty overrides. Keep the exact
@@ -100,7 +100,7 @@ const disposeFormValues = productFormValues()
 // The existing JSON field is a catalogue projection, never a second input.
 const CategoryProjection = () => h('span', {hidden:true,'data-cl-medicine-projection':''})
 const StoredRelations = () => null
-export const fields = {footerMenu:FooterMenu,social:Social,topic:Topic, categories:CategoryProjection, related:StoredRelations, featured:Picker, parent:Picker}
+export const fields = {settingText:SettingText,footerMenu:FooterMenu,social:Social,topic:Topic, categories:CategoryProjection, related:StoredRelations, featured:Picker, parent:Picker}
 
 function LanguagePanel({collection, entry, editorDraft}) {
   const current = () => active?.id === entry.id && active.collection === collection ? active.translations : null
@@ -158,10 +158,7 @@ function syncPublicationDate() {
 }
 function syncEditor() {
   const collectionList = location.pathname.match(/^\/_emdash\/admin\/content\/(\w+)\/?$/)?.[1]
-  if (location.pathname.match(/^\/_emdash\/admin\/content\/site_settings\/new\/?$/)) {
-    location.replace('/_emdash/admin/content/site_settings')
-    return
-  }
+  syncSettingsRoute()
   if (sorting && (collectionList !== sorting.name || !sorting.connected())) sorting.close()
   const list = collectionList === 'products' || Object.hasOwn(siteSections, collectionList)
   const toolbar = list ? document.querySelector('main .emdash-status-filter-trigger')?.parentElement?.parentElement : undefined

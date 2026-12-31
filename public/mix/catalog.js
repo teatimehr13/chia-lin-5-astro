@@ -29,6 +29,7 @@ if (ChiaWP.page === 'news') {
   }
   document.fonts.ready.then(revealTopic)
   window.addEventListener('pageshow', revealTopic)
+  window.addEventListener('resize', revealTopic)
 }
 const listing = $('#listing')
 const results = $('#results')

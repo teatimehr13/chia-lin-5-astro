@@ -109,16 +109,30 @@ function medicineList(toolbar,button) {
   return {refresh,dispose(){request.abort(); host.remove(); parent.remove(); query.remove()}}
 }
 
-async function openSettings(toolbar) {
-  try {
-    const res = await fetch('/_emdash/api/content/site_settings/global?locale=zh-TW',{headers:{'X-EmDash-Request':'1'},cache:'no-store'})
-    const id = (await res.json()).data.item.id
-    if (!res.ok || !/^[a-z0-9]{26}$/i.test(id)) throw Error()
-    if (toolbar.dataset.clList === 'site_settings' && toolbar.isConnected)
-      location.replace('/_emdash/admin/content/site_settings/'+id+'?locale=zh-TW')
-  } catch {
-    if (toolbar.isConnected) toolbar.append(node('p','無法開啟網站設定，請重新整理。',{role:'alert'}))
+// A single settings record has no useful list, including on direct visits.
+let opening
+export function syncSettingsRoute() {
+  const path='/_emdash/admin/content/site_settings'
+  const route=location.pathname
+  if (opening?.route===route) return
+  if (![path,path+'/',path+'/new',path+'/new/'].includes(route)) {
+    if (!opening) return
+    opening=undefined
+    document.documentElement.removeAttribute('data-cl-opening-settings')
+    return
   }
+  const request=opening={route}
+  document.documentElement.dataset.clOpeningSettings=''
+  fetch('/_emdash/api/content/site_settings/global?locale=zh-TW',
+    {headers:{'X-EmDash-Request':'1'},cache:'no-store'}).then(async res=>{
+    const id=(await res.json()).data?.item?.id
+    if (!res.ok || !/^[a-z0-9]{26}$/i.test(id)) throw Error()
+    if (request===opening && route===location.pathname) location.replace(path+'/'+id+'?locale=zh-TW')
+  }).catch(()=>{
+    if (request!==opening) return
+    document.documentElement.removeAttribute('data-cl-opening-settings')
+    window.alert('無法開啟網站設定，請重新整理。')
+  })
 }
 
 export function mountList(toolbar,name,startSorting) {
@@ -132,7 +146,6 @@ export function mountList(toolbar,name,startSorting) {
     button.onclick = () => startSorting(button)
     toolbar.append(button)
   }
-  if (name === "site_settings") openSettings(toolbar)
   const tree = name === "product_categories" ? medicineList(toolbar) : null
   return {toolbar,refresh:tree?.refresh, dispose() { tree?.dispose(); button?.remove(); delete toolbar.dataset.clList }}
 }

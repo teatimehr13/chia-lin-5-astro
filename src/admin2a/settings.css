@@ -1,4 +1,26 @@
+/* Hide the transient collection list and its two links back to this singleton. */
+[data-cl-opening-settings] main { visibility:hidden; }
+[data-emdash-editor-bar] a[href="/_emdash/admin/content/site_settings"],
+[data-emdash-editor-bar] a[href="/_emdash/admin/content/site_settings"] + span {display:none}
 form[data-cl-editor="site_settings"] {
+  & [data-emdash-editor-bar] h1::before {content:'網站設定 · '}
+  & .cl-setting-text {display:grid;gap:.5rem;min-width:0}
+  & .cl-setting-text label {font-weight:500;padding-inline-end:1.25rem}
+  & .cl-setting-text :is(input,textarea) {
+    width:100%;min-width:0;border-radius:.5rem;padding:.5rem .75rem;
+    background:var(--color-kumo-control);box-shadow:0 0 0 1px var(--color-kumo-line);
+    line-height:1.45;
+  }
+  & .cl-setting-text input {height:2.25rem}
+  & .cl-setting-text textarea {height:auto;field-sizing:content;overflow-wrap:anywhere}
+  & [id^=field-address] {min-height:4rem}
+  & button:has(> [data-cl-default-image]) {padding:.5rem;height:auto;min-height:6rem;flex-wrap:wrap}
+  & [data-cl-default-image] {max-height:6rem;max-width:70%;object-fit:contain}
+  & [data-cl-default-image=logo] {width:15rem}
+  & [data-cl-default-image=favicon] {width:3rem;height:3rem}
+  & [data-cl-default-image] + span svg {display:none}
+  & [data-cl-restore] {margin-top:.5rem;text-decoration:underline;cursor:pointer}
+
   & #cl-product-fields {display:flex; flex-direction:column; align-items:flex-start}
   & #cl-product-fields > [data-editorial-field] {width:min(100%,480px); min-width:0}
   & textarea {min-height:5rem; height:6rem}
@@ -10,14 +32,18 @@ form[data-cl-editor="site_settings"] {
 }
 .cl-setting input {flex:1 1 8rem}
 .cl-setting a {text-decoration:underline}
-.cl-setting img {max-width:110px; max-height:38px}
 .cl-setting button,[data-cl-preview] button {cursor:pointer}
 [data-cl-preview] {
-  margin:auto; width:min(34rem,95vw); max-height:90dvh; padding:1.5rem; border-radius:14px; background:var(--color-kumo-base);
+  margin:auto; width:min(34rem,95vw); max-height:90dvh; padding:0; overflow-y:auto; border-radius:14px; background:var(--color-kumo-base);
   color:var(--text-color-kumo-default); overflow-wrap:anywhere; line-height:1.75;
   &::backdrop {background:#12213a66}
-  & button {margin-inline-end:.4rem}
-  & button:last-of-type {float:right}
+  & header {
+    position:sticky; top:0; z-index:1; display:flex; gap:.4rem; padding:.75rem;
+    background:var(--color-kumo-base); border-bottom:1px solid var(--color-kumo-line);
+  }
+  & section {padding:0 1rem 1rem}
+  & button[aria-pressed=true] {background:var(--color-kumo-default,CanvasText);color:var(--color-kumo-base,Canvas)}
+  & button:last-of-type {margin-inline-start:auto}
   & h3 {font-weight:600; font-size:.875rem; margin:1rem 0 .5rem; padding-top:1rem; border-top:1px solid var(--color-kumo-line)}
   & img {max-height:6rem; max-width:100%; margin-bottom:.7rem}
   & div img {display:inline; width:1.25rem; margin:0 .6rem 0 0}

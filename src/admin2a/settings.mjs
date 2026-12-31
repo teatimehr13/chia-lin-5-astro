@@ -1,4 +1,4 @@
-import {createElement as h} from 'react'
+import {createElement as h,useState} from 'react'
 import {englishName,footerText,platforms,socialLink} from '../site/settings.mjs'
 import {intro} from '../site/metadata.ts'
 import './settings.css'
@@ -24,6 +24,27 @@ function thumbnail(key,src,alt='') {
   img.src=src
   return img
 }
+// Show inherited text as editable content without persisting an override on
+// mount. An explicitly cleared control stays empty until the user leaves it.
+export function SettingText({id,label,value,onChange,required,disabled}) {
+  const key=id.slice('field-'.length)
+  const fallback=defaults[key] ?? ''
+  const [clearing,setClearing]=useState(false)
+  const address=key==='address' || key==='address_en'
+  return h('div',{className:'cl-setting-text'},
+    h('label',{htmlFor:id},label),
+    h(key==='title_en'?'input':'textarea',{
+      id,required,disabled,dir:'auto',rows:address?2:4,
+      value:value || (clearing?'':fallback),
+      onChange:event=>{
+        const text=event.target.value
+        setClearing(text==='')
+        onChange(text)
+      },
+      onBlur:()=>setClearing(false)
+    }))
+}
+
 function previewItem(item) {
   const url=item.customUrl ?? item.url
   if (url==='#area') return false
@@ -56,7 +77,10 @@ function preview(data,footer) {
   const modal = node('dialog','',{ariaLabel:'預覽效果'})
   modal.dataset.clPreview = ''
   const body = node('section','')
-  modal.append(button('中文',()=>show('zh')),button('English',()=>show('en')),button('關閉',()=>modal.close()),body)
+  const header=node('header','')
+  const zh=button('中文',()=>show('zh')),english=button('English',()=>show('en'))
+  header.append(zh,english,button('關閉',()=>modal.close()))
+  modal.append(header,body)
   modal.onclose=()=>modal.remove()
   document.body.append(modal)
   async function show(lang) {
@@ -64,6 +88,8 @@ function preview(data,footer) {
     const company=value('title')
     const image=k=>thumbnail(k,picture(k,data[k]))
     const en=lang==='en'
+    zh.setAttribute('aria-pressed',String(!en))
+    english.setAttribute('aria-pressed',String(en))
     body.replaceChildren()
     if (!footer) {
       const tab = node('div','')
@@ -94,18 +120,8 @@ export function mountSettings(owner,fields) {
   const actions=node('div','')
   actions.className='cl-setting'
   const note=node('span','',{role:'status'})
-  const ensureDefaults=()=>{
-    for (const [key,text] of Object.entries(defaults)) {
-      const input=fields.querySelector('[data-editorial-field="'+key+'"] :is(input,textarea)')
-      if (input && input.placeholder!==text) input.placeholder=text
-    }
-  }
-  const observer = new MutationObserver(ensureDefaults)
-  observer.observe(fields,{childList:true,subtree:true,attributes:true,attributeFilter:['placeholder']})
-  ensureDefaults()
   const keys=[...fields.querySelectorAll('[data-editorial-field]')].map(el=>el.dataset.editorialField)
     .filter(key=>!['fax','navigation'].includes(key))
-  const added=[actions]
   const reset=names=>{
     const snapshot=owner.draft?.get()
     if (!snapshot || !owner.initial || snapshot.readOnly) {note.textContent='請等待編輯器就緒。';return}
@@ -119,14 +135,33 @@ export function mountSettings(owner,fields) {
     else note.textContent='請等待編輯器就緒。'
   }),button('重設',()=>reset(keys)),note)
   fields.before(actions)
-  for (const [key,path] of Object.entries(images)) {
-    const row=fields.querySelector('[data-editorial-field="'+key+'"]')
-    if (!row) continue
-    const box=node('div','')
-    box.className='cl-setting'
-    box.append(thumbnail(key,path,'預設圖片'),button('還原',()=>reset([key])))
-    row.append(box)
-    added.push(box)
+  // Reuse the native media button and picker. Only decorate its empty state.
+  const syncImages=()=>{
+    const current=owner.draft?.get()?.fields
+    for (const [key,path] of Object.entries(images)) {
+      const row=fields.querySelector('[data-editorial-field="'+key+'"]')
+      if (!row) continue
+      const pick=row.querySelector('#field-'+key+' > button')
+      if (pick && !pick.querySelector('img')) {
+        const img=thumbnail(key,path,'沿用核定圖')
+        img.dataset.clDefaultImage=key
+        pick.prepend(img)
+      }
+      const changed=owner.initial && current && (current[key]?.id??null)!==(owner.initial[key]?.id??null)
+      const undo=row.querySelector('[data-cl-restore]')
+      if (changed && !undo) {
+        const restore=button('還原',()=>reset([key]))
+        restore.dataset.clRestore=key
+        row.append(restore)
+      } else if (!changed) undo?.remove()
+    }
   }
-  return ()=>{observer.disconnect();added.forEach(n=>n.remove())}
+  const observer=new MutationObserver(syncImages)
+  observer.observe(fields,{childList:true,subtree:true})
+  syncImages()
+  return ()=>{
+    observer.disconnect()
+    fields.querySelectorAll('[data-cl-default-image],[data-cl-restore]').forEach(n=>n.remove())
+    actions.remove()
+  }
 }
