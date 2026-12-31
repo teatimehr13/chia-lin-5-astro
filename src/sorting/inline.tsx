@@ -1,9 +1,10 @@
 import { createRoot } from 'react-dom/client'
+import type { Collection } from './rank'
 import OrderEditor from './OrderEditor'
 import styles from './order.css?inline'
 
 // Preserve the native list (including its search, filters and page) under the editor.
-export function mountOrder(main: HTMLElement, button: HTMLButtonElement, dispose: () => void) {
+export function mountOrder(main: HTMLElement, button: HTMLButtonElement, name: Collection, dispose: () => void) {
   const top = main.scrollTop
   const host = document.createElement('div')
   host.dataset.clOrder = ''
@@ -32,6 +33,6 @@ export function mountOrder(main: HTMLElement, button: HTMLButtonElement, dispose
       button.focus({ preventScroll: true })
     }
   }
-  root.render(<OrderEditor name="products" onExit={close}/>)
-  return { close, connected: () => host.isConnected }
+  root.render(<OrderEditor name={name} onExit={close}/>)
+  return { name, close, connected: () => host.isConnected }
 }

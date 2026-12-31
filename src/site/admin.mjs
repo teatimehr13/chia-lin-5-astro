@@ -3,7 +3,9 @@ const pair = key => [key + '_zh', key + '_en']
 
 export const siteSections = {
   site_settings: [
-    ['basic', '網站與聯絡', ['title_zh', 'logo', 'phone', 'fax', 'email', 'address', 'address_en','navigation']]
+    ['basic','基本設定',[...pair('title'),'logo','favicon','share_image',...pair('intro')]],
+    ['contact','聯絡資訊',['phone','email','address','address_en','fax','navigation']],
+    ['footer','頁尾設定',['footer_menu',...pair('footer'),'copyright','social']]
   ],
   product_categories: [['basic','藥品分類',['title_zh','title_en','rank','parent']]],
   news_categories: [['basic','消息分類',['title_zh','title_en','rank']]],

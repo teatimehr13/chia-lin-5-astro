@@ -20,7 +20,9 @@ export const approvalSQL = `SELECT 1 AS authorized FROM media m
      ((${uses('about_image_left')}) OR (${uses('about_image_right')}) OR EXISTS (
       SELECT 1 FROM json_each(slides) s WHERE s.key<5 AND ((${uses('s.value','$.desktop')}) OR (${uses('s.value','$.mobile')})))))
    OR EXISTS(SELECT 1 FROM ec_news WHERE ${live} AND ${uses('cover_image')})
-   OR EXISTS(SELECT 1 FROM ec_site_settings WHERE ${live} AND slug='global' AND ${uses('logo')})
+   OR EXISTS(SELECT 1 FROM ec_site_settings WHERE ${live} AND slug='global' AND
+     ((${uses('logo')}) OR EXISTS (SELECT 1 FROM revisions r WHERE r.id=live_revision_id AND
+       ((${uses('r.data','$.share_image')}) OR (${uses('r.data','$.favicon')})))))
    OR EXISTS(SELECT 1 FROM ec_products WHERE ${live} AND EXISTS (
       SELECT 1 FROM json_each(gallery) g WHERE ${uses('g.value','$.photo')}))
  ) LIMIT 1`

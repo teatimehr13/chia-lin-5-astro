@@ -26,6 +26,7 @@
 .product-table .title{font-weight:550}
 .product-table .title small{display:none;color:var(--text-color-kumo-subtle);font-weight:400;margin-top:2px}
 .product-table .spec{width:23%;color:var(--text-color-kumo-subtle)}
+.product-table.categories .spec{width:50%}
 @media(max-width:850px){
 .product-table .code,.product-table .spec{display:none}
 .product-table .title small{display:block}
@@ -49,12 +50,12 @@
 .product-table .rank-number:hover,.product-table .rank-number:focus-visible,.rank:has(:popover-open) .rank-number{background:var(--color-kumo-info-tint);text-decoration:none}
 .product-table .rank-panel{position:fixed;inset:auto;margin:0;padding:6px;width:222px;border:1px solid var(--color-kumo-line);background:var(--color-kumo-base);color:var(--text-color-kumo-default);box-shadow:0 6px 22px rgb(0 0 0 / 13%);border-radius:11px;font:14px/1.5 system-ui,'Microsoft JhengHei',sans-serif}
 .rank-panel>button{justify-content:flex-start;color:var(--text-color-kumo-default);width:100%;height:37px;padding:0 10px;gap:11px}
-.rank-panel form{margin:5px 3px 2px;border-top:1px solid var(--color-kumo-fill);padding:11px 2px 1px;display:flex;align-items:center;justify-content:space-between}
+.rank-panel .position{margin:5px 3px 2px;border-top:1px solid var(--color-kumo-fill);padding:11px 2px 1px;display:flex;align-items:center;justify-content:space-between}
 .rank-panel input{width:56px;height:33px;background:var(--color-kumo-base);text-align:center;appearance:textfield;border:1px solid var(--color-kumo-line);border-radius:6px;font-size:16px}
 .rank-panel input::-webkit-inner-spin-button,.rank-panel input::-webkit-outer-spin-button{appearance:none}
 .rank-panel input:focus{outline:2px solid var(--color-kumo-focus);border-color:var(--color-kumo-brand)}
-.rank-panel form button{background:var(--color-kumo-brand);color:white;padding:0 11px;height:33px;margin-left:6px}
-.product-table .rank-panel form button:hover:enabled{background:var(--color-kumo-brand-hover);color:white}
+.rank-panel .position button{background:var(--color-kumo-brand);color:white;padding:0 11px;height:33px;margin-left:6px}
+.product-table .rank-panel .position button:hover:enabled{background:var(--color-kumo-brand-hover);color:white}
 
 .page-end{position:sticky;bottom:0;z-index:4;background:var(--color-kumo-elevated);border-top:1px solid var(--color-kumo-fill);padding:10px 20px}
 @media(max-width:640px){

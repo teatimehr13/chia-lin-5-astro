@@ -71,8 +71,7 @@ async function open(page, path, check = true) {
   const acquired = await lock
   assert.equal(acquired.status(), 200)
   if (check) assert.equal((await acquired.json()).data.heldByCaller, true)
-  if (path.startsWith('/content/products/')) await page.locator('[data-cl-section=basic]').waitFor()
-  else await page.locator('[data-cl-version]').filter({ hasText: '載入版本' }).waitFor()
+  await page.locator('form[data-cl-editor]').waitFor()
   assert.equal(await page.locator('[data-cl-translation]').count(), 0)
   await page.waitForTimeout(340)
 }
@@ -86,7 +85,7 @@ async function edit(page, path, key, value) {
   return [r.status(), answer.error?.code || 'OK']
 }
 async function forms() {
-  const cases = [['products', 'product-89', 'rank'], ['product_categories', 'nervous', 'rank'], ['news_categories', 'shipping', 'rank'],
+  const cases = [['products', 'product-89', 'rank'], ['product_categories', 'nervous', 'title_zh'], ['news_categories', 'shipping', 'title_zh'],
     ['news', 'article-2512', 'title_zh'], ['site_settings', 'global', 'title_zh'], ['homepages', null, 'heading_zh'], ['site_pages', null, 'title_zh']]
   for (const [collection, slug, field] of cases) {
     const base = '/content/' + collection
@@ -100,8 +99,7 @@ async function forms() {
     assert.equal(String(saved.item.data[field]), value)
     assert.equal(saved.item.liveRevisionId, entry.liveRevisionId)
     assert.ok(saved.item.draftRevisionId)
-    if (collection === 'products') await admin.getByRole('button', { name:'捨棄變更', exact:true }).waitFor()
-    else await admin.locator('[data-cl-action=review-discard]').waitFor()
+    await admin.getByRole('button', { name:'捨棄變更', exact:true }).waitFor()
     report.cases.push({ collection, status, snapshot: saved.item.version, publishedUnchanged: true })
     console.log(collection, status)
     save()

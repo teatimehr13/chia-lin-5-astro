@@ -1,5 +1,7 @@
+import {createServer} from 'node:net'
+import {upgradeStudio} from './settings-install.mjs'
 // The only long-lived editor is loopback-only. A new working store is made once.
-// On restart reuse it unchanged. A missing or ambiguous database must not reseed.
+// On restart back up before adding fields. A missing or ambiguous database must not reseed.
 import { makeFour } from './four-lab.mjs'
 import { root,astro } from './runtime.mjs'
 import { databaseFile } from './d1-install.mjs'
@@ -49,6 +51,10 @@ const dir=resolve(folder,id)
 const db=resolve(dir,key)
 assert(db.startsWith(dir+'\\')&&db.endsWith('.sqlite')&&realpathSync.native(db)===db)
 assert.equal(realpathSync.native(resolve(dir,'v3/r2')),resolve(dir,'v3/r2'))
+// Do not run the offline upgrade if a previous editor still owns the port.
+const lock=createServer()
+await new Promise((ready,fail)=>lock.once('error',fail).listen(port,'127.0.0.1',ready))
+try { await upgradeStudio(db,folder) } finally { await new Promise(done=>lock.close(done)) }
 process.env.CHIA_STUDIO='1'
 const server=await astro({id,dir:root,kind:'full'},'dev',port)
 console.log('http://localhost:'+port+'/','pid',server.pid)

@@ -1,3 +1,4 @@
+import {socialLink,modes} from '../site/settings.mjs'
 import { ContentSaveRejectedError, definePlugin } from 'emdash'
 import { identity } from './index.mjs'
 
@@ -33,6 +34,13 @@ export function createPlugin() {
           // gallery changes it, including [] when the last image was removed.
           if (collection === 'products' && Array.isArray(content?.gallery)) {
             return { ...content, photo: content.gallery.find(row => row?.photo)?.photo ?? null }
+          }
+          if (collection==='site_settings') {
+            if (content?.footer_menu && !modes.includes(content.footer_menu))
+              throw new ContentSaveRejectedError('請選擇有效的頁尾選單。')
+            if (content?.social != null && (!Array.isArray(content.social) ||
+              content.social.some(item=>item?.url && !socialLink(item))))
+              throw new ContentSaveRejectedError('請檢查社群平台與網址，網址須以 https:// 或 http:// 開頭。')
           }
           if (!['product_categories','news_categories','site_settings'].includes(collection)) return
           if (!isAdmin(actor) || editedBy?.some(id => id !== actor.id)) {

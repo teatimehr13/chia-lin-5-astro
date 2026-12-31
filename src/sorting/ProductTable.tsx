@@ -1,96 +1,45 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { DndContext, closestCenter, PointerSensor, KeyboardSensor, useSensor, useSensors } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy, useSortable, sortableKeyboardCoordinates } from '@dnd-kit/sortable'
-import { DotsSixVertical, ArrowsDownUp, Check, ArrowLineUp, ArrowLineDown } from '@phosphor-icons/react'
+import { DotsSixVertical, Check } from '@phosphor-icons/react'
+import {Rank} from './RankControl'
 import { Pagination } from '@cloudflare/kumo/components/pagination'
-import type { Entry } from './rank'
+import { collections, type Collection, type Entry } from './rank'
 
-const labels = { navigation: '商品分頁', firstPage: '第一頁', previousPage: '上一頁', nextPage: '下一頁',
+const labels = { navigation: '排序分頁', firstPage: '第一頁', previousPage: '上一頁', nextPage: '下一頁',
   lastPage: '最後一頁', pageNumber: '頁碼', pageSize: '每頁筆數' }
 type Result = { row: Entry, index: number }
 type Move = (from: number, to: number) => boolean
 
-function Rank({ index, count, disabled, jump }: {
-  index: number, count: number, disabled: boolean, jump: (to: number) => void
-}) {
-  const trigger = useRef<HTMLButtonElement>(null)
-  const panel = useRef<HTMLDivElement>(null)
-  const key = 'rank-' + index
-  useLayoutEffect(() => {
-    const el = panel.current!
-    const place = () => {
-      const rect = trigger.current!.getBoundingClientRect()
-      el.style.left = Math.max(8, Math.min(innerWidth - el.offsetWidth - 8, rect.left)) + 'px'
-      el.style.top = Math.max(8, rect.bottom + el.offsetHeight + 14 > innerHeight
-        ? rect.top - el.offsetHeight - 6 : rect.bottom + 6) + 'px'
-    }
-    const stop = () => {
-      window.removeEventListener('scroll', place, true)
-      window.removeEventListener('resize', place)
-    }
-    const toggle = () => {
-      if (!el.matches(':popover-open')) return stop()
-      place()
-      window.addEventListener('scroll', place, true)
-      window.addEventListener('resize', place)
-      const input = el.querySelector('input')!
-      input.value = String(index + 1)
-      input.focus({ preventScroll: true })
-      input.select()
-    }
-    el.addEventListener('toggle', toggle)
-    return () => { stop(); el.removeEventListener('toggle', toggle) }
-  }, [index])
-  function apply(to: number) {
-    panel.current?.hidePopover()
-    if (!disabled && to !== index) jump(to)
-  }
-  return <>
-    <button ref={trigger} className="rank-number" aria-label={'移動第 ' + (index + 1) + ' 位'}
-      aria-haspopup="dialog" popoverTarget={key} disabled={disabled} title="指定位置">{index + 1}</button>
-    <div popover="auto" id={key} ref={panel} className="rank-panel" role="dialog" aria-label="移動商品">
-      <button disabled={!index} onClick={() => apply(0)}><ArrowLineUp size={17}/>移至最前</button>
-      <button disabled={index === count - 1} onClick={() => apply(count - 1)}><ArrowLineDown size={17}/>移至最後</button>
-      <form onSubmit={e => {
-        e.preventDefault()
-        apply(e.currentTarget.querySelector('input')!.valueAsNumber - 1)
-      }}>
-        移至第<input type="number" required min="1" max={count} inputMode="numeric" aria-label="指定順位"/>位
-        <button>確定</button>
-      </form>
-    </div>
-  </>
-}
-
-function ProductRow({ row, index, edit, disabled, count, changed, move }: Result & {
-  edit: boolean, disabled: boolean, count: number, changed: boolean, move: Move
+function ProductRow({ row, index, product, disabled, count, changed, move }: Result & {
+  product: boolean, disabled: boolean, count: number, changed: boolean, move: Move
 }) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
-    useSortable({ id: row.id, disabled: { draggable: !edit || disabled, droppable: !edit } })
+    useSortable({ id: row.id, disabled: { draggable: disabled, droppable: false } })
   const name = row.title || row.slug
   return <tr ref={setNodeRef} data-slug={row.slug} data-position={index + 1} id={row.id}
     className={isDragging ? 'moving' : changed ? 'changed' : ''}
     style={{ transform: transform ? 'translateY(' + transform.y + 'px)' : undefined, transition }}>
-    {edit && <td className="handle"><button className="grip" ref={setActivatorNodeRef} {...attributes}
-      {...listeners} disabled={disabled} aria-label={'拖曳 ' + name}><DotsSixVertical size={22} weight="bold"/></button></td>}
-    <td className="rank">{edit ? <Rank index={index} count={count} disabled={disabled}
-      jump={to => move(index, to)}/> : index + 1}</td>
-    <td className="thumb">{row.photo && <img alt="" loading="lazy" draggable={false} src={row.photo}/>}</td>
-    <td className="code">{row.code || '—'}</td>
-    <td className="title">{name}<small>{[row.code, row.spec].filter(Boolean).join(' · ')}</small>
+    <td className="handle"><button className="grip" ref={setActivatorNodeRef} {...attributes}
+      {...listeners} disabled={disabled} aria-label={'拖曳 ' + name}><DotsSixVertical size={22} weight="bold"/></button></td>
+    <td className="rank"><Rank index={index} count={count} disabled={disabled}
+      jump={to => move(index, to)}/></td>
+    {product && <><td className="thumb">{row.photo && <img alt="" loading="lazy" draggable={false} src={row.photo}/>}</td>
+    <td className="code">{row.code || '—'}</td></>}
+    <td className="title">{name}<small>{product ? [row.code, row.spec].filter(Boolean).join(' · ') : row.english}</small>
       {row.locked && <strong>{row.locked} · 無法調整</strong>}</td>
-    <td className="spec">{row.spec || '—'}</td>
+    <td className="spec">{(product ? row.spec : row.english) || '—'}</td>
   </tr>
 }
 
 type Props = {
-  inline: boolean
+  collection: Collection
   results: Result[], count: number, changed: Set<string>, frozen: boolean, filter: string,
   move: Move, cancel: () => void, confirm: () => void, notice: string, stale: boolean
 }
 
-export default function ProductTable({ inline, results, count, changed, frozen, filter, move, cancel, confirm, notice, stale }: Props) {
-  const [edit, setEdit] = useState(inline)
+export default function ProductTable({ collection, results, count, changed, frozen, filter, move, cancel, confirm, notice, stale }: Props) {
+  const product = collection === 'products'
   const [size, setSize] = useState(20)
   const [offset, setOffset] = useState(0)
   const [target, setTarget] = useState('')
@@ -128,28 +77,27 @@ export default function ProductTable({ inline, results, count, changed, frozen, 
     if (table.current!.parentElement!.getBoundingClientRect().top < 0)
       requestAnimationFrame(() => table.current?.parentElement?.scrollIntoView({block: 'start'}))
   }
-  return <section className={'product-table' + (edit ? ' editing' : '')}>
+  return <section className={'product-table editing' + (product ? '' : ' categories')}>
     <div className="toolrow">
-      <h2>商品列表 <span>{total}</span></h2>
+      <h2>{collections[collection]}列表 <span>{total}</span></h2>
       {notice && <output className={stale ? 'warning' : ''}>{notice}</output>}
-      <div>{stale ? <a href={inline ? location.href : '/catalog-order/?collection=products'}>重新讀取</a> : edit ? <>
-        <button className="cancel" disabled={frozen} onClick={() => { cancel(); setEdit(false) }}>取消</button>
+      <div>{stale ? <a href={location.href}>重新讀取</a> : <>
+        <button className="cancel" disabled={frozen} onClick={cancel}>取消</button>
         <button className="accent" disabled={frozen || !changed.size} onClick={confirm}><Check size={16}/>儲存順序</button>
-      </> : <button className="accent" disabled={frozen || count < 2} onClick={() => setEdit(true)}>
-        <ArrowsDownUp size={17}/>調整順序</button>}</div>
+      </>}</div>
     </div>
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={({ active, over }) => {
       const from = visible.find(item => item.row.id === active.id)
       const to = visible.find(item => item.row.id === over?.id)
-      if (edit && from && to) move(from.index, to.index)
+      if (from && to) move(from.index, to.index)
     }}>
-      <table ref={table} aria-label="嘉林商品">
-        <thead><tr>{edit && <th className="handle" aria-label="拖曳"/>}
-          <th className="rank">{edit ? '順序' : '序號'}</th><th className="thumb">圖片</th>
-          <th className="code">品號</th><th className="title">商品名稱</th><th className="spec">規格</th>
+      <table ref={table} aria-label={collections[collection]}>
+        <thead><tr><th className="handle" aria-label="拖曳"/>
+          <th className="rank">順序</th>{product && <><th className="thumb">圖片</th>
+          <th className="code">品號</th></>}<th className="title">{product ? '商品名稱' : '中文名稱'}</th><th className="spec">{product ? '規格' : '英文名稱'}</th>
         </tr></thead>
         <SortableContext items={visible.map(item => item.row.id)} strategy={verticalListSortingStrategy}>
-          <tbody>{visible.map(item => <ProductRow key={item.row.id} {...item} count={count} edit={edit}
+          <tbody>{visible.map(item => <ProductRow key={item.row.id} {...item} count={count} product={product}
             disabled={!!item.row.locked || frozen} changed={changed.has(item.row.id)} move={jump}/>)}</tbody>
         </SortableContext>
       </table>

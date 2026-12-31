@@ -13,12 +13,14 @@ const overrides = ['seo_title_zh', 'seo_description_zh', 'seo_title_en', 'seo_de
 
 export function mountSections(fields, previous, sections = productSections, preview = false) {
   const product = sections === productSections
-  const groups = product ? sections : [...sections, ['all', '顯示全部', []]]
+  const legacy = sections.some(([k])=>k==='footer') && !fields.querySelector('[data-editorial-field="footer_menu"]')
+  const groups = legacy ? [['basic','基本設定',['title_zh','logo']],sections[1]] : sections
   const index = new Map(groups.flatMap(([key, , names]) => names.map(name => [name, key])))
   if (product) {
     index.set('related', null)
     for (const name of overrides) index.set(name, 'basic')
   }
+  if (!product) for (const key of ['rank','fax','navigation']) if (index.has(key)) index.set(key,null)
   const rows = [...fields.children]
   const names = rows.map(row => row.dataset.editorialField)
   if (fields.id || fields.hasAttribute('role') || new Set(names).size !== index.size ||
@@ -84,7 +86,7 @@ export function mountSections(fields, previous, sections = productSections, prev
     const expanded = toggle?.getAttribute('aria-expanded') === 'true'
     rows.forEach((row, i) => {
       const hidden = index.get(names[i]) !== key || (product && overrides.includes(names[i]) && !expanded)
-      row.toggleAttribute('data-cl-hidden', key !== 'all' && hidden)
+      row.toggleAttribute('data-cl-hidden', hidden)
     })
     if (scroll) fields.closest('[data-emdash-editor-canvas]')?.scrollTo(0, 0)
   }
@@ -102,12 +104,13 @@ export function mountSections(fields, previous, sections = productSections, prev
     if (!row?.hasAttribute('data-cl-hidden')) return
     const name = row.dataset.editorialField
     if (product && overrides.includes(name)) toggle.setAttribute('aria-expanded','true')
-    select(product ? index.get(name) || 'basic' : 'all')
+    select(index.get(name) || 'basic')
   }
   fields.addEventListener('invalid', reveal, true)
   fields.addEventListener('cl-reveal-field', reveal)
   fields.id = panelId
   fields.role = 'tabpanel'
+  nav.hidden = groups.length === 1
   fields.before(nav)
   const disposePreview = preview ? publishedPreview(nav) : null
   const requested = new URLSearchParams(location.search).get('field')?.split('.')[0]

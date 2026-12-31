@@ -1,3 +1,4 @@
+import {installSettings} from './settings-install.mjs'
 import {lab,astro,root} from './runtime.mjs'
 import {session} from './local.mjs'
 import fs from 'node:fs'
@@ -24,6 +25,7 @@ export function makeFour(kind,port,opts={}){
   if(!opts.legacy) {
     project.conversion=installD4(project)
     installUI(project)
+    if (kind==='ui'||kind==='studio'||opts.settings) installSettings(project)
     installInquiry(project)
     if (kind==='studio' || kind==='ui' || opts.medicine) installMedicine(project)
   }
@@ -64,10 +66,9 @@ export async function startFour(kind,port,opts={}){
 if(import.meta.main){
  const [kind,num]=process.argv.slice(2)
  const {origin,api,server}=await startFour(kind,Number(num))
- if(kind==='visual'){
-   await (await import('./four-migrate.mjs')).migrateFour(api)
-   await (await import('./nav4b-seed.mjs')).seedMenus(api)
- }
+ if(kind==='visual')await (await import('./four-migrate.mjs')).migrateFour(api)
+ if(kind==='visual'||kind==='ui')await (await import('./nav4b-seed.mjs')).seedMenus(api)
+ if(kind==='ui')await api('/auth/me','POST',{action:'dismissWelcome'})
  console.log(origin,(await api('/content/products?limit=1')).items.length,'first record found',server.pid)
  await api('/auth/logout','POST',{})
 }

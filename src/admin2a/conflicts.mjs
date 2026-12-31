@@ -16,25 +16,8 @@ export function guardConflicts(form, id, collection = 'products', onSnapshot) {
   const original = window.fetch
   const events = new AbortController()
   const options = { capture: true, signal: events.signal }
-  let snapshot, alert, dialog, bar, label, discard
+  let snapshot, alert, dialog
 
-  function render() {
-    // Products use the native publishing panel as the only discard entry.
-    if (collection === 'products') return
-    if (!bar) {
-      bar = document.createElement('div')
-      bar.dataset.clVersion = ''
-      label = document.createElement('span')
-      discard = button('review-discard', '核對並捨棄草稿', review)
-      bar.append(label, discard)
-    }
-    const fields = form.querySelector('[data-editorial-field]')?.parentElement
-    if (fields && bar.parentElement !== fields.parentElement)
-      (form.querySelector('[data-cl-translation], [data-cl-sections]') ?? fields).before(bar)
-    label.textContent = snapshot ? '載入版本 ' + snapshot.item.version : alert ? '無法核對版本' : '正在核對版本…'
-    discard.hidden = !snapshot?.item.liveRevisionId || !snapshot?.item.draftRevisionId
-    discard.disabled = !!alert
-  }
   function pause(code) {
     if (events.signal.aborted || alert) return
     dialog?.close()
@@ -56,7 +39,6 @@ export function guardConflicts(form, id, collection = 'products', onSnapshot) {
       if (window.confirm('重新載入會清除本頁未存的內容。已複製要保留的文字，並準備重新核對嗎？')) location.reload()
     }))
     document.body.append(alert)
-    render()
     if (!snapshot) onSnapshot?.(undefined)
   }
   function stop(event) {
@@ -153,7 +135,6 @@ export function guardConflicts(form, id, collection = 'products', onSnapshot) {
   }
   function accept(data) {
     snapshot = data
-    render()
     onSnapshot?.(data.item)
   }
   // One explicit read for this mounted entry and its translation panel.
@@ -216,13 +197,11 @@ export function guardConflicts(form, id, collection = 'products', onSnapshot) {
     return response
   }
   window.fetch = guarded
-  render()
   const initialRead = readInitial()
   return () => {
     events.abort()
     dialog?.remove()
     alert?.remove()
-    bar?.remove()
     if (window.fetch === guarded) window.fetch = original
   }
 }

@@ -14,7 +14,6 @@ const {page,browser,context}=await localBrowser(origin)
 const products='/content/products'
 const order='/api/catalog-order?collection='
 const row=slug=>page.locator('[data-slug="'+slug+'"]')
-const edit=async(p=page)=>p.getByRole('button',{name:'調整順序'}).click()
 const cancel=async()=>page.getByRole('button',{name:'取消',exact:true}).click()
 const jump=async(item,pos,p=page)=>{
   const target=p.locator('[data-slug="'+item.slug+'"]')
@@ -22,7 +21,7 @@ const jump=async(item,pos,p=page)=>{
   await target.locator('.rank-number').click()
   if(pos==='first'||pos==='last') await target.getByText(pos==='first'?'移至最前':'移至最後').click()
   else {
-    await target.locator('form input').fill(String(pos))
+    await target.locator('.rank-panel input').fill(String(pos))
     await target.getByText('確定',{exact:true}).click()
   }
   await p.locator('[type=search]').fill('')
@@ -48,7 +47,6 @@ async function open(name='products',p=page){
   const res=await p.goto('/catalog-order/?collection='+name)
   assert.equal(res.status(),200)
   await p.locator('[data-slug]').first().waitFor()
-  if(name==='products') await edit(p)
 }
 async function list(name='products'){
   const res=await context.request.get(order+name)
@@ -124,7 +122,6 @@ try{
   await shot('position')
   await cancel()
   await page.getByLabel('第一頁').click()
-  await edit()
   const handle=row(one.slug).locator('.grip')
   await handle.focus()
   await handle.press('Space')
@@ -138,10 +135,9 @@ try{
   assert.equal(await row(one.slug).getAttribute('data-position'),'1')
   assert.equal((await api(products+'/'+one.id))._rev,original._rev)
   step('drag, keyboard, first, last, position 140, cancel')
-  await edit()
   await row(one.slug).locator('.rank-number').click()
-  await row(one.slug).locator('form input').fill('4.5')
-  assert.equal(await row(one.slug).locator('form input').evaluate(el=>el.checkValidity()),false)
+  await row(one.slug).locator('.rank-panel input').fill('4.5')
+  assert.equal(await row(one.slug).locator('.rank-panel input').evaluate(el=>el.checkValidity()),false)
   await page.keyboard.press('Escape')
   const beforeNhi=await api(products+'/'+byNhi.id)
   await jump(one,'last')

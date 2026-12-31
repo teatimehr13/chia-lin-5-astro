@@ -49,6 +49,14 @@ test('category save rejects a non-admin or a mixed editing session', async () =>
   assert.equal(await invoke('beforeSave', { collection: 'products', actor: editor }), undefined)
 })
 
+test('site settings accept only supported menus and public web links', async () => {
+  const save = content => invoke('beforeSave',{collection:'site_settings',actor:admin,content})
+  for (const content of [{footer_menu:'unknown'},{social:[{platform:'X',url:'javascript:void(0)'}]},
+    {social:[{platform:'undefined',url:'https://example.org'}]},{social:'bad'}])
+    await assert.rejects(save(content),{name:'ContentSaveRejectedError'})
+  assert.equal(await save({footer_menu:'header',social:[{platform:'LINE',url:'https://example.org'}]}),undefined)
+})
+
 test('a submitted product album controls its cover, including removal of the last photo', async () => {
   const save = content => invoke('beforeSave', { collection:'products', actor:editor, content })
   const old = { id:'a' }, next = { id:'b' }

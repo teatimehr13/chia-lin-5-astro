@@ -89,9 +89,10 @@ async function destinations(items: MenuItem[], s: SitePage) {
   return resolve
 }
 
-export function headerLinks(s:SitePage) {
+export function headerLinks(s:SitePage, slot:'header'|'footer'='header') {
   return read(async () => {
-    const menu = await getMenu('header-'+s.lang,{locale:'zh-TW',trailingSlash:'always'})
+    const menu = await getMenu(slot+'-'+s.lang,{locale:'zh-TW',trailingSlash:'always'})
+    if (!menu && slot==='footer') return []
     // Never restore links removed by an editor from an existing (even empty) menu.
     const source = menu?.items ?? s.nav.map(({key,label})=>({id:key,label,url:'#'+key,children:[]}))
     const resolve = await destinations(source,s)

@@ -78,32 +78,30 @@ body:has([data-cl-conflict]) #cl-product-fields { padding-bottom: 11rem; }
   background: white;
   border-color: currentColor;
 }
-[data-cl-version], [data-cl-list-review] {
-  display:flex; align-items:center; flex-wrap:wrap; gap:.65rem;
-  font-size:.875rem; padding-block:.5rem;
-}
-[data-cl-list-review] { padding-inline:1rem; }
-[data-cl-list-review]:has(> #chia-order) { justify-content:flex-end; }
-[data-cl-list-review="products"], [data-cl-products] [data-cl-query],
+[data-cl-sections][hidden], [data-cl-list] > div:has(.emdash-status-filter-trigger) + div,
+[data-cl-list] > .emdash-byline-filter-trigger,
+[data-cl-list] > div:has(.emdash-date-field-filter-trigger),
+[data-cl-list] > div:has(.emdash-date-field-filter-trigger) + button,
+[data-cl-products] [data-cl-query],
 [data-cl-products] > [data-cl-category] + div,
 [data-cl-products] > .emdash-byline-filter-trigger,
 [data-cl-products] > div:has(.emdash-date-field-filter-trigger),
 [data-cl-products] > div:has(.emdash-date-field-filter-trigger) + button { display:none!important; }
-[data-cl-products] > [data-cl-category], [data-cl-products] > #chia-order {
+[data-cl-products] > [data-cl-category], :is([data-cl-products],[data-cl-list]) > #chia-order {
   height:1.625rem; font-family:inherit; line-height:1.25; font-size:.75rem; font-weight:400;
   padding:0 .65rem; border-radius:.375rem; cursor:pointer;
   background:var(--color-kumo-control); color:var(--text-color-kumo-default);
   border:1px solid var(--color-kumo-line); box-shadow:0 1px 2px rgb(0 0 0 / 5%);
 }
 [data-cl-products] > [data-cl-category] { width:10rem; max-width:100%; text-overflow:ellipsis; }
-[data-cl-products] > #chia-order { margin-inline-start:auto; order:1; }
+:is([data-cl-products],[data-cl-list]) > #chia-order { margin-inline-start:auto; order:1; }
 @media(max-width:640px){
   [data-cl-products] > [data-cl-category] { width:0; min-width:5rem; flex:1; }
-  [data-cl-products] > #chia-order { padding-inline:.5rem; }
+  :is([data-cl-products],[data-cl-list]) > #chia-order { padding-inline:.5rem; }
 }
 /* These list actions do not carry the version that was reviewed. Scope the
    rule to a marked list. The HTTP guard remains required without this CSS. */
-[data-cl-list-review] + table :is(th,td):first-child:has([role="checkbox"],input[type="checkbox"]),
+table[data-cl-protected] :is(th,td):first-child:has([role="checkbox"],input[type="checkbox"]),
 body:has([data-cl-conflict="CONFLICT"]) [data-emdash-editor-canvas] fieldset > [role="alert"] button {
   display:none;
 }
@@ -118,11 +116,11 @@ body:has([data-cl-conflict="CONFLICT"]) [data-emdash-editor-canvas] fieldset > [
   margin-block:1rem; padding:.75rem; border:1px solid var(--color-kumo-line, #bbb);
   border-radius:.375rem; font-size:.9rem; line-height:1.75;
 }
-[data-cl-version] button, [data-cl-discard] button {
+[data-cl-discard] button {
   cursor:pointer; padding:.4rem .65rem; border:1px solid currentColor; border-radius:.375rem;
 }
 [data-cl-discard] [data-cl-action="confirm-discard"] { color:white; background:#962e1f; margin-inline-start:.6rem; }
-[data-cl-discard] button:disabled, [data-cl-version] button:disabled { opacity:.55; cursor:default; }
+[data-cl-discard] button:disabled { opacity:.55; cursor:default; }
 [data-cl-published] { margin: .5rem 0; font-size: .875rem }
 [data-cl-published] summary { display:list-item; cursor:pointer; font-weight:600; padding-block:.5rem }
 [data-cl-published] > div:first-of-type { display:flex; gap:.35rem; flex-wrap:wrap; align-items:center }
@@ -160,3 +158,8 @@ main:has(> [data-cl-order]) > :not([data-cl-order]){display:none!important}
 [data-cl-picker] button:disabled, [data-cl-topics] button:disabled { opacity:.45; cursor:default; }
 [data-cl-picker] [role=alert], [data-cl-topics] [role=alert] { color:#922f12; background:#fff3eb; }
 [data-cl-topics] a { text-decoration:underline; }
+
+[data-cl-picker=featured] .grip {touch-action:none;cursor:grab;min-width:2rem;min-height:2rem}
+[data-cl-picker=featured] .rank-panel > button {display:flex;align-items:center;border:none}
+[data-cl-picker=featured] .rank-panel input {width:56px;margin:0}
+[data-cl-picker=featured] li > span {flex:1 1 5rem}

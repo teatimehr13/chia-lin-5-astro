@@ -18,7 +18,7 @@ const status=async k=>{
 const picker=k=>page.locator('[data-cl-picker="'+k+'"]')
 const open=async url=>{
   await page.goto('/_emdash/admin'+url+'?locale=zh-TW')
-  await page.locator('[data-cl-section=basic]').waitFor()
+  await page.locator('[data-cl-section=basic]').waitFor({state:"attached"})
   if (!url.endsWith('/new')) await page.locator('[data-cl-translation][data-compared=true]').waitFor()
 }
 const ready=async k=>{
@@ -179,7 +179,9 @@ try {
   await open(homepage)
   await select('featured')
   await ready('featured')
-  await picker('featured').locator('[data-cl-group]').first().getByRole('button',{name:/下移/}).click()
+  await picker('featured').locator('[data-cl-group]').first().locator('.rank-number').click()
+  await picker('featured').locator('.rank-panel:popover-open input').fill('2')
+  await page.keyboard.press('Enter')
   const orderedHome=home.data.featured.slice()
   orderedHome.splice(0,2,orderedHome[1],orderedHome[0])
   assert.deepEqual((await put(homepage)).data.featured,orderedHome)
@@ -187,11 +189,11 @@ try {
   const category=(await api('/content/product_categories?limit=100')).items.find(t=>t.data.parent.length===1)
   const categoryUrl='/content/product_categories/'+category.id
   await open(categoryUrl)
-  await ready('parent')
-  const par=picker('parent')
-  const replacement=await par.locator('[data-choice]').first().getAttribute('data-choice')
-  await par.locator('[data-choice]').first().click()
-  check('single parent and no self', await par.locator('[data-cl-group]').count()===1 && !await par.locator('[data-choice="'+category.translationGroup+'"]').count())
+  const par=picker('parent').locator('select:enabled')
+  await par.waitFor()
+  const replacement=await par.locator('option').evaluateAll((options,old)=>options.find(o=>o.value && o.value!==old)?.value,category.data.parent[0])
+  await par.selectOption(replacement)
+  check('single parent and no self',await par.inputValue()===replacement && !await par.locator('option[value="'+category.translationGroup+'"]').count())
   assert.deepEqual((await put(categoryUrl)).data.parent,[replacement])
   await open('/content/products/new')
   assert(!await override.isVisible())

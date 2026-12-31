@@ -189,9 +189,10 @@ export function recheck(root,id) {
     '61a75210fd7324f73ff198fcea7db4e037564be7b9d442549502f1f01df6a988'].includes(report.outputSHA256)
   const beforeSorting=previous||report.outputSHA256==='042f1423a742737a8785cc402fd3247fcc554b2dca55cc83c66ec218c05ec3cc'
   const beforeFilters=beforeSorting||report.outputSHA256==='9402403988f4fb04857f06d286231abfaacee0de1e3bf68486dbb6e0563eb5bb'
+  const admin72=["src/admin2a/lists.css","src/admin2a/lists.mjs","src/admin2a/settings.css","src/admin2a/settings.mjs","src/site/settings.mjs","src/sorting/Featured.tsx","src/sorting/RankControl.tsx"]
   const expected=inputs.files.filter(f=>!(previous&&f==='public/mix/contact-medicines.svg')&&
     !(beforeSorting&&['src/sorting/ProductTable.tsx','src/sorting/inline.tsx','src/sorting/products.css'].includes(f))&&
-    !(beforeFilters&&['src/admin2a/product-filters.mjs','src/admin2a/medicine-tree.mjs','src/admin2a/medicine.css','src/admin2a/gallery.mjs','src/catalog/seo.ts'].includes(f)))
+    !(beforeFilters&&[...admin72,'src/admin2a/product-filters.mjs','src/admin2a/medicine-tree.mjs','src/admin2a/medicine.css','src/admin2a/gallery.mjs','src/catalog/seo.ts'].includes(f)))
   assert.deepEqual(Object.keys(snapshot),expected)
   assert.deepEqual(Object.keys(original),expected)
   assert.equal(sha(JSON.stringify(original)),report.sourceSHA256)

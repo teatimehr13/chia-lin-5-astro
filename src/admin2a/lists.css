@@ -1,0 +1,47 @@
+main:has([data-cl-list="site_settings"]) a[href*="/site_settings/new"],
+[data-cl-list="product_categories"] > div:has(.emdash-status-filter-trigger),
+[data-cl-tree], [data-cl-list="product_categories"] > :is(input,select) {display:none}
+main > div:has([role=tablist] [role=tab]:first-of-type[aria-selected=true]):has([data-cl-tree]) {
+  & [data-cl-tree] {display:block}
+  & [data-cl-tree] ~ *, & [data-cl-list] > label {display:none!important}
+  & [data-cl-list] > :is(input,select) {display:block; min-width:0; max-width:100%; height:1.8rem; font:inherit; font-size:.8125rem;
+    padding-inline:.7rem; border-radius:6px; background:var(--color-kumo-control); border:1px solid var(--color-kumo-line)}
+  & [data-cl-list] > select {width:11rem}
+}
+[data-cl-tree] {
+  border:1px solid var(--color-kumo-line); border-radius:12px; overflow:hidden; background:var(--color-kumo-base);
+  font-size:.875rem;
+  & table {width:100%; table-layout:fixed; text-align:left}
+  & th {font-weight:500; background:var(--color-kumo-control); font-size:.8125rem}
+  & :is(th,td) {padding:.65rem 1rem; overflow-wrap:anywhere}
+  & td {border-top:1px solid var(--color-kumo-line)}
+  & th:first-child {width:clamp(300px,34%,425px)}
+  & :is(th,td):nth-last-child(-n+2) {text-align:center; width:5.8rem}
+  & td:nth-child(2) {color:var(--text-color-kumo-subtle)}
+  & td div {display:flex; align-items:center; gap:.3rem}
+  & td :is(button,span) {flex:none; width:1.5rem; height:1.5rem; font-size:1.2rem}
+  & button {cursor:pointer}
+  & th button {margin-left:1rem; font-size:.75rem}
+  & small {background:var(--color-kumo-fill); white-space:nowrap; padding:2px 5px; border-radius:4px}
+  & tr:hover {background:var(--color-kumo-tint)}
+  & :is(button,a):hover {text-decoration:underline}
+  & > :is(button,p) {margin:1rem}
+}
+@media(max-width:920px) {
+  [data-cl-tree] {
+    & :is(th,td):nth-child(2) {display:none}
+    & :is(th,td):nth-last-child(-n+2) {width:3.75rem}
+    & :is(th,td) {padding:.65rem .25rem}
+    & th:first-child {width:auto}
+    & th button {margin-left:.3rem}
+  }
+}
+/* The native form owns drafts, validation, unsaved navigation and publication. */
+main:has(form[data-cl-editor="product_categories"]) {
+  background:var(--color-kumo-tint); display:grid; align-items:center;
+  & [data-settings-section="url-language"] {display:none}
+  & form[data-cl-editor] {width:min(100%, 60rem); margin:auto; max-height:35rem;
+    border:1px solid var(--color-kumo-line); border-radius:14px; background:var(--color-kumo-base); box-shadow:0 8px 35px #0001}
+}
+[data-cl-picker=parent] select {width:100%; border:1px solid var(--color-kumo-line); border-radius:.5rem;
+  padding:.5rem; background:var(--color-kumo-control); margin-block-start:.5rem}

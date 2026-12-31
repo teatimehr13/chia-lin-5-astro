@@ -14,6 +14,14 @@ async function imageUsed(db, id) {
         .map(key=>eb(eb.fn('instr',[key,eb.val(JSON.stringify(id))]),'>',0))))).limit(1).executeTakeFirst()
     if(referenced)return referenced
   }
+  // The previous schema has no icon or share columns. Inspect both active revisions.
+  const artwork=await db.selectFrom('ec_site_settings as p')
+    .innerJoin('revisions as r',join=>join.on(eb=>eb.or([
+      eb('r.id','=',eb.ref('p.draft_revision_id')),eb('r.id','=',eb.ref('p.live_revision_id'))
+    ]))).select('p.id').where(eb=>eb.or(['favicon','share_image'].map(key=>
+      eb(eb.fn('instr',[eb.fn('json_extract',['r.data',eb.val('$.'+key)]),eb.val(JSON.stringify(id))]),'>',0))))
+    .limit(1).executeTakeFirst()
+  if(artwork)return artwork
   return db.selectFrom('ec_products as p').leftJoin('revisions as r', 'r.id', 'p.draft_revision_id')
     .select('p.id').where(eb => eb.or([
       'p.photo', 'p.gallery', eb.fn('json_extract', ['r.data', eb.val('$.photo')]),

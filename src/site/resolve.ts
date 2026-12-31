@@ -1,3 +1,4 @@
+import {englishName} from './settings.mjs'
 import {intro,excerpt,productMeta} from './metadata'
 import {getCatalogue,filterItems,itemForPath,cleanPath,type Catalogue} from './catalogue'
 import {loadContent} from './content'
@@ -56,8 +57,9 @@ export async function resolveSite(url:URL){
   if(!params.has('size') && (paged||params.has('page')))params.set('size','24')
   const listing=filterItems(catalog,params,group?.slug)
   let page='missing',canonical='',alternate='',title='',switchFallback=''
-  const company=en && content.title==='嘉林藥品' ? 'Chia Lin Pharmaceuticals' : content.title||'嘉林藥品'
-  let description=intro(en)
+  const {settings}=content
+  const company=en ? settings.english || englishName : content.title||'嘉林藥品'
+  let description=settings.intro || intro(en)
   if((base===here.catalog||group||isSearch)&&!listing.invalid){
     page='catalog'
     const selected=catalog.tree.find(t=>t.slug===(listing.subgroup||listing.category))
@@ -117,7 +119,7 @@ export async function resolveSite(url:URL){
   const payload={page,lang,base:'/mix/',urls,postId,code:item?.code||'',info,filter,
     home:front?home:undefined, catalog:{lang,groups:catalog.groups,tree:catalog.tree.map(({title,label,option,parent,parentSlug,rootSlug,url,alternate,slug})=>({title,label,option,parent,parentSlug,rootSlug,url,alternate,slug})),partial:page!=='catalog',items:cards,featured:catalog.featured},
     preview:{url:'/api/inquiry/',nonce:'local',limits}}
-  return {page,lang,en,urls,canonical,alternate,description,company,title,postId,info,nav,logo,news,privacy,home,contactTitle,
+  return {page,settings,lang,en,urls,canonical,alternate,description,company,title,postId,info,nav,logo,news,privacy,home,contactTitle,
     item,story,topics,topicKey,archive,group,front,listing,catalog,payload,isSearch}
 }
 export type SitePage = Awaited<ReturnType<typeof resolveSite>>

@@ -29,8 +29,8 @@ const chosen = (page, key) => page.locator('[data-cl-action=' + key + ']')
 const open = async (page, path) => {
   await page.goto('/_emdash/admin' + path + '?locale=zh-TW')
   await page.locator('[data-cl-translation][data-compared=true]').waitFor({ timeout: 50000 })
-  if (path.startsWith('/content/products/')) assert.equal(await page.locator('[data-cl-version]').count(), 0)
-  else await page.locator('[data-cl-version]').filter({ hasText: '載入版本' }).waitFor()
+  await page.locator('form[data-cl-editor]').waitFor()
+  assert.equal(await page.locator('[data-cl-version]').count(),0)
   await page.waitForTimeout(420)
 }
 const matches = (method, path) => response => response.request().method() === method && new URL(response.url()).pathname === '/_emdash/api' + path
@@ -71,9 +71,9 @@ async function oldList() {
   for (const path of ids) old.push(await api(path))
   await a.goto('/_emdash/api/auth/dev-bypass?redirect=/_emdash/admin/content/news')
   await a.locator('tbody tr').first().waitFor({ timeout: 75000 })
-  await a.locator('[data-cl-list-review]').waitFor()
+  await a.locator('table[data-cl-protected]').waitFor()
   await a.locator('tbody tr').filter({hasText:old[1].item.data.title_zh}).first().waitFor()
-  const checkboxCell='[data-cl-list-review] + table :is(th,td):first-child:has([role="checkbox"],input[type="checkbox"])'
+  const checkboxCell='table[data-cl-protected] :is(th,td):first-child:has([role="checkbox"],input[type="checkbox"])'
   assert.ok(await a.locator(checkboxCell).count()>=3)
   assert.equal(await a.getByRole('checkbox').and(a.locator('table *')).count(),0)
   note('reviewed list excludes unsupported bulk selectors',await a.locator(checkboxCell).count())

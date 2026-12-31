@@ -1,3 +1,4 @@
+import {socialLink,modes} from './settings.mjs'
 import { allowsEnglish } from '../locale/rules.mjs'
 import { compareRank } from '../sorting/rank.ts'
 import { getEmDashCollection, getEmDashEntry, getRequestContext, runWithContext } from 'emdash'
@@ -170,7 +171,13 @@ export function settings(row: Row, lang: Lang) {
   })
   const address = str(lang==='en'?row.address_en:row.address)
   const info = { phone: str(row.phone), fax: str(row.fax), email: str(row.email), address }
-  return { title: str(row.title_zh), logo: image(row.logo).url, info, nav }
+  const settings = {
+    english: str(row.title_en), intro: text(row,'intro',lang), favicon: image(row.favicon).url,
+    share: image(row.share_image).url, mode: allowed(row.footer_menu,modes) || 'off',
+    footer: text(row,'footer',lang), copyright: str(row.copyright),
+    social: rows(row.social).filter(socialLink).map(item=>({platform:str(item.platform),url:str(item.url)}))
+  }
+  return { title: str(row.title_zh), logo: image(row.logo).url, info, nav, settings }
 }
 
 // Remove both draft overlay mechanisms for public content. A signed product

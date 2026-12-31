@@ -1,3 +1,4 @@
+import {FooterMenu,Social,mountSettings} from './settings.mjs'
 import {createElement as h, useEffect} from 'react'
 import {Picker} from './picker.mjs'
 import {Topic} from '../topics/admin.mjs'
@@ -11,6 +12,7 @@ import './medicine.css'
 import { medicinePicker } from './medicine-tree.mjs'
 import { includeLegacyPhoto, syncGallery } from './gallery.mjs'
 import { importedSeo } from '../site/metadata.ts'
+import {mountList} from './lists.mjs'
 const disposeMedicine = medicinePicker()
 
 // Display auto-filled import values as empty overrides. Keep the exact
@@ -77,7 +79,7 @@ const disposeFormValues = productFormValues()
 // The existing JSON field is a catalogue projection, never a second input.
 const CategoryProjection = () => h('span', {hidden:true,'data-cl-medicine-projection':''})
 const StoredRelations = () => null
-export const fields = {topic:Topic, categories:CategoryProjection, related:StoredRelations, featured:Picker, parent:Picker}
+export const fields = {footerMenu:FooterMenu,social:Social,topic:Topic, categories:CategoryProjection, related:StoredRelations, featured:Picker, parent:Picker}
 
 function LanguagePanel({collection, entry, editorDraft}) {
   const current = () => active?.id === entry.id && active.collection === collection ? active.translations : null
@@ -108,9 +110,11 @@ async function startSorting(button) {
   try {
     const { mountOrder } = await import('../sorting/inline')
     if (!button.isConnected || !main.isConnected) return
-    sorting = mountOrder(main, button, () => { sorting = undefined })
+    const controls = productFilters
+    if (!controls?.toolbar.contains(button)) return
+    sorting = mountOrder(main, button, controls.name, () => { sorting = undefined; controls.refresh?.() })
   } catch {
-    window.alert('無法載入商品排序，請重新整理後再試。')
+    window.alert('無法載入排序，請重新整理後再試。')
   } finally {
     button.disabled = false
   }
@@ -133,43 +137,23 @@ function syncPublicationDate() {
 }
 function syncEditor() {
   const collectionList = location.pathname.match(/^\/_emdash\/admin\/content\/(\w+)\/?$/)?.[1]
-  if (sorting && (collectionList !== 'products' || !sorting.connected())) sorting.close()
-  const toolbar = collectionList === 'products'
-    ? document.querySelector('main .emdash-status-filter-trigger')?.parentElement?.parentElement : undefined
-  if (productFilters?.toolbar !== toolbar) {
-    productFilters?.dispose()
-    productFilters = toolbar && mountProductFilters(toolbar, startSorting)
+  if (location.pathname.match(/^\/_emdash\/admin\/content\/site_settings\/new\/?$/)) {
+    location.replace('/_emdash/admin/content/site_settings')
+    return
   }
-  const table = (collectionList === 'products' || Object.hasOwn(siteSections, collectionList)) && document.querySelector('main table:not([data-cl-order] *)')
-  const notice = document.querySelector('[data-cl-list-review]')
-  if (notice && (!table || notice.nextElementSibling !== table || notice.dataset.clListReview !== collectionList)) notice.remove()
-  if (table && !notice?.isConnected) {
-    const message = document.createElement('p')
-    message.dataset.clListReview = collectionList
-    if (!['products', 'product_categories', 'news_categories'].includes(collectionList))
-      message.textContent = '請開啟單筆內容核對版本，再發布、下架、捨棄或移至回收桶。這份清單不提供批次變更。'
-    table.before(message)
+  if (sorting && (collectionList !== sorting.name || !sorting.connected())) sorting.close()
+  const list = collectionList === 'products' || Object.hasOwn(siteSections, collectionList)
+  const toolbar = list ? document.querySelector('main .emdash-status-filter-trigger')?.parentElement?.parentElement : undefined
+  if (productFilters && (productFilters.toolbar !== toolbar || productFilters.name !== collectionList)) {
+    productFilters.dispose()
+    productFilters = undefined
   }
-  const bar = table?.previousElementSibling
-  if (collectionList !== 'products' && bar?.matches('[data-cl-list-review]')) {
-    const current = bar.querySelector('#chia-order')
-    if (current && current.dataset.collection !== collectionList) current.remove()
-    if (!bar.querySelector('#chia-order')) {
-      let control
-      if (['product_categories', 'news_categories'].includes(collectionList)) {
-        control = document.createElement('a')
-        control.href = '/catalog-order/?collection=' + collectionList
-        control.target = '_blank'
-        control.rel = 'noopener'
-      }
-      if (control) {
-        control.textContent = '管理排序'
-        control.id = 'chia-order'
-        control.dataset.collection = collectionList
-        bar.prepend(control)
-      }
-    }
+  if (toolbar && !productFilters) {
+    const controls = collectionList === 'products' ? mountProductFilters(toolbar, startSorting) : mountList(toolbar,collectionList,startSorting)
+    if (controls) productFilters = {...controls,name:collectionList}
   }
+  const table = list && document.querySelector('main table:not([data-cl-order] *,[data-cl-tree] *)')
+  if (table) table.dataset.clProtected = collectionList
   const [, collection, id] = location.pathname.match(/^\/_emdash\/admin\/content\/(\w+)\/(new|[a-z0-9]{26})\/?$/i) ?? []
   const enabled = collection === 'products' || Object.hasOwn(siteSections, collection)
   const canvas = enabled ? document.querySelector('[data-emdash-editor-canvas]') : null
@@ -178,15 +162,21 @@ function syncEditor() {
     active.dispose()
     active = null
   }
-  if (form && collection === 'products') syncPublicationDate()
+  if (form) syncPublicationDate()
   else document.querySelectorAll('[data-cl-date-toggle]').forEach(button => button.remove())
   if (!form) return
   if (!active) {
+    form.dataset.clEditor = collection
     const translations = mountTranslations(form,collection)
-    const disposeGuard = id === 'new' ? null : guardConflicts(form, id, collection, translations?.compare)
+    const disposeGuard = id === 'new' ? null : guardConflicts(form, id, collection, item=>{
+      if (collection==='site_settings' && active?.id===id && item?.data) active.initial ??= structuredClone(item.data)
+      translations?.compare(item)
+    })
     active = { translations,
       id, form, collection,
       dispose() {
+        delete form.dataset.clEditor
+        this.settings?.()
         this.tabs?.dispose()
         translations?.dispose()
         disposeGuard?.()
@@ -197,10 +187,13 @@ function syncEditor() {
   const fields = canvas.querySelector('[data-editorial-field]')?.parentElement
   if (active.tabs && !active.tabs.matches(fields)) {
     active.section = active.tabs.selected()
+    active.settings?.()
+    active.settings = null
     active.tabs.dispose()
     active.tabs = null
   }
   if (fields && !active.tabs) active.tabs = mountSections(fields, active.section, siteSections[collection], collection === 'homepages' && id !== 'new')
+  if (active.tabs && collection === 'site_settings' && !active.settings) active.settings = mountSettings(active,fields)
   if (active.tabs && collection === 'products') syncGallery(active)
 }
 

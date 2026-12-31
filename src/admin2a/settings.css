@@ -1,0 +1,24 @@
+form[data-cl-editor="site_settings"] {
+  & #cl-product-fields {display:flex; flex-direction:column; align-items:flex-start}
+  & #cl-product-fields > [data-editorial-field] {width:min(100%,480px); min-width:0}
+  & textarea {min-height:5rem; height:6rem}
+}
+.cl-setting, .cl-setting > div {display:flex; align-items:center; gap:.55rem; flex-wrap:wrap; font-size:.875rem; padding-block:.35rem}
+.cl-setting :is(label,strong,p), .cl-setting > div {width:100%}
+.cl-setting :is(select,input,button),[data-cl-preview] button {
+  padding:.45rem .65rem; border-radius:6px; border:1px solid var(--color-kumo-line); background:var(--color-kumo-control); min-width:0;
+}
+.cl-setting input {flex:1 1 8rem}
+.cl-setting a {text-decoration:underline}
+.cl-setting img {max-width:110px; max-height:38px}
+.cl-setting button,[data-cl-preview] button {cursor:pointer}
+[data-cl-preview] {
+  margin:auto; width:min(34rem,95vw); max-height:90dvh; padding:1.5rem; border-radius:14px; background:var(--color-kumo-base);
+  color:var(--text-color-kumo-default); overflow-wrap:anywhere; line-height:1.75;
+  &::backdrop {background:#12213a66}
+  & button {margin-inline-end:.4rem}
+  & button:last-of-type {float:right}
+  & h3 {font-weight:600; font-size:.875rem; margin:1rem 0 .5rem; padding-top:1rem; border-top:1px solid var(--color-kumo-line)}
+  & img {max-height:6rem; max-width:100%; margin-bottom:.7rem}
+  & div img {display:inline; width:1.25rem; margin:0 .6rem 0 0}
+}

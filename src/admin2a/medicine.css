@@ -12,9 +12,9 @@
 }
 .cl-category-status { margin: .45rem .8rem .15rem; font-size: .75rem; color: var(--text-color-kumo-subtle); }
 
-/* Product editors only. Keep the native controls, including the draft bridge,
+/* Supported editors. Keep the native controls, including the draft bridge,
    mounted, and leave per-user preferences and other collections untouched. */
-body:has([data-cl-section="packaging"]) {
+body:has(form[data-cl-editor]) {
   & div:has(> [data-settings-section="publish"]) { reading-flow: flex-visual; }
   & [data-settings-section="publish"] { order: -3; }
   & [data-settings-section="taxonomies"] { order: -2; }

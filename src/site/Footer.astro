@@ -3,13 +3,47 @@ import Icon from './Icon.astro'
 import {photoAttrs} from '../images/pictures.ts'
 import type {SitePage} from './resolve'
 interface Props {site:SitePage}
-const {front,info,logo,company,urls,en}=Astro.props.site
+import {footerText} from './settings.mjs'
+import {headerLinks, type Link} from '../navigation/menu'
+const {front,info,logo,company,urls,en,settings}=Astro.props.site
+const flat=(items:Link[]):Link[] => items.flatMap(item=>[item,...flat(item.children)])
+const menu=settings.mode==='off'?[]:flat(await headerLinks(Astro.props.site,settings.mode==='header'?'header':'footer'))
+const links=menu.filter(({href})=>href.split(/[?#]/)[0]!==urls.privacy)
+const icons:Record<string,string>={
+  Facebook:'M14 22V13H17L18 9H14V7Q14 5 16 5H18V2H15Q10 2 10 7V9H7V13H10V22',
+  LINE:'M22 10C22 3 12 0 6 4S0 16 11 18L10 22Q22 16 22 10Z',
+  Instagram:'M8 2H16Q22 2 22 8V16Q22 22 16 22H8Q2 22 2 16V8Q2 2 8 2ZM16 12A4 4 0 1 0 8 12A4 4 0 1 0 16 12M17 7H17.4',
+  YouTube:'M5 5Q2 5 2 12T5 19H19Q22 19 22 12T19 5ZM10 9L15 12L10 15Z',
+  LinkedIn:'M4 9V21M4 4H4.1M10 21V9M10 14C10 8 20 6 20 14V21',
+  Threads:'M20 8C18 0 4 0 4 12S20 24 20 16S9 10 9 14S16 18 16 11Q16 5 10 8',
+  X:'M3 3H8L21 21H16ZM21 3L14 11M10 14L3 21'
+}
 ---
 <footer class="wrap" id="footer">
   <a class="logo" href={front?'#top':urls.home} data-identity={!logo?'':undefined}><img {...photoAttrs(logo||'/mix/common/identity.png','logo')} alt={company}/></a>
   <address>{info.address}<br/><a href={'tel:'+info.phone.replace(/[^0-9+]/g,'')}>{info.phone}</a>　<a href={'mailto:'+info.email}>{info.email}</a></address>
   <a href="#top" aria-label={en?'Back to top':'回到頁首'} class="up"><Icon name="arrow-up"/></a>
-  <div><small>{en
-    ? 'Portfolio preview. This is not the official website. ' + (front ? 'The scenes are AI-generated illustrations. ' : '') + 'Product information comes from this site’s catalog.'
-    : '作品集展示，非官方網站。'+(front?'情境圖為 AI 示意，':'')+'產品資料來自本站型錄。'}</small>{urls.privacy&&<a href={urls.privacy}>{en?'Privacy Policy':'隱私權政策'}</a>}</div>
+  <div class:list={[{extended:links.length||settings.social.length}]}>
+    {!!links.length&&<nav class="footer-pages" aria-label={en?'Footer':'頁尾選單'}>{links.map(item=>
+      <a href={item.href} target={item.target} rel={item.target?'noopener noreferrer':undefined}>{item.label}</a>)}</nav>}
+    {!!settings.social.length&&<nav class="footer-social" aria-label={en?'Social media':'社群連結'}>
+      {settings.social.map(({platform,url})=><a href={url} aria-label={platform} target="_blank" rel="noopener noreferrer">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+          <path d={icons[platform]}/>{platform==='LINE'&&<text x="5" y="12" font-size="6" fill="currentColor" stroke="none">LINE</text>}
+        </svg>
+      </a>)}
+    </nav>}
+    <small>{settings.footer||footerText(en,front)}{settings.copyright&&<><br/>{settings.copyright}</>}</small>
+    {urls.privacy&&<a href={urls.privacy}>{en?'Privacy Policy':'隱私權政策'}</a>}
+  </div>
 </footer>
+<style>
+  #footer > .extended {display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center}
+  #footer nav {display:flex; align-items:center; flex-wrap:wrap; gap:.6rem 1.25rem; font-size:.95rem}
+  #footer .footer-pages {flex:1 1 70%}
+  #footer .footer-social {gap:.5rem}
+  #footer .footer-social a {padding:.4rem}
+  #footer .extended :is(small,:global(.network-credits)) {flex:1 1 75%; overflow-wrap:anywhere}
+  #footer .extended nav:only-of-type {flex-basis:100%}
+  #footer nav a:hover {text-decoration:underline}
+</style>

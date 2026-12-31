@@ -15,10 +15,17 @@ page.on('request',r=>{
 const shot=name=>page.screenshot({path:'evidence/5/studio-'+start.getTime()+'-'+name+'.png',animations:'disabled',
  mask:[page.getByText(/^(?:Dev Admin|dev@emdash\.local)$/)]})
 try {
- for(const [path,n] of [['/index.json',176],['/en/index.json',175],['/sitemap.xml',466]]){
+ for(const [path,n] of [['/index.json',176],['/en/index.json',175],['/sitemap.xml',469]]){
   const r=await fetch(origin+path,{redirect:'manual'})
   assert.equal(r.status,200)
-  const count=path.includes('xml')?(await r.text()).split('<loc>').length-1:(await r.json()).length
+  let count
+  if(path.includes('xml')){
+    const paths=[...(await r.text()).matchAll(/<loc>([^<]+)/g)].map(m=>new URL(m[1]).pathname)
+    count=paths.length
+    assert.equal(new Set(paths).size,count)
+    // Studio has three translated news categories beyond the isolated seed's 466 URLs.
+    for (const key of ['shipping','guide','website']) assert(paths.includes('/en/latest-news/category/'+key+'/'))
+  }else count=(await r.json()).length
   out.checks[path]=count
   assert.equal(count,n)
  }
@@ -50,7 +57,7 @@ try {
   const r=await page.goto('/catalog-order/?collection='+col)
   assert.equal(r.status(),200)
   if(col==='products'){
-    await page.getByRole('button',{name:'調整順序'}).click()
+    await page.locator('tr[data-slug]').first().waitFor()
     const seen=new Set()
     do {
       const rows=await page.locator('tr[data-slug]').evaluateAll(nodes=>nodes.map(n=>n.dataset.slug))
@@ -64,7 +71,7 @@ try {
     await shot('sort')
     continue
   }
-  const handles=page.locator('.row[data-slug] button.grip')
+  const handles=page.locator('tr[data-slug] button.grip')
   await handles.first().waitFor()
   out.checks[col]=await handles.count()
   if(col==='product_categories'){
@@ -74,8 +81,12 @@ try {
     for(const key of keys) {
       await levels.selectOption(key)
       await handles.first().waitFor()
-      const rows=await page.locator('.row[data-slug]').evaluateAll(nodes=>nodes.map(n=>n.dataset.slug))
-      for(const slug of rows){ assert.ok(!groups.has(slug)); groups.add(slug) }
+      do {
+        const rows=await page.locator('tr[data-slug]').evaluateAll(nodes=>nodes.map(n=>n.dataset.slug))
+        for(const slug of rows){ assert.ok(!groups.has(slug)); groups.add(slug) }
+        if(await page.getByLabel('下一頁').isDisabled())break
+        await page.getByLabel('下一頁').click()
+      }while(groups.size<44)
     }
     out.checks.parentCount=out.checks[col]
     out.checks[col]=groups.size

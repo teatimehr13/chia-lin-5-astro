@@ -70,7 +70,7 @@ async function more({browser,api,mf,dir,manifest,cookies,origin,report,db}){
   const rows=p.locator('tbody tr')
   const editor=async()=>{
     await p.locator('[data-cl-translation][data-compared=true]').waitFor()
-    await p.locator('[data-cl-section=basic]').waitFor()
+    await p.locator('[data-cl-section=basic]').waitFor({state:'attached'})
   }
   const open=async(collection,slug)=>{
     step=collection
@@ -79,9 +79,7 @@ async function more({browser,api,mf,dir,manifest,cookies,origin,report,db}){
     await editor()
     return item
   }
-  const discardButton=collection=>collection==='products'
-    ? p.getByRole('button',{name:'捨棄變更',exact:true})
-    : p.locator('[data-cl-action=review-discard]')
+  const discardButton=()=>p.getByRole('button',{name:'捨棄變更',exact:true})
   const save=async(collection,before,expected)=>{
     step='save '+collection
     const path='/content/'+collection+'/'+before.id
@@ -172,14 +170,10 @@ async function more({browser,api,mf,dir,manifest,cookies,origin,report,db}){
     await discard('products',product,true)
     const category=await open('product_categories','trial-category-008')
     const parent=p.locator('[data-cl-picker=parent]')
-    await parent.locator('summary').click()
-    await parent.locator('input').fill('trial-category-038')
-    assert.equal(await parent.locator('[data-choice]').count(),0)
-    await parent.locator('input').fill('trial-category-002')
-    const option=parent.locator('[data-choice]')
-    const id=await option.getAttribute('data-choice')
-    await option.click()
-    await parent.locator('summary').click()
+    await parent.locator('select:enabled').waitFor()
+    assert.equal(await parent.locator('option[data-slug="trial-category-038"]').count(),0)
+    const id=await parent.locator('option[data-slug="trial-category-002"]').getAttribute('value')
+    await parent.locator('select').selectOption(id)
     await save('product_categories',category,{parent:[id]})
     await shot('category')
     await discard('product_categories',category)
@@ -187,7 +181,8 @@ async function more({browser,api,mf,dir,manifest,cookies,origin,report,db}){
     await tab('featured')
     const featured=p.locator('[data-cl-picker=featured]')
     await featured.locator('li').first().filter({hasText:'TRIAL-008'}).waitFor()
-    await featured.getByLabel('上移第 2 項').click()
+    await featured.locator('.rank-number').nth(1).click()
+    await featured.locator('.rank-panel:popover-open').getByText('移至最前').click()
     const order=home.data.featured.slice()
     order.unshift(order.splice(1,1)[0])
     await tab('basic')
@@ -230,7 +225,7 @@ async function more({browser,api,mf,dir,manifest,cookies,origin,report,db}){
     await search.fill('')
     const fourth=sort.locator('[data-slug="trial-product-004"]')
     await fourth.locator('.rank-number').click()
-    await fourth.locator('form input').fill('3')
+    await fourth.locator('.rank-panel input').fill('3')
     await fourth.getByText('確定',{exact:true}).click()
     assert.equal(await fourth.getAttribute('data-position'),'3')
     await sort.locator('.toolrow .accent').click()
@@ -281,8 +276,7 @@ async function more({browser,api,mf,dir,manifest,cookies,origin,report,db}){
           assert(result.hittable)
           assert.deepEqual(result.hits,[])
           assert.equal(await probe.locator('#chia-order').count(),1)
-          if(name==='products')assert.equal(await probe.locator('button#chia-order').count(),1)
-          else assert.equal(await probe.locator('#chia-order').getAttribute('href'),'/catalog-order/?collection='+name)
+          assert.equal(await probe.locator('button#chia-order').count(),1)
           check('packaged '+name+' link '+width,result)
           await shot(name+'-'+width,probe)
         }else{
@@ -320,7 +314,7 @@ async function more({browser,api,mf,dir,manifest,cookies,origin,report,db}){
         await measure('raised',1440,960)
         await measure('raised',1280,768)
         await probe.addStyleTag({content:'#chia-order{position:static;display:inline-block;white-space:nowrap;margin-inline-end:.75rem}'})
-        await probe.evaluate(()=>document.querySelector('[data-cl-list-review]').prepend(document.querySelector('#chia-order')))
+        await probe.evaluate(()=>document.querySelector('[data-cl-products]').prepend(document.querySelector('#chia-order')))
         await measure('inline',1440,960)
         await measure('inline',1280,768)
         await measure('inline',390,844)
