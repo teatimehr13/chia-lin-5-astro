@@ -225,6 +225,11 @@ form[data-cl-editor] [data-emdash-revision-view] {grid-column:1/-1;min-width:0}
   [href^="/site_pages/"],[href^="/news_categories/"],[href^="/product_categories/"],
   [href^="/news/"]
 ) {pointer-events:none;cursor:default;opacity:.45}
-form[data-cl-restricted] :is([data-testid="content-trash-actions"],[data-emdash-editor-actions] button[aria-haspopup="dialog"]) {
+form[data-cl-restricted] :is(
+  [data-cl-publish-hint],
+  [data-testid="content-trash-actions"],
+  [data-emdash-editor-actions] button[aria-haspopup="dialog"],
+  [data-settings-section="publish"] button:not([data-testid="content-timestamps"] button)
+) {
   display:none!important;
 }

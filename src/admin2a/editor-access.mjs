@@ -75,6 +75,13 @@ export function editorAccess(owner) {
     historyNotice(form)
     if(state==='edit')return
     form.dataset.clRestricted=state
+    // Keep actual publication and scheduled times visible. Only suppress
+    // the native invitation to publish now while writing is unavailable.
+    for(const p of form.querySelectorAll('[data-settings-section=publish] p')){
+      p.toggleAttribute('data-cl-publish-hint',[
+        '已可立即發佈，或排程稍後發佈','Ready to publish now or schedule for later'
+      ].includes(p.textContent.trim()))
+    }
     const panel=form.querySelector('[data-cl-translation]') ?? form.querySelector('[data-editorial-field]')?.parentElement
     if(panel && panel.previousElementSibling!==note)panel.before(note)
     // The role that may edit posts is still prevented from saving these
@@ -83,6 +90,9 @@ export function editorAccess(owner) {
       '[data-editorial-field] :is(input,textarea,select,button),'+
       '[data-cl-sections]+.cl-setting > button:nth-of-type(2),'+
       '[data-sidebar=sidebar] :is(input,textarea,select),button[type=submit],' +
+      // EmDash groups discard, schedule (including changes/removal) and
+      // date editing here. Keep the date disclosure and revisions usable.
+      '[data-settings-section=publish] button:not([data-cl-date-toggle]),' +
       '[data-testid=content-trash-actions] button,' +
       '[data-emdash-editor-actions] button[aria-haspopup=dialog]'
     )){

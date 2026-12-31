@@ -58,7 +58,7 @@ export function guardConflicts(form, id, collection = 'products', onSnapshot, on
     // The native action needs the reviewed token from this editor.
     if (['捨棄變更', 'Discard changes'].includes(trigger.textContent.trim())) {
       stop(event)
-      if (snapshot?.item.liveRevisionId && snapshot.item.draftRevisionId) review()
+      if (!form.hasAttribute('data-cl-restricted') && snapshot?.item.liveRevisionId && snapshot.item.draftRevisionId) review()
     }
   }, options)
 
