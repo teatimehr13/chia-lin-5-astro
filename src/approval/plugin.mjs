@@ -28,7 +28,12 @@ export function createPlugin() {
       },
       'content:beforeSave': {
         errorPolicy: 'abort',
-        handler: async ({ collection, actor, editedBy }) => {
+        handler: async ({ collection, actor, editedBy, content }) => {
+          // The catalogue and inquiry still read photo. Only a submitted
+          // gallery changes it, including [] when the last image was removed.
+          if (collection === 'products' && Array.isArray(content?.gallery)) {
+            return { ...content, photo: content.gallery.find(row => row?.photo)?.photo ?? null }
+          }
           if (!['product_categories','news_categories','site_settings'].includes(collection)) return
           if (!isAdmin(actor) || editedBy?.some(id => id !== actor.id)) {
             throw new ContentSaveRejectedError('僅限管理員維護分類與網站設定。')

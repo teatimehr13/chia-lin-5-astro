@@ -24,7 +24,9 @@ export async function versionGuard({ request, url, params, locals }) {
   if (!governed.has(collection) || request.method !== (action ? 'POST' : 'PUT')) return
   const body = await request.clone().json().catch(() => null)
   if (typeof body?._rev !== 'string' || !body._rev.trim())
-    return refuse(428, 'REVISION_REQUIRED', '缺少覆核版本。請開啟單筆編輯頁確認內容後再操作，捨棄請用「核對並捨棄草稿」。')
+    return refuse(428, 'REVISION_REQUIRED', collection === 'products'
+      ? '缺少覆核版本。請開啟商品編輯頁確認內容後再操作。'
+      : '缺少覆核版本。請開啟單筆編輯頁確認內容後再操作，捨棄請用「核對並捨棄草稿」。')
   if (Object.hasOwn(body, 'status'))
     return refuse(422, 'SEPARATE_STATUS_CHANGE', '請先儲存內容，另行確認發布或下架。')
   if (body.overrideLock)

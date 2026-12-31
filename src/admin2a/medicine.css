@@ -1,0 +1,64 @@
+/* EmDash 1.8 renders the popup in a portal. Move its depth offset from
+   the label to the full option for the three catalogue levels. */
+[role="group"][aria-label*="藥品分類"] > div {
+  &[hidden] { display:none; }
+  &[data-cl-locked] { opacity:.48; background:transparent; }
+  &[data-cl-locked], &[data-cl-locked] * { cursor:not-allowed; }
+  & span[style*="padding-inline-start: 0rem"] { font-weight: 600; }
+  &:has(span[style*="padding-inline-start: 1rem"]) { margin-inline-start: 1.25rem; }
+  &:has(span[style*="padding-inline-start: 2rem"]) { margin-inline-start: 2.5rem; }
+  & span[style*="padding-inline-start: 1rem"],
+  & span[style*="padding-inline-start: 2rem"] { padding-inline-start: 0 !important; }
+}
+.cl-category-status { margin: .45rem .8rem .15rem; font-size: .75rem; color: var(--text-color-kumo-subtle); }
+
+/* Product editors only. Keep the native controls, including the draft bridge,
+   mounted, and leave per-user preferences and other collections untouched. */
+body:has([data-cl-section="packaging"]) {
+  & div:has(> [data-settings-section="publish"]) { reading-flow: flex-visual; }
+  & [data-settings-section="publish"] { order: -3; }
+  & [data-settings-section="taxonomies"] { order: -2; }
+  & [data-settings-section="url-language"] { order: -1; }
+  & [data-settings-section="ownership"],
+  & [data-settings-section="bylines"],
+  & [data-settings-section]:has([data-cl-review]),
+  & [data-settings-section="taxonomies"] h3,
+  & [data-settings-section="url-language"] h3,
+  & [data-settings-section="url-language"] .grid > :has([data-settings-field="slug"]) + div,
+  & [data-testid="content-timestamps"] > :not(dl, [data-cl-date-toggle]),
+  & [data-testid="content-timestamps"]:not(:has(> dl)),
+  & [data-cl-date-toggle][aria-expanded="false"] + dl,
+  & fieldset:has([data-settings-section="publish"]) + div:has(a[href*="/settings/sidebars"]) {
+    display: none;
+  }
+  & [data-settings-section="url-language"] label,
+  & [data-settings-section="taxonomies"] span:has(+ button[aria-controls]) { font-weight: 600; }
+  &:lang(zh) [data-settings-section="url-language"] label::before { content: "網址"; }
+  & [data-testid="content-trash-actions"] { padding-bottom: 1rem; }
+  & [data-cl-date-toggle] {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 2rem;
+    font-size: .8125rem;
+    cursor: pointer;
+    color: var(--text-color-kumo-subtle);
+  }
+  & [data-cl-date-toggle]::after {
+    content: "";
+    width: .45rem;
+    height: .45rem;
+    margin-inline-end: .25rem;
+    border: solid currentColor;
+    border-width: 0 1px 1px 0;
+    transform: rotate(45deg);
+  }
+  & [data-cl-date-toggle][aria-expanded="true"]::after { transform: rotate(225deg); }
+}
+
+
+/* The bilingual collection remains the only place to edit category metadata. */
+a[href$="/admin/taxonomies/chia_medicine"],
+[data-editorial-field="categories"]:has([data-cl-medicine-projection]),
+[role=group][aria-label*="藥品分類"] ~ div { display:none !important; }

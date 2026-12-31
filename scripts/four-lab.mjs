@@ -7,6 +7,7 @@ import {installD1} from './d1-install.mjs'
 import {installD4} from './d4-model.mjs'
 import {installUI} from './d4-ui-install.mjs'
 import {installInquiry} from './p5-inquiry-install.mjs'
+import {installMedicine} from './medicine-install.mjs'
 export function copyFour(project, version='backup-4b/interactive'){
   assert.ok(['prepared','restored-4b/interactive','backup-4b/interactive'].includes(version))
   const dir=resolve(project.dir,'.local/db',project.id)
@@ -24,6 +25,7 @@ export function makeFour(kind,port,opts={}){
     project.conversion=installD4(project)
     installUI(project)
     installInquiry(project)
+    if (kind==='studio' || kind==='ui' || opts.medicine) installMedicine(project)
   }
   return project
 }

@@ -4,7 +4,7 @@ import { allowsEnglish, englishEnabled, hasText, missingEnglish, requirements } 
 // checklists separate, like the public resolver. Never count old WP IDs/URLs.
 const fields = {
   products: ['商品', {
-    title:'品名', ingredient:'成分', specification:'規格原文', indication:'適應症', dosage:'用法用量',
+    title:'品名', ingredient:'成分', specification:'產品規格', indication:'適應症', dosage:'用法用量',
     description:'商品說明', notes:'備註', alt:'主圖替代文字', seo_title:'搜尋標題', seo_description:'搜尋摘要'
   }],
   product_categories: ['藥品分類', {title:'分類名稱'}],

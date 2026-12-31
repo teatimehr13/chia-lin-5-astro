@@ -155,13 +155,15 @@ async function newForm(context) {
     await page.goto('/_emdash/admin/content/products/new?locale=zh-TW')
     await section(page, 'basic').waitFor()
     await fill(page, 'en', 'UNSAVED')
-    for (const key of ['basic','images','zh','en','packaging','seo','related','all']) {
+    for (const key of ['basic','images','zh','en','packaging']) {
       await section(page, key).click()
       row.tabs[key] = await page.locator('[data-editorial-field]:visible').evaluateAll(nodes =>
         nodes.map(el => el.dataset.editorialField))
     }
-    assert.deepEqual(Object.values(row.tabs).slice(0,7).flat().sort(), [...row.tabs.all].sort())
-    assert.equal(row.tabs.all.length, 29)
+    assert.equal(await page.locator('[data-cl-section]').count(),5)
+    assert.equal(new Set(Object.values(row.tabs).flat()).size,21)
+    assert.deepEqual(row.tabs.packaging, ['specification_zh','specification_en'])
+    assert.equal(await page.locator('[data-editorial-field]').count(), 29)
     await section(page, 'en').click()
     row.draftRetained = (await form(page)).en === 'UNSAVED'
     assert.ok(row.draftRetained && !await page.locator('#field-code').isVisible())

@@ -207,7 +207,7 @@ async function execute(){
   record('worker-route',{enabled:w.subdomain.enabled,previews:w.subdomain.previews_enabled,refs:0})
   if(mode==='shell')return
   const appConfig={type:'self_hosted',name:appName,destinations:[{type:'worker',worker_id:w.id}],
-    allowed_idps:[providers[0].id],session_duration:'1h',auto_redirect_to_identity:false,
+    allowed_idps:[providers[0].id],session_duration:'24h',auto_redirect_to_identity:false,
     app_launcher_visible:false,options_preflight_bypass:false,
     policies:[{name:'Sole member of approved account',decision:'allow',include:[{cloudflare_account_member:{account_id:id}}]}]}
   if(mode==='access'){
@@ -232,7 +232,7 @@ async function execute(){
   const app=await verifyApp()
   if(mode==='access')return
   if(/^(native|private|site)-/.test(mode)){
-    expect(site==='chia-lin-trial-p6a'&&app.session_duration==='1h','trial only with Access session limit')
+    expect(site==='chia-lin-trial-p6a'&&app.session_duration==='24h','trial only with Access session limit')
     const p=filename('policy')
     if(mode==='native-input'&&!existsSync(p))save(p,{team:org.auth_domain,audience:app.aud})
     const scope=read(p)

@@ -36,7 +36,7 @@ export function categories(entries: { data: unknown }[] | undefined, lang: Lang)
 }
 
 // Keep media local to this installation. Never copy filenames or IDs from the previous lab.
-function media(value: unknown) {
+export function media(value: unknown) {
   const item = record(value)
   const key = str(record(item.meta).storageKey) || str(item.storageKey)
   if (/^[\w-]+(?:\.[\w-]+)?\.(?:png|jpe?g|webp|gif|avif)$/i.test(key)) return '/_emdash/api/media/file/' + key
@@ -65,6 +65,8 @@ export type Summary = ReturnType<typeof summary>
 export function product(row: Row, lang: Lang, links: Category[], related: Summary[]) {
   const item = summary(row, lang, links)
   const description = field(row, 'description', lang)
+  const titleOverride = field(row, 'seo_title', lang)
+  const descriptionOverride = field(row, 'seo_description', lang)
   const packs = rows(row.packs).filter(p => typeof p.amount === 'number' && str(p.unit))
     .map(p => [String(p.amount), str(p.unit), str(p.capacity)].filter(Boolean).join(' '))
   const sources=[row.photo,...rows(row.gallery).map(g=>g.photo)]
@@ -74,8 +76,9 @@ export function product(row: Row, lang: Lang, links: Category[], related: Summar
     ...item, related, description, packs, images, galleryWidths,
     ingredient: field(row, 'ingredient', lang), indication: field(row, 'indication', lang),
     dosage: field(row, 'dosage', lang), notes: field(row, 'notes', lang),
-    seoTitle: field(row, 'seo_title', lang) || item.title,
-    seoDescription: field(row, 'seo_description', lang) || description,
+    titleOverride, descriptionOverride,
+    seoTitle: titleOverride || item.title,
+    seoDescription: descriptionOverride || description,
   }
 }
 

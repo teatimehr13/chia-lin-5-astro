@@ -68,10 +68,29 @@ async function selection(collection,id,action,request){
       .bind(JSON.stringify(ids)).first()
     if(hit.n!==ids.length)return reject('REFERENCE_UNAVAILABLE','所選的商品或分類已無法使用。請還原或重新選擇。')
     if(key==='parent'&&owner&&await cycle(owner,ids[0]))return reject('CATEGORY_CYCLE','上層分類不能指向自己的子分類。',422)
+    if (key==='parent' && publishing) {
+      const missing=await env.DB.prepare(`SELECT 1 WHERE
+        NOT EXISTS (SELECT 1 FROM ec_product_categories WHERE translation_group=? AND status='published' AND deleted_at IS NULL)
+        OR EXISTS (SELECT 1 FROM content_taxonomies a WHERE a.collection='products' AND a.taxonomy_id=?
+          AND NOT EXISTS (SELECT 1 FROM content_taxonomies b WHERE b.collection='products'
+            AND b.entry_id=a.entry_id AND b.taxonomy_id=?))`).bind(ids[0],owner,ids[0]).first()
+      if (missing) return reject('PARENT_REQUIRED','請先發布上層分類，並為使用此分類的商品勾選新的上層。')
+    }
   }
 }
 
 async function validate(collection,id,action,request,preflight){
+  if (collection==='products' && action==='terms/chia_medicine') {
+    const body=await request.clone().json().catch(()=>null)
+    const ids=body?.termIds
+    if (!Array.isArray(ids) || !Array.isArray(body.expected) || ids.some(v=>typeof v!=='string') ||
+        new Set(ids).size!==ids.length)
+      return reject('INVALID_TERMS','請重新載入商品並核對目前分類。',422)
+    const {results}=await env.DB.prepare(`SELECT id,parent_id FROM taxonomies WHERE name='chia_medicine'
+      AND id IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(ids)).all()
+    if (results.length!==ids.length || results.some(t=>t.parent_id && !ids.includes(t.parent_id)))
+      return reject('PARENT_REQUIRED','請先勾選上層分類。',422)
+  }
   const removing=request.method==='DELETE'&&(!action||action==='permanent')
   if(fields[collection]&&id&&collection!=='homepages'&&(removing||action==='unpublish'&&collection==='product_categories')){
     if(await used(collection,id))return reject(collection==='products'?'PRODUCT_IN_USE':'CATEGORY_IN_USE',

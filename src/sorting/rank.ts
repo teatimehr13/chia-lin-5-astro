@@ -29,6 +29,7 @@ export type Movable = { rank: number | null, slug: string, locked: string }
 export type Entry = Movable & {
   id: string, groupId: string, version: number, updatedAt: string,
   title: string, english: string, code?: string, nhi?: string, groups: string[],
+  photo?: string, spec?: string,
   liveRevisionId: string | null, related: string[]
 }
 export type OrderData = { rows: Entry[], categories: Entry[] }

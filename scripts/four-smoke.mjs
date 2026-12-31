@@ -26,10 +26,10 @@ try{
     await page.goto('/_emdash/api/auth/dev-bypass?redirect=/_emdash/admin/content/products')
     await page.locator('#chia-order').waitFor()
     await page.locator('tbody tr').first().waitFor()
-    view.products=await page.locator('#chia-order').getAttribute('href')
-    await page.goto(view.products)
-    await page.locator('[data-slug]').first().waitFor()
-    view.rows=await page.locator('[data-slug]').count()
+    view.products=new URL(page.url()).pathname
+    await page.locator('#chia-order').click()
+    await page.locator('[data-cl-order] [data-slug]').first().waitFor()
+    view.rows=Number(await page.locator('[data-cl-order] .toolrow h2 span').innerText())
     await page.screenshot({path:folder+'sorting.png'})
    }else{
     await page.goto('/_emdash/api/auth/dev-bypass?redirect=/visual-lab/')

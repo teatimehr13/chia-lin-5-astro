@@ -65,11 +65,6 @@ const generic={
 function prepareText(file,s) {
   if(file==='src/site/paths.json')return json({products:[],categories:[],stories:[]})
   if(file==='cms/site-copy.json')return json(generic)
-  if(file==='src/admin2a/editor.mjs'){
-    s=change(s,"const list = location.pathname.match","const host = document.querySelector('[data-cl-list-review]')\n  const list = host && location.pathname.match")
-    s=change(s,"document.body.append(anchor)","host.prepend(anchor)")
-  }
-  if(file==='src/admin2a/editor.css')s=change(s,'#chia-order{position:fixed;bottom:1.3rem;right:1.35rem;z-index:22;','#chia-order{position:static;display:inline-block;white-space:nowrap;margin-inline-end:.75rem;')
   if(file==='public/mix/catalog-data.js')s=change(s,/const hint = english \? .+/, "const hint = english ? 'Name, brand or code' : '品名、廠牌或品號'")
   if(file==='public/mix/scenery.js')return '// Synthetic scene.\n'
   if(file==='public/mix/footer.js')s=change(s,/const wordmark = [\s\S]*?let current/,"const wordmark = ''\n  let current")

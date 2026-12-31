@@ -7,18 +7,30 @@ const productSections = [
   ['images', '商品圖片', ['photo', 'gallery', 'alt_zh', 'alt_en']],
   ['zh', '中文內容', text.map(key => key + '_zh')],
   ['en', '英文內容', ['english_enabled', ...text.map(key => key + '_en')]],
-  ['packaging', '包裝規格', ['packs', 'specification_zh', 'specification_en']],
-  ['seo', 'SEO 設定', ['seo_title_zh', 'seo_description_zh', 'seo_title_en', 'seo_description_en']],
-  ['related', '相關商品', ['related']]
+  ['packaging', '包裝規格', ['packs', 'specification_zh', 'specification_en']]
 ]
+const overrides = ['seo_title_zh', 'seo_description_zh', 'seo_title_en', 'seo_description_en']
 
 export function mountSections(fields, previous, sections = productSections, preview = false) {
-  const groups = [...sections, ['all', '顯示全部', []]]
+  const product = sections === productSections
+  const groups = product ? sections : [...sections, ['all', '顯示全部', []]]
   const index = new Map(groups.flatMap(([key, , names]) => names.map(name => [name, key])))
+  if (product) {
+    index.set('related', null)
+    for (const name of overrides) index.set(name, 'basic')
+  }
   const rows = [...fields.children]
   const names = rows.map(row => row.dataset.editorialField)
   if (fields.id || fields.hasAttribute('role') || new Set(names).size !== index.size ||
       names.length !== index.size || names.some(name => !index.has(name))) return
+
+  // Keep the native label and textarea association, including older schemas.
+  if (product) {
+    for (const lang of ['zh', 'en']) {
+      const label = fields.querySelector('[data-editorial-field="specification_' + lang + '"] label span')?.firstChild
+      if (label?.nodeType === Node.TEXT_NODE) label.data = label.data.replace('規格原文', '產品規格')
+    }
+  }
 
   const nav = document.createElement('div')
   nav.role = 'tablist'
@@ -38,6 +50,29 @@ export function mountSections(fields, previous, sections = productSections, prev
     return button
   })
 
+  // Do not move React-owned inputs. Insert one disclosure before the first
+  // override and show the original controls only on the basic tab.
+  let advanced, toggle
+  if (product) {
+    advanced = document.createElement('div')
+    advanced.dataset.clAdvanced = ''
+    toggle = document.createElement('button')
+    toggle.type = 'button'
+    toggle.textContent = '進階設定'
+    toggle.setAttribute('aria-expanded','false')
+    toggle.onclick = () => {
+      toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true'))
+      select('basic')
+    }
+    const hint = document.createElement('p')
+    hint.textContent = '搜尋標題與摘要會依商品資料自動產生。只需填寫想自行指定的內容，清空即可恢復自動設定。'
+    advanced.append(toggle,hint)
+    rows[names.indexOf(overrides[0])].before(advanced)
+    for (const name of overrides) {
+      const input = rows[names.indexOf(name)].querySelector('input, textarea')
+      if (input) input.placeholder = '留白自動產生'
+    }
+  }
   function select(key, scroll = false) {
     fields.setAttribute('aria-labelledby', 'cl-tab-' + key)
     buttons.forEach(button => {
@@ -45,7 +80,12 @@ export function mountSections(fields, previous, sections = productSections, prev
       button.tabIndex = selected ? 0 : -1
       button.setAttribute('aria-selected', String(selected))
     })
-    rows.forEach((row, i) => row.toggleAttribute('data-cl-hidden', key !== 'all' && index.get(names[i]) !== key))
+    if (advanced) advanced.hidden = key !== 'basic'
+    const expanded = toggle?.getAttribute('aria-expanded') === 'true'
+    rows.forEach((row, i) => {
+      const hidden = index.get(names[i]) !== key || (product && overrides.includes(names[i]) && !expanded)
+      row.toggleAttribute('data-cl-hidden', key !== 'all' && hidden)
+    })
     if (scroll) fields.closest('[data-emdash-editor-canvas]')?.scrollTo(0, 0)
   }
   nav.onkeydown = event => {
@@ -58,25 +98,33 @@ export function mountSections(fields, previous, sections = productSections, prev
     tab.click()
   }
   const reveal = event => {
-    if (event.target.closest('[data-cl-hidden]')) select('all')
+    const row = event.target.closest('[data-editorial-field]')
+    if (!row?.hasAttribute('data-cl-hidden')) return
+    const name = row.dataset.editorialField
+    if (product && overrides.includes(name)) toggle.setAttribute('aria-expanded','true')
+    select(product ? index.get(name) || 'basic' : 'all')
   }
   fields.addEventListener('invalid', reveal, true)
+  fields.addEventListener('cl-reveal-field', reveal)
   fields.id = panelId
   fields.role = 'tabpanel'
   fields.before(nav)
   const disposePreview = preview ? publishedPreview(nav) : null
   const requested = new URLSearchParams(location.search).get('field')?.split('.')[0]
-  select(index.get(requested) || previous || 'basic')
+  if (product && overrides.includes(requested)) toggle.setAttribute('aria-expanded','true')
+  select(index.get(requested) || (groups.some(([k])=>k===previous) ? previous : 'basic'))
 
   return {
     selected: () => nav.querySelector('[aria-selected="true"]')?.dataset.clSection,
     matches: current => current === fields && nav.parentElement === fields.parentElement &&
-      rows.length === fields.childElementCount &&
+      rows.length + (advanced ? 1 : 0) === fields.childElementCount && (!advanced || advanced.parentElement === fields) &&
       rows.every((row, i) => row.parentElement === fields && row.dataset.editorialField === names[i]),
     dispose() {
       disposePreview?.()
+      advanced?.remove()
       nav.remove()
       fields.removeEventListener('invalid', reveal, true)
+      fields.removeEventListener('cl-reveal-field', reveal)
       fields.removeAttribute('role')
       fields.removeAttribute('id')
       fields.removeAttribute('aria-labelledby')

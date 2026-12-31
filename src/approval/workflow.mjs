@@ -34,6 +34,19 @@ export async function workflowGuard({request,url,locals}) {
         !labRequest(request,url)) return blocked()
   }
   if (!mutation) return
+  // Only the native, version-checked product assignments are enabled.
+  if (/^content\/products\/[0-9a-zA-Z]{26}\/terms\/chia_medicine$/.test(route) &&
+      request.method==='POST' && locals?.user?.id && locals.user.role===50) return
+  if (/^taxonomies\/chia_medicine(?:\/|$)/.test(route)) return blocked()
+  if (route==='taxonomies/bulk-tag' && request.method==='POST' && locals?.user?.id) {
+    // A bulk tag operation must not bypass the product tree or version check.
+    const body=await request.clone().json().catch(()=>null)
+    if (typeof body?.termId==='string') {
+      const term=await locals.emdash.db.selectFrom('taxonomies').select('name')
+        .where('id','=',body.termId).executeTakeFirst()
+      if (term?.name==='chia_medicine') return blocked()
+    }
+  }
   if (!devLab && /^(?:auth|setup|admin\/users)(?:\/|$)/.test(route)) {
     const refused = await accountGuard(route, request, locals)
     if (refused) return refused

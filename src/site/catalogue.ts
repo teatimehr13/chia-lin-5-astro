@@ -72,7 +72,7 @@ async function directory(codes?: string[],selection?:Selection,slug?:string):Pro
     const {titles,categories,related}=selection
     // Include duplicate names even when the other item belongs to another family.
     if(categories.length || related.length) {
-      where=` AND (e.title_zh=? OR (e.english_enabled=1 AND e.title_en=? AND e.title_en<>'') OR e.translation_group IN (SELECT value FROM json_each(?))
+      where=` AND (trim(e.title_zh)=? OR (e.english_enabled=1 AND trim(e.title_en)=? AND e.title_en<>'') OR e.translation_group IN (SELECT value FROM json_each(?))
         OR EXISTS (SELECT 1 FROM json_each(e.categories)
           WHERE value IN (SELECT value FROM json_each(?))))`
       values=[...titles,JSON.stringify(related),JSON.stringify(categories)]
@@ -116,7 +116,12 @@ export function getCatalogue(lang:Lang, detailSlug?:string, codes?:string[], wit
         if(entry&&isPreview&&signed.id===value.id&&value.slug===detailSlug&&visible(value,lang,true)){
           detail=value
           preview=true
-          const selection=selectedLinks(value,['categories','related'])
+          // Taxonomy changes are immediate, independent of the saved revision.
+          const {DB}=env as {DB:D1Database}
+          const saved=await DB.prepare('SELECT categories FROM ec_products WHERE id=? AND deleted_at IS NULL')
+            .bind(signed.id).first<{categories:string}>()
+          if(!saved)unavailable()
+          const selection=selectedLinks({...value,categories:saved.categories},['categories','related'])
           links=tree.filter(t=>selection.categories.includes(t.key))
           related=selection.related
         }
@@ -174,11 +179,13 @@ export function getCatalogue(lang:Lang, detailSlug?:string, codes?:string[], wit
       (['zh','en'] as const).some(l=>visible(detail,l,preview)&&visible(row,l)&&str(row['title_'+l])===str(detail['title_'+l])))
     // Use the same recommendations in the template and in the client picker.
     const current=detail&&items[0]
+    const otherVariants=current ? items.slice(1).filter(p=>p.title===current.title && p.productId!==current.productId)
+      .map(p=>p.specification) : []
     if(current?.subgroupSlug && !related.length){
       related=items.filter(i=>i.slug!==current.slug && i.groupSlug===current.groupSlug &&
         i.subgroupSlug===current.subgroupSlug).slice(0,4).map(i=>i.slug)
     }
-    return {lang,tree,items,groups,featured:[] as string[],preview,related,duplicateTitle}
+    return {lang,tree,items,groups,featured:[] as string[],preview,related,duplicateTitle,otherVariants}
   },!!detailSlug)
 }
 export type Catalogue=Awaited<ReturnType<typeof getCatalogue>>

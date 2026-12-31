@@ -42,13 +42,28 @@ try {
  const path='/_emdash/api/auth/dev-bypass?redirect=/_emdash/admin/content/products'
  await page.goto(path)
  await page.waitForURL(/\/_emdash\/admin\/content\/products/)
- await page.locator('[data-cl-list-review]').waitFor()
+ await page.locator('[data-cl-products] #chia-order').waitFor()
  await page.locator('tbody tr').nth(1).waitFor()
  out.checks.admin=[new URL(page.url()).pathname,await page.locator('tbody tr').count()]
  await shot('admin')
  for(const col of ['products','product_categories','news_categories']){
   const r=await page.goto('/catalog-order/?collection='+col)
   assert.equal(r.status(),200)
+  if(col==='products'){
+    await page.getByRole('button',{name:'調整順序'}).click()
+    const seen=new Set()
+    do {
+      const rows=await page.locator('tr[data-slug]').evaluateAll(nodes=>nodes.map(n=>n.dataset.slug))
+      for(const slug of rows){ assert.ok(!seen.has(slug)); seen.add(slug) }
+      if(await page.getByLabel('下一頁').isDisabled()) break
+      await page.getByLabel('下一頁').click()
+    } while(seen.size<176)
+    assert.equal(seen.size,176)
+    out.checks[col]=seen.size
+    await page.getByLabel('第一頁').click()
+    await shot('sort')
+    continue
+  }
   const handles=page.locator('.row[data-slug] button.grip')
   await handles.first().waitFor()
   out.checks[col]=await handles.count()
@@ -65,7 +80,6 @@ try {
     out.checks.parentCount=out.checks[col]
     out.checks[col]=groups.size
   }
-  if(col==='products')await shot('sort')
   assert.equal(out.checks[col],{products:176,product_categories:44,news_categories:4}[col])
  }
  assert.deepEqual(out.changes,[])

@@ -1,6 +1,7 @@
 ---
 import { collections, type Collection } from '../sorting/rank'
 import OrderEditor from '../sorting/OrderEditor'
+import '@emdash-cms/admin/styles.css'
 import '../sorting/order.css'
 export const prerender = false
 const headers = { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex', 'X-Frame-Options': 'DENY', 'Vary': 'Cookie' }
@@ -30,7 +31,9 @@ const name = (Object.hasOwn(collections, key) ? key : 'products') as Collection
           ))}
         </nav>
       </header>
-      <OrderEditor client:load name={name} />
+      <OrderEditor client:only="react" name={name}>
+        <p slot="fallback">讀取中…</p>
+      </OrderEditor>
       <noscript>請啟用 JavaScript 操作排序。</noscript>
     </main>
   </body>

@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro'
 import { env } from 'cloudflare:workers'
 import { links } from '../../catalog/snapshot'
+import { media } from '../../catalog/model'
 import { collections, compareRank, numericRank, orderSnapshot, type Collection, type Entry } from '../../sorting/rank'
 
 export const prerender = false
@@ -15,15 +16,20 @@ async function readList(collection: Collection) {
     const { results } = await DB.prepare(`
       SELECT id, translation_group AS groupId, slug, title_zh AS title, title_en AS english,
         live_revision_id AS liveRevisionId, ${fields.map(field => field + ',').join(' ')}
-        version, updated_at AS updatedAt, rank, ${name === 'products' ? 'code, nhi,' : ''}
+        version, updated_at AS updatedAt, rank, ${name === 'products' ? 'code, nhi, photo, specification_zh AS spec,' : ''}
         CASE WHEN draft_revision_id IS NOT NULL THEN '待審草稿'
              WHEN scheduled_at IS NOT NULL THEN '已排程'
              WHEN live_revision_id IS NULL THEN '版本未確認' ELSE '' END AS locked
       FROM ec_${name} WHERE deleted_at IS NULL AND locale = 'zh-TW' AND status = 'published'
     `).all<Omit<Entry, 'groups' | 'related'> & { categories?: string, parent?: string, related?: string }>()
-    return results.map(({ categories, parent, related, ...row }) => {
+    return results.map(({ categories, parent, related, photo, ...row }) => {
       const ids = links({ categories, parent, related }, fields)
-      return { ...row, rank: numericRank(row.rank), groups: ids.categories ?? ids.parent ?? [], related: ids.related ?? [] }
+      let image: unknown = photo
+      if (photo) {
+        try { image = JSON.parse(photo) } catch { /* Older media fields can contain plain paths. */ }
+      }
+      return { ...row, photo: photo ? media(image) : undefined, rank: numericRank(row.rank),
+        groups: ids.categories ?? ids.parent ?? [], related: ids.related ?? [] }
     }).sort(compareRank)
   }
   const [rows, categories] = await Promise.all([

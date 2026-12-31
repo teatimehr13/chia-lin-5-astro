@@ -71,7 +71,8 @@ async function open(page, path, check = true) {
   const acquired = await lock
   assert.equal(acquired.status(), 200)
   if (check) assert.equal((await acquired.json()).data.heldByCaller, true)
-  await page.locator('[data-cl-version]').filter({ hasText: '載入版本' }).waitFor()
+  if (path.startsWith('/content/products/')) await page.locator('[data-cl-section=basic]').waitFor()
+  else await page.locator('[data-cl-version]').filter({ hasText: '載入版本' }).waitFor()
   assert.equal(await page.locator('[data-cl-translation]').count(), 0)
   await page.waitForTimeout(340)
 }
@@ -99,7 +100,8 @@ async function forms() {
     assert.equal(String(saved.item.data[field]), value)
     assert.equal(saved.item.liveRevisionId, entry.liveRevisionId)
     assert.ok(saved.item.draftRevisionId)
-    await admin.locator('[data-cl-action=review-discard]').waitFor()
+    if (collection === 'products') await admin.getByRole('button', { name:'捨棄變更', exact:true }).waitFor()
+    else await admin.locator('[data-cl-action=review-discard]').waitFor()
     report.cases.push({ collection, status, snapshot: saved.item.version, publishedUnchanged: true })
     console.log(collection, status)
     save()

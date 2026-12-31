@@ -44,7 +44,8 @@ const updates={
   nav:{previous:'album',folder:'real-O684Fy',id:'cloud-e6a0ae',digest:'01e27848672607887712ae0c3f504a02442cf9a3007741ab2fc444a25b74e86f'}
 }
 const release=mode.split('-')[0]
-const inline=release==='inline'||release==='mobile'
+const sorting=release==='sorting'
+const inline=release==='inline'||release==='mobile'||sorting
 const automatic=inline||release==='automatic'
 const submitLabel=automatic||release==='submit'
 const concise=submitLabel||release==='concise'
@@ -77,6 +78,8 @@ if(delivery){
   updates.inline={previous:'automatic',folder:'real-IOi6tA',id:'cloud-rfE2SU',digest:'8785163732820853c6a42c3b8f204edceeb766de61fb902e7fd2ee3d78c26d11'}
   actions.push('mobile-deploy','mobile-reopen','mobile-verify')
   updates.mobile={previous:'inline',folder:'real-qU9ajs',id:'cloud-54elrP',digest:'042f1423a742737a8785cc402fd3247fcc554b2dca55cc83c66ec218c05ec3cc'}
+  actions.push('sorting-deploy','sorting-reopen','sorting-verify')
+  updates.sorting={previous:'mobile',folder:'real-zBt9on',id:'cloud-HeUZ8i',digest:'9402403988f4fb04857f06d286231abfaacee0de1e3bf68486dbb6e0563eb5bb'}
 }
 const update=updates[release]
 // Permit only an exact redirect stub. An arbitrary 302 HTML document is a failure.
@@ -242,12 +245,13 @@ async function execute(){
     expect(app.policies?.length===1&&idOk(app.policies[0].id),'exactly one policy')
     const policy=app.policies[0].include?app.policies[0]:await call('read policy','/access/apps/'+knownApp.id+'/policies/'+app.policies[0].id)
     expect(policy.decision==='allow'&&policy.include?.length===1&&policy.include[0].cloudflare_account_member?.account_id===id,'only verified member')
+    expect(app.session_duration==='24h'&&!policy.session_duration,'private trial 24h with inherited policy duration')
     record('worker-specific-access',{allTraffic:true,soleMember:true,alternativeLogins:false})
     return app
   }
   const app=await verifyApp()
   const scope=read(filename('policy'))
-  expect(app.session_duration==='1h'&&scope.team===org.auth_domain&&scope.audience===app.aud,'pinned public Access issuer and audience')
+  expect(scope.team===org.auth_domain&&scope.audience===app.aud,'pinned public Access issuer and audience')
   async function versions(){
     const r=await call('read versions',workerByName+'/versions')
     const v=r.items??r
@@ -446,7 +450,9 @@ async function execute(){
           expect(active===await currentDeploy(),'same live deployment')
           record('live inquiry module and provider URLs')
         }
-        await gate(['/contact/','/api/inquiry-send/',...(release==='mobile'?['/mix/catalog-data.js','/optimized/home.css','/optimized/inner.css']:[])])
+        await gate(['/contact/','/api/inquiry-send/',...(release==='mobile'||sorting?['/mix/catalog-data.js','/optimized/home.css','/optimized/inner.css']:[]),
+          ...(sorting?['/_emdash/admin/content/products','/api/catalog-order','/catalog-order/',
+            '/_astro/admin-registry.DyoTKOeX.js','/_astro/editor-904eb2de.DZgozHdN.css','/_astro/inline.DpqQudMT.js','/_astro/OrderEditor.D9klW1Rt.js']:[])])
         return
       }
       if(mode==='turnstile-resume'){
@@ -467,7 +473,7 @@ async function execute(){
     }
     if(mode===release+'-deploy'){
       expect(active===prior&&w.subdomain.enabled&&!existsSync(versionFile),'owned bilingual predecessor')
-      await gate(['/mix/product.js'])
+      await gate(['/mix/product.js',...(sorting?['/_emdash/admin/content/products','/api/catalog-order','/catalog-order/']:[])])
       await verifyApp()
       expect(await currentDeploy()===prior,'unchanged private revision')
       if(['frontfix','rfq','lightform','whitetoast','neutraltoast','contacthero'].includes(release)){

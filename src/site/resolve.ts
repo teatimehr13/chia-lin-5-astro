@@ -81,7 +81,8 @@ export async function resolveSite(url:URL){
       if(alternate)alternate+='?'+query
     }
   }else if(item&&!paged){
-    page='product';title=item.seoTitle;description=productMeta(item,en)
+    const seo=productMeta(item,en,catalog.otherVariants)
+    page='product';title=seo.title;description=seo.description
     canonical=item.url;alternate=catalog.preview?'':item.alternate
   }else if(story&&!paged){
     page='story';title=story.title;description=excerpt(story.plain,en);canonical=story.url;alternate=story.alternate

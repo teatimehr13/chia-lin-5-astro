@@ -3,7 +3,7 @@ import {compareRank} from '../sorting/rank.ts'
 
 // The published list is paginated. Never commit a partial list or reuse it
 // across editors. Keep the form's own selection intact if refresh fails.
-async function published(collection, signal) {
+export async function published(collection, signal) {
   const query = new URLSearchParams({status:'published', locale:'zh-TW', limit:'100'})
   const rows = [], seen = new Set()
   while (true) {

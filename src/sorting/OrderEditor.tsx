@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { compareRank, moveRank, numericRank, lineage, type Entry, type Collection, type OrderData } from './rank'
+import ProductTable from './ProductTable'
 import { loadOrder, publishRank } from './save'
 
 const label = (row: Entry) => [row.code && '＃' + row.code, row.title || row.slug].filter(Boolean).join('　')
@@ -9,7 +10,7 @@ const errorMessage = (error: unknown) => error instanceof TypeError || error ins
   '未收到完整回應，請檢查連線' : error instanceof Error ? error.message : '讀取失敗'
 type Outcome = { row: Entry, status: string }
 
-export default function OrderEditor({ name }: { name: Collection }) {
+export default function OrderEditor({ name, onExit }: { name: Collection, onExit?: () => void }) {
   const products = name === 'products'
   const tree = name === 'product_categories'
   const [data, setData] = useState<OrderData>({ rows: [], categories: [] })
@@ -45,6 +46,9 @@ export default function OrderEditor({ name }: { name: Collection }) {
     normalize([row.code, row.nhi, row.title, row.english, row.slug].join(' ')).includes(normalize(search)))
   const frozen = busy || stale
   const locked = data.rows.filter(row => row.locked).length
+  useEffect(() => {
+    if (published.length && !dirty.length && !busy && !stale) onExit?.()
+  }, [published.length, dirty.length, busy, stale, onExit])
 
   useEffect(() => {
     loadOrder(name).then(data => { setData(data); setNotice('') })
@@ -58,16 +62,20 @@ export default function OrderEditor({ name }: { name: Collection }) {
   }, [dirty.length, invalid])
 
   function move(from: number, to: number) {
-    if (frozen || invalid || from === to) return
+    if (frozen || invalid || from === to) return false
     const list = moveRank(siblings, from, to)
-    if (!list) return setNotice('此位置受待審草稿或同值排序限制，請先覆核草稿或調整排序值。')
+    if (!list) {
+      setNotice('此位置受待審草稿或同值排序限制，請先覆核草稿或改選其他位置。')
+      return false
+    }
     setChanges(current => {
       const next = { ...current }
       for (const item of list) next[item.id] = String(item.rank ?? '')
       return next
     })
     setNotice('已將 ' + label(siblings[from]) + ' 移至第 ' + (to + 1) + ' 位。')
-    requestAnimationFrame(() => document.getElementById(siblings[from].id)?.scrollIntoView({ block: 'nearest' }))
+    if (!products) requestAnimationFrame(() => document.getElementById(siblings[from].id)?.scrollIntoView({ block: 'nearest' }))
+    return true
   }
 
   async function save() {
@@ -96,8 +104,7 @@ export default function OrderEditor({ name }: { name: Collection }) {
   }
 
   return <>
-    <p className="help">{products ? '中英文與所有分類共用商品順序，篩選後仍按全站位置移動。' :
-      tree ? '主分類與各組子分類分開排序。' : '中英文共用分類順序。'}數字小的在前，空白排最後，同值依網址代稱排序。</p>
+    {!products && <p className="help">{tree ? '主分類與各組子分類分開排序。' : '中英文共用分類順序。'}數字小的在前，空白排最後，同值依網址代稱排序。</p>}
     <div className="filters">
       <input type="search" aria-label="搜尋" placeholder={products ? '搜尋品名、品號或健保碼' : '搜尋分類名稱'}
         value={search} onChange={e => setSearch(e.target.value)} />
@@ -113,6 +120,13 @@ export default function OrderEditor({ name }: { name: Collection }) {
       <span>{results.length} / {siblings.length} 筆</span>
     </div>
     {locked > 0 && <p className="warning">清單內有 {locked} 筆草稿、排程或版本未確認，已鎖定。只列出正式內容。</p>}
+    {products ? <>
+      <ProductTable inline={!!onExit} results={results} count={siblings.length} changed={new Set(dirty.map(row => row.id))}
+        frozen={frozen} stale={stale} filter={JSON.stringify([search, group])} move={move} notice={notice}
+        cancel={() => { setChanges({}); setNotice(''); onExit?.() }}
+        confirm={() => { dialog.current?.showModal(); dialog.current?.querySelector('ul')?.scrollTo(0, 0) }}/>
+      {(published.length > 0 || failure) && <button onClick={() => summary.current?.showModal()}>逐筆結果</button>}
+    </> : <>
     <div className="sheet">
       <div className="columns" aria-hidden="true"><span>位置</span><span>名稱</span><span>排序值</span><span>移動</span><span>指定位置</span></div>
       {results.map(({row, index}) => {
@@ -185,6 +199,7 @@ export default function OrderEditor({ name }: { name: Collection }) {
           逐筆確認{dirty.length ? ' (' + dirty.length + ')' : ''}</button>
       </>}
     </footer>
+    </>}
     <dialog ref={dialog} aria-label="確認排序">
       <h2>確認發布 1 筆排序</h2>
       <p>只發布下列第一筆。其他變更須另行確認，可能包含篩選範圍外的項目。取消不會回復已發布的排序。</p>

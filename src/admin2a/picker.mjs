@@ -56,7 +56,7 @@ export function Picker({id, label, value, onChange}) {
         button('移除',()=>onChange(selected.filter(g=>g!==group)),{disabled:!list,'aria-label':'移除第 '+(i+1)+' 項'}))
     })),
     h('details',{onToggle:e=>expand(e.currentTarget.open)},
-      h('summary',null, single ? '選擇或更換上層分類' : products ? '加入商品' : '加入分類'),
+      h('summary',null, single ? '選擇或更換上層分類' : '加入商品'),
       h('input',{id, type:'search',value:query, disabled:!list, onChange:e=>search(e.target.value),
         onKeyDown:e=>{if (e.key==='Enter') e.preventDefault()},
         placeholder:products ? '搜尋品名、品號、規格或健保碼' : '搜尋分類名稱或代稱'}),

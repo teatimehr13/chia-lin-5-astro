@@ -16,14 +16,18 @@ export function guardConflicts(form, id, collection = 'products', onSnapshot) {
   const original = window.fetch
   const events = new AbortController()
   const options = { capture: true, signal: events.signal }
-  const bar = document.createElement('div')
-  bar.dataset.clVersion = ''
-  const label = document.createElement('span')
-  const discard = button('review-discard', '核對並捨棄草稿', review)
-  bar.append(label, discard)
-  let snapshot, alert, dialog
+  let snapshot, alert, dialog, bar, label, discard
 
   function render() {
+    // Products use the native publishing panel as the only discard entry.
+    if (collection === 'products') return
+    if (!bar) {
+      bar = document.createElement('div')
+      bar.dataset.clVersion = ''
+      label = document.createElement('span')
+      discard = button('review-discard', '核對並捨棄草稿', review)
+      bar.append(label, discard)
+    }
     const fields = form.querySelector('[data-editorial-field]')?.parentElement
     if (fields && bar.parentElement !== fields.parentElement)
       (form.querySelector('[data-cl-translation], [data-cl-sections]') ?? fields).before(bar)
@@ -69,11 +73,10 @@ export function guardConflicts(form, id, collection = 'products', onSnapshot) {
     const trigger = event.target.closest('button')
     if (!trigger) return
     if (alert && trigger.closest('[data-emdash-editor-canvas] fieldset > [role="alert"]')) stop(event)
-    // The built-in discard request has no body. In other locales the server
-    // still refuses that request and points to the always-visible replacement.
+    // The native action needs the reviewed token from this editor.
     if (['捨棄變更', 'Discard changes'].includes(trigger.textContent.trim())) {
       stop(event)
-      if (!alert && !discard.hidden) review()
+      if (snapshot?.item.liveRevisionId && snapshot.item.draftRevisionId) review()
     }
   }, options)
 
@@ -93,6 +96,7 @@ export function guardConflicts(form, id, collection = 'products', onSnapshot) {
     const references = { categories: '藥品分類', parent: '上層分類', related: '相關商品', featured: '首頁精選' }
     const lines = ['草稿網址代稱　' + (item.slug || '未設定')]
     for (const [key, value] of Object.entries(item.data)) {
+      if (collection === 'products' && key === 'categories') continue
       if (Object.hasOwn(references, key) && Array.isArray(value)) {
         const names = value.map(group => {
           const choice = form.querySelector('[data-cl-group="' + CSS.escape(group) + '"]')
@@ -186,6 +190,11 @@ export function guardConflicts(form, id, collection = 'products', onSnapshot) {
     const headers = new Headers(init.headers ?? input.headers)
     headers.set('X-ChiaLin-Editor', 'reviewed')
     init = { ...init, headers }
+    // A full form PUT must not stage the pre-edit snapshot of native terms.
+    if (collection === 'products' && method === 'PUT' && Object.hasOwn(body.data ?? {}, 'categories')) {
+      delete body.data.categories
+      init.body = JSON.stringify(body)
+    }
     const reviewed = snapshot
     const response = await original.call(window, input, init).catch(error => {
       pause('RESULT_UNKNOWN')
@@ -213,7 +222,7 @@ export function guardConflicts(form, id, collection = 'products', onSnapshot) {
     events.abort()
     dialog?.remove()
     alert?.remove()
-    bar.remove()
+    bar?.remove()
     if (window.fetch === guarded) window.fetch = original
   }
 }

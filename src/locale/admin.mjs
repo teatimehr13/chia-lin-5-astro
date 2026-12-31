@@ -46,7 +46,7 @@ function showStatus(panel, summary, form) {
       button.dataset.clField = key
       button.onclick = () => {
         const row = form.querySelector('[data-editorial-field="'+key.split('.')[0]+'"]')
-        if (row?.hasAttribute('data-cl-hidden')) form.querySelector('[data-cl-section="all"]')?.click()
+        if (row?.hasAttribute('data-cl-hidden')) row.dispatchEvent(new Event('cl-reveal-field',{bubbles:true}))
         const input = form.querySelector('[id="field-'+key+'"]') ?? row?.querySelector('.ProseMirror')
         row?.scrollIntoView({block:'center'})
         input?.focus({preventScroll:true})

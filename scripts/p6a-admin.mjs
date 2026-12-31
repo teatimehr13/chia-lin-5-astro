@@ -69,7 +69,7 @@ async function more({browser,api,mf,dir,manifest,cookies,origin,report,db}){
   const tab=key=>p.locator('[data-cl-section="'+key+'"]').click()
   const rows=p.locator('tbody tr')
   const editor=async()=>{
-    await p.locator('[data-cl-version]').filter({hasText:'載入版本'}).waitFor()
+    await p.locator('[data-cl-translation][data-compared=true]').waitFor()
     await p.locator('[data-cl-section=basic]').waitFor()
   }
   const open=async(collection,slug)=>{
@@ -79,12 +79,15 @@ async function more({browser,api,mf,dir,manifest,cookies,origin,report,db}){
     await editor()
     return item
   }
+  const discardButton=collection=>collection==='products'
+    ? p.getByRole('button',{name:'捨棄變更',exact:true})
+    : p.locator('[data-cl-action=review-discard]')
   const save=async(collection,before,expected)=>{
     step='save '+collection
     const path='/content/'+collection+'/'+before.id
     const [r]=await Promise.all([p.waitForResponse(r=>r.request().method()==='PUT'&&new URL(r.url()).pathname==='/_emdash/api'+path),p.keyboard.press('Control+s')])
     assert.equal(r.status(),200)
-    await p.locator('[data-cl-action=review-discard]').waitFor()
+    await discardButton(collection).waitFor()
     const {item}=await api(path)
     assert(item.draftRevisionId&&before.liveRevisionId===item.liveRevisionId)
     for(const [key,value] of Object.entries(expected))assert.deepEqual(item.data[key],value)
@@ -92,7 +95,7 @@ async function more({browser,api,mf,dir,manifest,cookies,origin,report,db}){
   }
   const discard=async(collection,before,screen=false)=>{
     step='discard '+collection
-    await p.locator('[data-cl-action=review-discard]').click()
+    await discardButton(collection).click()
     await p.locator('[data-cl-discard][open]').waitFor()
     if(screen)await shot('review')
     await Promise.all([p.waitForEvent('domcontentloaded'),p.locator('[data-cl-action=confirm-discard]').click()])
@@ -149,25 +152,23 @@ async function more({browser,api,mf,dir,manifest,cookies,origin,report,db}){
     await rows.locator('a[href*="'+product.id+'"]').first().click()
     await editor()
     const keys=[]
-    for(const key of ['basic','images','zh','en','packaging','seo','related']){
+    for(const key of ['basic','images','zh','en','packaging']){
       await tab(key)
       keys.push(...await p.locator('[data-editorial-field]:visible').evaluateAll(nodes=>nodes.map(n=>n.dataset.editorialField)))
     }
-    assert.equal(new Set(keys).size,29)
-    await tab('all')
-    assert.equal(await p.locator('[data-editorial-field]:visible').count(),29)
-    check('7 product tabs, all 29 fields')
-    await tab('related')
-    const picker=p.locator('[data-cl-picker=related]')
-    await picker.locator('li').first().filter({hasText:'TRIAL-003'}).waitFor()
-    await picker.getByLabel('上移第 2 項').click()
-    await picker.locator('li').first().filter({hasText:'TRIAL-002'}).waitFor()
-    await shot('related')
+    assert.equal(new Set(keys).size,21)
+    assert.equal(await p.locator('[data-cl-section]').count(),5)
+    await tab('basic')
+    assert.equal(await p.locator('[data-editorial-field]').count(),29)
+    await p.locator('[data-cl-advanced] button').click()
+    assert.equal(await p.locator('[data-editorial-field^=seo_]:visible').count(),4)
+    check('5 product tabs, optional SEO and preserved relations')
+    await shot('advanced')
     await tab('zh')
     await p.locator('#field-title_zh').fill('雙語存稿測試')
     await tab('en')
     await p.locator('#field-title_en').fill('Bilingual local draft')
-    await save('products',product,{title_zh:'雙語存稿測試',title_en:'Bilingual local draft',related:[...product.data.related].reverse()})
+    await save('products',product,{title_zh:'雙語存稿測試',title_en:'Bilingual local draft',related:product.data.related})
     await discard('products',product,true)
     const category=await open('product_categories','trial-category-008')
     const parent=p.locator('[data-cl-picker=parent]')
@@ -218,32 +219,37 @@ async function more({browser,api,mf,dir,manifest,cookies,origin,report,db}){
     step='order'
     await p.goto(list+'products')
     await rows.nth(19).waitFor()
-    const [sort]=await Promise.all([ctx.waitForEvent('page'),p.locator('#chia-order').click()])
-    sort.setDefaultTimeout(12500)
-    const ordered=sort.locator('.row')
-    await ordered.nth(174).waitFor()
-    assert.equal(await ordered.count(),175)
+    await p.locator('#chia-order').click()
+    const sort=p.locator('[data-cl-order]')
+    const ordered=sort.locator('tbody tr')
+    await ordered.nth(19).waitFor()
+    assert.equal(await sort.locator('.toolrow h2 span').innerText(),'175')
     const search=sort.locator('[type=search]')
     await search.fill('trial004')
     assert.equal(await ordered.count(),1)
     await search.fill('')
     const fourth=sort.locator('[data-slug="trial-product-004"]')
-    await fourth.locator('.grip').press('ArrowUp')
+    await fourth.locator('.rank-number').click()
+    await fourth.locator('form input').fill('3')
+    await fourth.getByText('確定',{exact:true}).click()
     assert.equal(await fourth.getAttribute('data-position'),'3')
-    await sort.locator('footer .primary').click()
+    await sort.locator('.toolrow .accent').click()
     await sort.locator('dialog[open]').waitFor()
-    await shot('sort-confirm',sort)
+    await shot('sort-confirm',p)
     await sort.locator('dialog[open] .primary').click()
-    await sort.locator('output').filter({hasText:'已發布 1 筆排序'}).waitFor()
-    await sort.reload()
-    await ordered.nth(174).waitFor()
+    await sort.waitFor({state:'detached'})
+    await p.reload()
+    await p.locator('#chia-order').click()
+    await ordered.nth(19).waitFor()
     assert.equal(await fourth.getAttribute('data-position'),'3')
     const ranks=await db.prepare('SELECT code,rank FROM ec_products WHERE status=? ORDER BY rank LIMIT 4').bind('published').all()
     assert.deepEqual(ranks.results.map(r=>r.code),['TRIAL-001','TRIAL-002','TRIAL-004','TRIAL-003'])
     check('single confirmed rank survives reload',ranks.results)
-    await sort.setViewportSize({width:390,height:844})
-    await shot('sort-mobile',sort)
-    await sort.close()
+    const priorViewport=p.viewportSize()
+    await p.setViewportSize({width:390,height:844})
+    await shot('sort-mobile',p)
+    await sort.locator('.toolrow .cancel').click()
+    if(priorViewport)await p.setViewportSize(priorViewport)
     assert.equal(await db.prepare('SELECT count(*) n FROM chia_reference_write').first('n'),0)
     // Optional visual experiment on a throwaway DOM only. Never score a proposed style as shipped.
     if(strict||process.argv[3]==='--layout-probe'){
@@ -251,7 +257,7 @@ async function more({browser,api,mf,dir,manifest,cookies,origin,report,db}){
       const probe=await ctx.newPage()
       await probe.goto(list+'products')
       await probe.locator('tbody tr').nth(19).waitFor()
-      await probe.locator('[data-cl-list-review]').waitFor()
+      await probe.locator('[data-cl-products] #chia-order').waitFor()
       const measure=async(name,width,height)=>{
         await probe.setViewportSize({width,height})
         await probe.waitForTimeout(450)
@@ -275,7 +281,8 @@ async function more({browser,api,mf,dir,manifest,cookies,origin,report,db}){
           assert(result.hittable)
           assert.deepEqual(result.hits,[])
           assert.equal(await probe.locator('#chia-order').count(),1)
-          assert.equal(await probe.locator('#chia-order').getAttribute('href'),'/catalog-order/?collection='+name)
+          if(name==='products')assert.equal(await probe.locator('button#chia-order').count(),1)
+          else assert.equal(await probe.locator('#chia-order').getAttribute('href'),'/catalog-order/?collection='+name)
           check('packaged '+name+' link '+width,result)
           await shot(name+'-'+width,probe)
         }else{
@@ -303,7 +310,7 @@ async function more({browser,api,mf,dir,manifest,cookies,origin,report,db}){
           await probe.locator('tbody tr').first().waitFor()
           await probe.locator('#chia-order').waitFor()
           if(kind!=='products')await measure(kind,1440,960)
-          else assert.equal(await probe.locator('#chia-order').getAttribute('href'),'/catalog-order/?collection=products')
+          else assert.equal(await probe.locator('button#chia-order').count(),1)
           check('sidebar navigation to '+kind)
         }
       }else{

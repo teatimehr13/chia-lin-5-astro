@@ -1,0 +1,79 @@
+.product-table{color:var(--text-color-kumo-default);font-size:14px;font-variant-numeric:tabular-nums}
+.product-table .toolrow,.toolrow>div,.toolrow h2,.product-table :is(table,.toolrow) button{display:flex;align-items:center;gap:8px}
+.product-table .toolrow{justify-content:space-between;min-height:74px;padding:16px 22px;background:var(--color-kumo-elevated)}
+.toolrow h2{font-size:17px;font-weight:650}
+.toolrow span{font-size:13px;line-height:22px;color:var(--text-color-kumo-subtle);background:var(--color-kumo-tint);padding:0 8px;border-radius:7px;font-weight:500}
+.product-table :where(table,.toolrow) button{justify-content:center;border-radius:7px;color:var(--text-color-kumo-subtle);line-height:1;background:transparent}
+.product-table :where(table,.toolrow) button:hover:enabled{background:var(--color-kumo-tint);color:var(--color-kumo-brand)}
+.product-table :is(table,.toolrow) button:disabled{opacity:.3;cursor:default}
+.toolrow button.cancel{background:var(--color-kumo-control);color:var(--text-color-kumo-default)}
+.toolrow button{font-size:14px;font-weight:550;height:37px;padding:0 14px;border:1px solid var(--color-kumo-line)}
+.toolrow button.accent{color:white;background:var(--color-kumo-brand);border-color:var(--color-kumo-brand)}
+.product-table .toolrow button.accent:hover:enabled{background:var(--color-kumo-brand-hover);color:white}
+.product-table table{table-layout:fixed;width:100%;border-spacing:0;border-collapse:separate}
+.product-table :is(td,th){text-align:left;vertical-align:middle;padding:6px 14px;border-top:1px solid var(--color-kumo-fill);overflow-wrap:anywhere}
+.product-table th{color:var(--text-color-kumo-subtle);background:var(--color-kumo-elevated);font-weight:550;font-size:13px;height:39px}
+.product-table tbody tr{background:var(--color-kumo-base)}
+.product-table tbody tr:hover{background:var(--color-kumo-elevated)}
+.product-table tbody tr.moving{position:relative;z-index:2;background:color-mix(in srgb, var(--color-kumo-brand) 10%, var(--color-kumo-base));box-shadow:0 5px 16px rgb(0 0 0 / 14%)}
+.product-table .handle{width:52px;text-align:center;padding-inline:9px 0}
+.handle button{width:40px;height:40px;cursor:grab;touch-action:none}
+.handle button:active{cursor:grabbing}
+.product-table .rank{width:76px;padding-inline:5px;text-align:center;color:var(--text-color-kumo-subtle)}
+.product-table .thumb{text-align:center;width:92px;padding:5px}
+.thumb img{height:44px;width:64px;object-fit:contain;display:block;margin:auto}
+.product-table .code{width:13%}
+.product-table .title{font-weight:550}
+.product-table .title small{display:none;color:var(--text-color-kumo-subtle);font-weight:400;margin-top:2px}
+.product-table .spec{width:23%;color:var(--text-color-kumo-subtle)}
+@media(max-width:850px){
+.product-table .code,.product-table .spec{display:none}
+.product-table .title small{display:block}
+.product-table .toolrow{padding:12px;min-height:60px}
+.product-table :is(td,th){padding-inline:5px}
+}
+@media(max-width:540px){
+.product-table .handle{width:32px;padding:0}
+.handle button{width:32px;height:44px}
+.product-table .rank{width:44px;padding-inline:2px}
+.product-table .thumb{width:44px;padding:2px}
+.thumb img{width:42px;height:44px}
+.product-table .title{font-size:13px}
+.product-table td.title{height:64px}
+.toolrow h2{font-size:15px;gap:4px}
+.toolrow button{padding:0 9px;font-size:13px;gap:4px}
+.toolrow span{padding:0 5px}
+}
+@media(max-width:360px){.editing .thumb{display:none}.editing .toolrow span{display:none}}
+.product-table .rank-number{margin:auto;width:40px;height:36px;color:var(--text-color-kumo-default);font-weight:550;text-decoration:underline dotted var(--color-kumo-interact);text-underline-offset:4px}
+.product-table .rank-number:hover,.product-table .rank-number:focus-visible,.rank:has(:popover-open) .rank-number{background:var(--color-kumo-info-tint);text-decoration:none}
+.product-table .rank-panel{position:fixed;inset:auto;margin:0;padding:6px;width:222px;border:1px solid var(--color-kumo-line);background:var(--color-kumo-base);color:var(--text-color-kumo-default);box-shadow:0 6px 22px rgb(0 0 0 / 13%);border-radius:11px;font:14px/1.5 system-ui,'Microsoft JhengHei',sans-serif}
+.rank-panel>button{justify-content:flex-start;color:var(--text-color-kumo-default);width:100%;height:37px;padding:0 10px;gap:11px}
+.rank-panel form{margin:5px 3px 2px;border-top:1px solid var(--color-kumo-fill);padding:11px 2px 1px;display:flex;align-items:center;justify-content:space-between}
+.rank-panel input{width:56px;height:33px;background:var(--color-kumo-base);text-align:center;appearance:textfield;border:1px solid var(--color-kumo-line);border-radius:6px;font-size:16px}
+.rank-panel input::-webkit-inner-spin-button,.rank-panel input::-webkit-outer-spin-button{appearance:none}
+.rank-panel input:focus{outline:2px solid var(--color-kumo-focus);border-color:var(--color-kumo-brand)}
+.rank-panel form button{background:var(--color-kumo-brand);color:white;padding:0 11px;height:33px;margin-left:6px}
+.product-table .rank-panel form button:hover:enabled{background:var(--color-kumo-brand-hover);color:white}
+
+.page-end{position:sticky;bottom:0;z-index:4;background:var(--color-kumo-elevated);border-top:1px solid var(--color-kumo-fill);padding:10px 20px}
+@media(max-width:640px){
+.page-end{padding:9px 12px}
+.page-end [data-slot=pagination-controls]{align-items:center;flex-basis:100%}
+.page-end [data-slot=pagination-page-size]{margin-left:auto}
+.page-end [data-slot=pagination-info]{font-size:13px}
+}
+
+
+.product-table{background:var(--color-kumo-elevated);border:1px solid var(--line);border-radius:12px;overflow:clip}
+.product-table .toolrow{position:sticky;top:0;z-index:4;flex-wrap:wrap}
+.product-table .toolrow output{flex:1;text-align:center;color:var(--text-color-kumo-subtle);font-size:13px;overflow-wrap:anywhere}
+.product-table .toolrow output.warning{color:var(--text-color-kumo-warning)}
+.product-table h2{margin:0}
+.product-table tr{scroll-margin-block:110px}
+.product-table tr.changed{background:var(--color-kumo-info-tint);box-shadow:inset 3px 0 var(--color-kumo-brand)}
+.product-table .grip{padding:0}
+.product-table .title strong{display:block}
+@media(max-width:800px){
+  .product-table .toolrow output{order:3;flex-basis:100%}
+}

@@ -49,6 +49,17 @@ test('category save rejects a non-admin or a mixed editing session', async () =>
   assert.equal(await invoke('beforeSave', { collection: 'products', actor: editor }), undefined)
 })
 
+test('a submitted product album controls its cover, including removal of the last photo', async () => {
+  const save = content => invoke('beforeSave', { collection:'products', actor:editor, content })
+  const old = { id:'a' }, next = { id:'b' }
+  const gallery = [{ photo:next }, { photo:old }]
+  assert.deepEqual(await save({ title_zh:'品名', photo:old, gallery }), { title_zh:'品名', photo:next, gallery })
+  assert.equal((await save({ gallery:[{ photo:null }, ...gallery] })).photo, next)
+  assert.equal((await save({ photo:old, gallery:[] })).photo, null)
+  assert.equal(await save({ rank:10 }), undefined)
+  assert.equal(await save({ photo:old, gallery:null }), undefined)
+})
+
 test('out-of-scope collections keep their default behavior', async () => {
   const event = { collection: 'out_of_scope', actor: editor }
   for (const hook of ['beforePublish', 'beforeSchedule', 'beforeUnpublish', 'beforeSave']) {

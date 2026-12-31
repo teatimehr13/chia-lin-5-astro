@@ -1,5 +1,39 @@
 /* Without the tab strip, the native long form is always visible. */
 [data-cl-sections] ~ #cl-product-fields > [data-cl-hidden] { display: none !important; }
+[data-cl-advanced] { border-top: 1px solid var(--color-kumo-line,#ccc); padding-top: .75rem; }
+[data-cl-advanced] button {
+  display: flex; align-items: center; gap: .55rem; width: 100%; cursor: pointer;
+  font-size: .875rem; font-weight: 500; padding: .4rem .15rem;
+}
+[data-cl-advanced] button::before {
+  content: ''; width: .45rem; height: .45rem;
+  border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg);
+}
+[data-cl-advanced] button[aria-expanded=true]::before { transform: rotate(45deg); }
+[data-cl-advanced] button[aria-expanded=false] + p { display: none; }
+[data-cl-advanced] p { font-size: .875rem; line-height: 1.6; color: var(--text-color-kumo-subtle,inherit); }
+#cl-product-fields:has(> [data-cl-advanced]) [data-editorial-field^="seo_description_"] textarea { min-height: 5rem; height: 6rem; }
+#cl-product-fields:has(> [data-editorial-field="gallery"]) > [data-editorial-field="photo"] { display: none; }
+/* Preserve imported pack rows in the native form, including on Show all. */
+#cl-product-fields:has(> [data-editorial-field="specification_zh"]) > [data-editorial-field="packs"] { display: none; }
+[data-cl-cover] {
+  flex-shrink: 0;
+  border-radius: .375rem;
+  padding: .3rem .55rem;
+  font-size: .8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+span[data-cl-cover] {
+  color: var(--color-kumo-elevated, Canvas);
+  background: var(--color-kumo-default, CanvasText);
+}
+button[data-cl-cover] {
+  border: 1px solid var(--color-kumo-line, #bbb);
+  cursor: pointer;
+}
+button[data-cl-cover]:is(:hover,:focus-visible) { border-color: currentColor; }
+button[data-cl-cover]:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 body:has([data-cl-conflict]) #cl-product-fields { padding-bottom: 11rem; }
 #cl-product-fields [data-editorial-field] { scroll-margin-top: 7rem; }
 [data-cl-sections] {
@@ -49,6 +83,24 @@ body:has([data-cl-conflict]) #cl-product-fields { padding-bottom: 11rem; }
   font-size:.875rem; padding-block:.5rem;
 }
 [data-cl-list-review] { padding-inline:1rem; }
+[data-cl-list-review]:has(> #chia-order) { justify-content:flex-end; }
+[data-cl-list-review="products"], [data-cl-products] [data-cl-query],
+[data-cl-products] > [data-cl-category] + div,
+[data-cl-products] > .emdash-byline-filter-trigger,
+[data-cl-products] > div:has(.emdash-date-field-filter-trigger),
+[data-cl-products] > div:has(.emdash-date-field-filter-trigger) + button { display:none!important; }
+[data-cl-products] > [data-cl-category], [data-cl-products] > #chia-order {
+  height:1.625rem; font-family:inherit; line-height:1.25; font-size:.75rem; font-weight:400;
+  padding:0 .65rem; border-radius:.375rem; cursor:pointer;
+  background:var(--color-kumo-control); color:var(--text-color-kumo-default);
+  border:1px solid var(--color-kumo-line); box-shadow:0 1px 2px rgb(0 0 0 / 5%);
+}
+[data-cl-products] > [data-cl-category] { width:10rem; max-width:100%; text-overflow:ellipsis; }
+[data-cl-products] > #chia-order { margin-inline-start:auto; order:1; }
+@media(max-width:640px){
+  [data-cl-products] > [data-cl-category] { width:0; min-width:5rem; flex:1; }
+  [data-cl-products] > #chia-order { padding-inline:.5rem; }
+}
 /* These list actions do not carry the version that was reviewed. Scope the
    rule to a marked list. The HTTP guard remains required without this CSS. */
 [data-cl-list-review] + table :is(th,td):first-child:has([role="checkbox"],input[type="checkbox"]),
@@ -81,8 +133,9 @@ body:has([data-cl-conflict="CONFLICT"]) [data-emdash-editor-canvas] fieldset > [
 [data-cl-published] [data-viewport] { overflow:hidden; border:1px solid #becbd3; background:#f2f6f8 }
 [data-cl-published] iframe { max-width:none; margin:0 auto; transform-origin:left top; display:block; border:none }
 
-#chia-order{position:fixed;bottom:1.3rem;right:1.35rem;z-index:22;padding:.58rem 1rem;background:#13564c;color:white;border-radius:.5rem;box-shadow:0 3px 12px #003c3433;font:600 14px/1.35 system-ui;text-decoration:none}
-#chia-order:hover,#chia-order:focus-visible{background:#093730}
+#chia-order{display:inline-block;white-space:nowrap;cursor:pointer;padding:.58rem 1rem;background:var(--color-kumo-control);color:var(--text-color-kumo-default);border:1px solid var(--color-kumo-line);border-radius:.5rem;font:600 14px/1.35 system-ui;text-decoration:none}
+#chia-order:hover,#chia-order:focus-visible{background:var(--color-kumo-tint)}
+main:has(> [data-cl-order]) > :not([data-cl-order]){display:none!important}
 
 [data-editorial-field="navigation"]{display:none!important}
 [data-editorial-field="topics"]:has(~ [data-editorial-field="topic_key"] [data-cl-topics]),

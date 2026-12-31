@@ -195,7 +195,7 @@ async function execute(){
   }
   const app=await verifyApp()
   const scope=read(filename('policy'))
-  expect(app.session_duration==='1h'&&scope.team===org.auth_domain&&scope.audience===app.aud,'pinned public Access issuer and audience')
+  expect(app.session_duration==='24h'&&scope.team===org.auth_domain&&scope.audience===app.aud,'pinned public Access issuer and audience')
   async function versions(){
     const r=await call('read versions',workerByName+'/versions')
     const v=r.items??r
