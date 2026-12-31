@@ -44,10 +44,13 @@ const updates={
   nav:{previous:'album',folder:'real-O684Fy',id:'cloud-e6a0ae',digest:'01e27848672607887712ae0c3f504a02442cf9a3007741ab2fc444a25b74e86f'}
 }
 const release=mode.split('-')[0]
-const delivery=release==='inquiry'
+const styles=release==='styles'
+const delivery=release==='inquiry'||styles
 if(delivery){
   actions.push('inquiry-review','inquiry-deploy','inquiry-reopen','inquiry-verify','inquiry-resume')
   updates.inquiry={previous:'contacthero',folder:'real-ZI2qto',id:'cloud-5Jr4uG',digest:'61a75210fd7324f73ff198fcea7db4e037564be7b9d442549502f1f01df6a988'}
+  actions.push('styles-deploy','styles-reopen','styles-verify')
+  updates.styles={previous:'inquiry',folder:'real-we7KWQ',id:'cloud-Nkk1xf',digest:'596fea54de89ce14202d6a70da970dce9dc3a14380f92ed258098db53d661bbe'}
 }
 const update=updates[release]
 // Permit only an exact redirect stub. An arbitrary 302 HTML document is a failure.
@@ -241,6 +244,7 @@ async function execute(){
   const pendingFile=filename('inquiry-provisioned')
   let provisioned=delivery && existsSync(pendingFile)
   let activeDelivery=delivery && existsSync(filename('inquiry-live'))
+  if(styles)expect(provisioned&&activeDelivery,'reuse existing notification settings')
   async function settings(profile=phase){
     const r=await call('binding summary',scriptPath+'/settings')
     const b=r.bindings
@@ -361,7 +365,7 @@ async function execute(){
       await setHost(true)
       await new Promise(r=>setTimeout(r,25000))
       await verifyApp()
-      await gate(['/mix/briefing.webp','/_emdash/api/media/file/01MB0SK97D3GFC0RZ7P329X7FB.jpg','/sitemap.xml','/_emdash/api/setup/status','/_emdash/api/auth/dev-bypass','/catalog-order/',...(update?['/mix/product.js']:[])])
+      await gate(['/mix/briefing.webp','/_emdash/api/media/file/01MB0SK97D3GFC0RZ7P329X7FB.jpg','/sitemap.xml','/_emdash/api/setup/status','/_emdash/api/auth/dev-bypass','/catalog-order/',...(update?['/mix/product.js']:[]),...(styles?['/mix/contact-medicines.svg','/optimized/inner.css','/contact/','/api/inquiry-send/']:[])])
       const preview='https://'+version.slice(0,8)+'-'+host
       const r=await anonymous(preview+'/',{method:'GET',agent:false,rejectUnauthorized:true,signal:AbortSignal.timeout(10000)})
       expect(r.status===404,'preview disabled')
@@ -381,9 +385,9 @@ async function execute(){
     if(delivery){
       const result=await batch(['SELECT fingerprint, receipt, expires, lease, email, line, attempts FROM chia_inquiry LIMIT 0','SELECT bucket, hits, expires FROM chia_inquiry_limit LIMIT 0'])
       expect(result.length===2,'inquiry tables ready')
-      if(mode==='inquiry-review'||mode==='inquiry-verify'){
+      if(mode==='inquiry-review'||mode===release+'-verify'){
         expect(w.subdomain.enabled && active===(mode==='inquiry-review'?prior:current()),'expected active site')
-        if(mode==='inquiry-verify'){
+        if(mode===release+'-verify'){
           const url=base+scriptPath+'/content/v2'
           expected={url,method:'GET'}
           const r=await client.fetch(url,{method:'GET'},{timeoutInSeconds:45,maxRetries:0})
@@ -391,7 +395,7 @@ async function execute(){
           expect(r.ok,'read deployed code '+r.status)
           const deployed=await r.text()
           for(const marker of ['INQUIRY_DELIVERY','Cf-Access-Jwt-Assertion','api.brevo.com/v3/smtp/email',
-            'api.line.me/v2/bot/message/push','私有站會實際寄送']){
+            'api.line.me/v2/bot/message/push','私有站會實際寄送',...(styles?['title page-banner','前往詢價','Continue to inquiry']:[])]){
             expect(deployed.includes(marker),'live delivery module')
           }
           expect(active===await currentDeploy(),'same live deployment')
@@ -418,7 +422,7 @@ async function execute(){
         record('editor locks',editing)
         // The operator confirmed this frontend-only update. Leave editor leases untouched.
       }
-      if(delivery){
+      if(delivery&&!styles){
         expect(!provisioned&&!activeDelivery,'first delivery setup')
         const v=JSON.parse(readFileSync(0,'utf8'))
         const {configuration}=await import('../src/inquiry/notify.ts')

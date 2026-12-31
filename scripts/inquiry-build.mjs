@@ -18,10 +18,12 @@ const put=(file,b)=>{mkdirSync(dirname(file),{recursive:true});assert.equal(real
 const {id:account}=verifiedProject()
 const db=get('db'),kv=get('private')
 assert(db.name===site+'-db'&&kv.title===site+'-session-private')
-const current=['package.json','package-lock.json','src/site/Inquiry.astro','public/mix/inquiry.js','src/inquiry/notify.ts','src/inquiry/submit.ts','src/inquiry/preview.ts','src/pages/api/inquiry-send.ts','src/pages/api/inquiry.ts','src/images/guard.ts']
+// Only the private runtime and protected admin adaptations come from the
+// verified base. All public assets and components follow the working tree.
+const privateOverrides=new Set(['astro.config.mjs','cloudflare.config.ts','src/worker.ts','src/admin2a/editor.css','src/admin2a/editor.mjs'])
 const out={}
 for(const f of inputs.files){
- let data=readSafe(join(current.includes(f)||f==='public/mix/contact-medicines.svg'?root:orig,f))
+ let data=readSafe(join(privateOverrides.has(f)?orig:root,f))
  if(f==='cloudflare.config.ts'){
    const cfg=data.toString().replace('INQUIRY_MODE: bindings.text("mock")','INQUIRY_MODE: bindings.text("access"), INQUIRY_DELIVERY: bindings.secret()').replace('RESEND_API_KEY','BREVO_API_KEY')
    assert(cfg.includes('INQUIRY_DELIVERY: bindings.secret()'))
@@ -29,7 +31,9 @@ for(const f of inputs.files){
  }
  put(join(base,f),data);out[f]=hash(data)
 }
-assert(current.every(f=>out[f]))
+for(const f of inputs.files.filter(f=>f.startsWith('public/')||f.startsWith('src/site/'))){
+ assert.equal(out[f],hash(readSafe(join(root,f))),f)
+}
 for(const f of ['ops/cloud-inputs.json','ops/cloud-example.json','cms/start.sql','src/images/access.sql','src/inquiry/schema.sql','scripts/p5-init.mjs','scripts/p5-cloud-check.mjs','scripts/p5-cloud.mjs']){
  let data=readSafe(join(root,f))
  if(f==='scripts/p5-cloud.mjs')data=Buffer.from(data.toString().replace("join(local,'cloud-cache')","join(root,'../../cloud-cache')"))
@@ -50,6 +54,6 @@ const gzipKB=Number(s.match(/gzip:\s*([\d.]+)/i)?.[1])
 log({status:r.status,gzipKB,dry:s.includes('--dry-run: exiting now.'),id,folder:basename(folder)})
 assert(r.status===0&&s.includes('--dry-run: exiting now.')&&gzipKB>0&&gzipKB<3072)
 const result={site,dir:basename(folder),id,source:checked.sourceSHA256,digest:checked.outputSHA256,gzipKB}
-put(join(control,site+'-inquiry-build.json'),JSON.stringify(result))
+put(join(control,site+'-styles-build.json'),JSON.stringify(result))
 log(result)
 

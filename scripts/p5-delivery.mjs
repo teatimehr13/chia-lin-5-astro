@@ -12,9 +12,10 @@ import {localBrowser} from './browser.mjs'
 import {databaseFile} from './d1-install.mjs'
 import {DatabaseSync,backup} from 'node:sqlite'
 import {generateKeyPair,exportJWK,SignJWT} from 'jose'
-const access=process.argv[2]==='private-inquiry'
-const location=access?join(root,'.local/real-ZI2qto/chia-lin-5-astro'):root
-const id=access?'cloud-5Jr4uG':process.argv[2]
+const styles=process.argv[2]==='private-styles'
+const access=styles||process.argv[2]==='private-inquiry'
+const location=access?join(root,'.local',styles?'real-we7KWQ':'real-ZI2qto','chia-lin-5-astro'):root
+const id=styles?'cloud-Nkk1xf':access?'cloud-5Jr4uG':process.argv[2]
 assert.equal(basename(root),'chia-lin-5-astro')
 assert.match(id,/^cloud-[a-zA-Z0-9]{6}$/)
 const base=join(location,'.local',id)
@@ -205,6 +206,35 @@ try {
   })
   page.on('pageerror',e=>report.errors.push(e.name))
   page.setDefaultTimeout(30000)
+  if(styles){
+    for(const width of [1440,390]){
+      await page.setViewportSize({width,height:920})
+      const pages=[]
+      for(const path of ['/contact/','/products/','/news/','/en/contact-us/','/en/products/','/en/latest-news/']){
+        await page.goto(origin+path)
+        await page.evaluate(()=>document.fonts.ready)
+        const result=await page.locator('.page-banner:visible').evaluate(el=>{
+          const art=getComputedStyle(el,'::before')
+          return {height:el.offsetHeight,art:art.backgroundImage.includes('/mix/contact-medicines.svg'),
+            size:getComputedStyle(el.querySelector('h1 small')).fontSize,
+            label:document.querySelector('#quote-preview .quote-actions a')?.textContent.trim(),
+            full:Math.abs(parseFloat(art.width)-innerWidth)<2}
+        })
+        console.log(width,path,result)
+        assert.ok(result.art&&result.full)
+        assert.equal(result.label,path.startsWith('/en/')?'Continue to inquiry':'前往詢價')
+        if(path==='/products/'||path==='/contact/'||path==='/news/'){
+          await page.screenshot({path:join(root,'.local','styles-'+width+'-'+path.split('/')[1]+'.png'),
+            clip:{x:0,y:0,width,height:width>500?365:280},animations:'disabled'})
+        }
+        pages.push(result)
+      }
+      assert.equal(new Set(pages.map(p=>p.height)).size,1)
+      assert.equal(new Set(pages.map(p=>p.size)).size,1)
+      step('Matched full-width banners and inquiry CTA',{width,pages:pages.length})
+    }
+    statuses.length=0
+  }
   await page.setViewportSize({width:390,height:844})
   await page.goto(origin+'/contact/')
   assert.equal(await page.locator('#request').getAttribute('data-mode'),'live')
