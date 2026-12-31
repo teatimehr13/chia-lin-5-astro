@@ -156,6 +156,39 @@ function syncPublicationDate() {
     date.before(toggle)
   }
 }
+// EmDash focuses the margin composer before the settings pane has collapsed.
+// Its absolute card then moves with the field, after the browser has scrolled.
+function followComment(canvas) {
+  const layout=new MutationObserver(reveal)
+  let input
+  function reveal() {
+    if (document.activeElement!==input) return
+    const box=input.getBoundingClientRect()
+    const view=canvas.getBoundingClientRect()
+    if (box.top<view.top || box.bottom>view.bottom) {
+      input.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'})
+    }
+  }
+  function focus({target}) {
+    const card=target.matches('aside textarea') && target.closest('aside .absolute')
+    if (!card) return
+    layout.disconnect()
+    input=target
+    layout.observe(card,{attributeFilter:['style']})
+    reveal()
+  }
+  function stop() {
+    layout.disconnect()
+    input=undefined
+  }
+  canvas.addEventListener('focusin',focus)
+  canvas.addEventListener('focusout',stop)
+  return ()=>{
+    stop()
+    canvas.removeEventListener('focusin',focus)
+    canvas.removeEventListener('focusout',stop)
+  }
+}
 function syncEditor() {
   const collectionList = location.pathname.match(/^\/_emdash\/admin\/content\/(\w+)\/?$/)?.[1]
   syncSettingsRoute()
@@ -190,9 +223,11 @@ function syncEditor() {
       if (collection==='site_settings' && active?.id===id && item?.data) active.initial ??= structuredClone(item.data)
       translations?.compare(item)
     })
+    const disposeComment = followComment(canvas)
     active = { translations,
       id, form, collection,
       dispose() {
+        disposeComment()
         delete form.dataset.clEditor
         this.settings?.()
         this.tabs?.dispose()

@@ -19,7 +19,7 @@ const closeMenus = () => {menu('mobile',false);menu('mega',false)}
 // A category opens a new document. Move only the horizontal filter strip.
 if (ChiaWP.page === 'news') {
   const revealTopic = () => {
-    const active = $('.nr-filters a[aria-current]')
+    const active = $('.nr-filters a:focus') || $('.nr-filters a[aria-current]')
     if (!active) return
     const strip = active.parentElement
     const bounds = strip.getBoundingClientRect()
@@ -27,6 +27,7 @@ if (ChiaWP.page === 'news') {
     if (link.right > bounds.right) strip.scrollLeft += Math.ceil(link.right - bounds.right)
     else if (link.left < bounds.left) strip.scrollLeft -= Math.ceil(bounds.left - link.left)
   }
+  $('.nr-filters')?.addEventListener('focusin', revealTopic)
   document.fonts.ready.then(revealTopic)
   window.addEventListener('pageshow', revealTopic)
   window.addEventListener('resize', revealTopic)

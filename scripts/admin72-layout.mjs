@@ -160,6 +160,33 @@ try {
     await shot('touch-'+key)
     console.log('B20 touch and draft order OK',key)
   }
+  await view(1024,768)
+  await edit('products','product-106')
+  await tab('zh')
+  const comment=page.locator('[data-editorial-field=title_zh] > button.absolute').first()
+  const trigger=await comment.boundingBox()
+  await finger('touchStart',trigger.x+trigger.width/2,trigger.y+trigger.height/2)
+  await finger('touchEnd')
+  const input=page.locator('[data-emdash-editor-canvas] aside textarea:focus')
+  await input.waitFor()
+  // The native settings panel collapses after initial focus. Check the settled
+  // coordinates before any Playwright locator action can scroll it back.
+  await page.waitForTimeout(1750)
+  const point=await input.evaluate(el=>{
+    const b=el.getBoundingClientRect()
+    const x=b.x+b.width/2,y=b.y+b.height/2
+    return document.elementFromPoint(x,y)===el ? {x,y} : null
+  })
+  assert(point,'Focused comment must remain clickable after layout')
+  await finger('touchStart',point.x,point.y)
+  await finger('touchEnd')
+  await page.keyboard.type('test')
+  assert.equal(await input.inputValue(),'test')
+  await shot('comment')
+  await page.keyboard.press('Control+a')
+  await page.keyboard.press('Backspace')
+  await page.keyboard.press('Escape')
+  console.log('B34 focused margin comment OK')
   await view(320,700)
   await page.goto('/news/')
   const last=page.locator('.nr-filters a').last()
@@ -186,7 +213,20 @@ try {
   await view(280,700)
   await topicVisible()
   await shot('topic-scroll')
-  console.log('B24 active news topic OK')
+  for (const width of [280,300]) {
+    await view(width,700)
+    const links=page.locator('.nr-filters a')
+    await links.first().focus()
+    for (const key of ['Tab','Shift+Tab']) {
+      for(let i=1;i<await links.count();i++) await page.keyboard.press(key)
+      const focused=key==='Tab'?last:links.first()
+      assert(await focused.evaluate(el=>{
+        const box=el.getBoundingClientRect(),strip=el.parentElement.getBoundingClientRect()
+        return document.activeElement===el && box.left>=strip.left-1 && box.right<=strip.right+1
+      }))
+    }
+  }
+  console.log('B24 B31 B33 news topic and keyboard focus OK')
   assert.deepEqual(errors,[])
 } finally {
   await browser.close()

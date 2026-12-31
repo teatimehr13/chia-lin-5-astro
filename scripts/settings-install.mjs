@@ -11,13 +11,16 @@ const fields = [
   ['footer_menu','頁尾選單','string','footerMenu'],['footer_zh','中文頁尾文字','text','settingText'],['footer_en','英文頁尾文字','text','settingText'],
   ['copyright','版權資訊'],['social','社群連結','json','social']
 ]
-function migrate(db) {
+const widgetName=name=>'chia-lin-product-editor:'+name
+function pendingSettings(db) {
   const id=db.prepare("SELECT id FROM _emdash_collections WHERE slug='site_settings'").get().id
   const existing=db.prepare('SELECT slug,type,widget FROM _emdash_fields WHERE collection_id=?').all(id)
   assert(existing.every(r=>fields.some(([name])=>name===r.slug)))
-  const widgetName=name=>'chia-lin-product-editor:'+name
   if (existing.length===fields.length && fields.every(([slug,,,widget])=>!widget ||
     existing.some(f=>f.slug===slug && f.widget===widgetName(widget)))) return
+  return {id,existing}
+}
+function migrate(db,{id,existing}) {
   db.exec('BEGIN IMMEDIATE')
   try {
     fields.forEach(([key,label,type='string',widget],pos)=>{
@@ -41,13 +44,17 @@ function migrate(db) {
 }
 export function installSettings(project) {
   const db=new DatabaseSync(databaseFile(project))
-  try { migrate(db) } finally { db.close() }
+  try {
+    const pending=pendingSettings(db)
+    if (pending) migrate(db,pending)
+  } finally { db.close() }
 }
 export async function upgradeStudio(file,folder) {
   const db=new DatabaseSync(file)
   try {
-    if (db.prepare("SELECT 1 FROM pragma_table_info('ec_site_settings') WHERE name='footer_menu'").get()) return
+    const pending=pendingSettings(db)
+    if (!pending) return
     await backup(db,folder+'/before-settings-'+Date.now()+'.sqlite')
-    migrate(db)
+    migrate(db,pending)
   } finally { db.close() }
 }
