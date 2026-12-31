@@ -1,9 +1,7 @@
-/* Hide the transient collection list and its two links back to this singleton. */
-[data-cl-opening-settings] main { visibility:hidden; }
-[data-emdash-editor-bar] a[href="/_emdash/admin/content/site_settings"],
-[data-emdash-editor-bar] a[href="/_emdash/admin/content/site_settings"] + span {display:none}
+/* Never offer a second settings form while resolving an old /new bookmark. */
+form[data-cl-settings-lookup] > :not(p[role=status]) {display:none!important}
+form[data-cl-settings-lookup] > p[role=status] {margin:auto;padding:2rem}
 form[data-cl-editor="site_settings"] {
-  & [data-emdash-editor-bar] h1::before {content:'網站設定 · '}
   & .cl-setting-text {display:grid;gap:.5rem;min-width:0}
   & .cl-setting-text label {font-weight:500;padding-inline-end:1.25rem}
   & .cl-setting-text :is(input,textarea) {

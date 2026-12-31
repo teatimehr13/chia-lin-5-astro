@@ -109,30 +109,58 @@ function medicineList(toolbar,button) {
   return {refresh,dispose(){request.abort(); host.remove(); parent.remove(); query.remove()}}
 }
 
-// A single settings record has no useful list, including on direct visits.
-let opening
-export function syncSettingsRoute() {
+// Keep the native list and editor back links. Use the mounted EmDash router
+// so the normal unsaved-change blocker runs and the sidebar stays mounted.
+export function settingsShortcut() {
   const path='/_emdash/admin/content/site_settings'
-  const route=location.pathname
-  if (opening?.route===route) return
-  if (![path,path+'/',path+'/new',path+'/new/'].includes(route)) {
-    if (!opening) return
-    opening=undefined
-    document.documentElement.removeAttribute('data-cl-opening-settings')
-    return
+  let request
+  async function open(replace) {
+    const router=window.__TSR_ROUTER__
+    if (!router?.navigate || (request && !replace)) return
+    request?.abort()
+    const from=location.href
+    const ctrl=request=new AbortController()
+    let id
+    try {
+      const response=await fetch('/_emdash/api/content/site_settings/global?locale=zh-TW',
+        {headers:{'X-EmDash-Request':'1'},cache:'no-store',signal:ctrl.signal})
+      if (response.ok) id=(await response.json()).data?.item?.id
+    } catch {
+      // Leave lookup failures to the permission-aware native list.
+    } finally { if (request===ctrl) request=undefined }
+    if (ctrl.signal.aborted || location.href!==from) return
+    if (!/^[a-z0-9]{26}$/i.test(id)) return router.navigate({to:'/content/site_settings',replace})
+    return router.navigate({to:'/content/$collection/$id',params:{collection:'site_settings',id},search:{locale:'zh-TW'},replace})
   }
-  const request=opening={route}
-  document.documentElement.dataset.clOpeningSettings=''
-  fetch('/_emdash/api/content/site_settings/global?locale=zh-TW',
-    {headers:{'X-EmDash-Request':'1'},cache:'no-store'}).then(async res=>{
-    const id=(await res.json()).data?.item?.id
-    if (!res.ok || !/^[a-z0-9]{26}$/i.test(id)) throw Error()
-    if (request===opening && route===location.pathname) location.replace(path+'/'+id+'?locale=zh-TW')
-  }).catch(()=>{
-    if (request!==opening) return
-    document.documentElement.removeAttribute('data-cl-opening-settings')
-    window.alert('無法開啟網站設定，請重新整理。')
-  })
+  function click(event) {
+    if (!event.target.closest?.('.emdash-sidebar a[href="'+path+'"]') ||
+        !window.__TSR_ROUTER__?.navigate || event.defaultPrevented || event.button!==0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    event.stopPropagation()
+    const menu=event.target.closest('.emdash-sidebar[data-mobile=true][data-state=expanded]')
+    menu?.querySelector('button[data-sidebar=trigger]')?.click()
+    // Clicking again must not reset the tab, re-fetch, or add history.
+    if (location.pathname.startsWith(path+'/') && /^\w{26}\/?$/.test(location.pathname.slice(path.length+1))) return
+    open(false)
+  }
+  document.addEventListener('click',click,true)
+  // Old bookmarks used /new for this singleton. Replace only that history
+  // entry inside EmDash, never the collection URL or the entire document.
+  return {
+    legacy(form) {
+      if (form.hasAttribute('data-cl-settings-lookup')) return
+      form.dataset.clSettingsLookup=''
+      const progress=node('p','正在載入網站設定…',{role:'status'})
+      form.prepend(progress)
+      if (window.__TSR_ROUTER__?.navigate) open(true)
+      else progress.replaceChildren(node('a','網站設定',{href:path}))
+    },
+    dispose() {
+      document.removeEventListener('click',click,true)
+      request?.abort()
+    }
+  }
 }
 
 export function mountList(toolbar,name,startSorting) {

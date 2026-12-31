@@ -12,8 +12,9 @@ import './medicine.css'
 import { medicinePicker } from './medicine-tree.mjs'
 import { includeLegacyPhoto, syncGallery, revealGalleryError } from './gallery.mjs'
 import { importedSeo } from '../site/metadata.ts'
-import {mountList,syncSettingsRoute} from './lists.mjs'
+import {mountList,settingsShortcut} from './lists.mjs'
 const disposeMedicine = medicinePicker()
+const settingsNav = settingsShortcut()
 
 // Display auto-filled import values as empty overrides. Keep the exact
 // stored copies on unrelated saves, and stop copying if their source changes.
@@ -191,7 +192,6 @@ function followComment(canvas) {
 }
 function syncEditor() {
   const collectionList = location.pathname.match(/^\/_emdash\/admin\/content\/(\w+)\/?$/)?.[1]
-  syncSettingsRoute()
   if (sorting && (collectionList !== sorting.name || !sorting.connected())) sorting.close()
   const list = collectionList === 'products' || Object.hasOwn(siteSections, collectionList)
   const toolbar = list ? document.querySelector('main .emdash-status-filter-trigger')?.parentElement?.parentElement : undefined
@@ -213,6 +213,7 @@ function syncEditor() {
     active.dispose()
     active = null
   }
+  if (form && collection==='site_settings' && id==='new') return settingsNav.legacy(form)
   if (form) syncPublicationDate()
   else document.querySelectorAll('[data-cl-date-toggle]').forEach(button => button.remove())
   if (!form) return
@@ -260,5 +261,6 @@ if (import.meta.hot) import.meta.hot.dispose(() => {
   document.getElementById('chia-order')?.remove()
   active?.dispose()
   disposeFormValues()
+  settingsNav.dispose()
   disposeMedicine()
 })
