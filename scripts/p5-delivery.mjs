@@ -12,11 +12,14 @@ import {localBrowser} from './browser.mjs'
 import {databaseFile} from './d1-install.mjs'
 import {DatabaseSync,backup} from 'node:sqlite'
 import {generateKeyPair,exportJWK,SignJWT} from 'jose'
-const confirmation=process.argv[2]==='private-confirmation'
+const complete=process.argv[2]==='private-complete'
+  ? JSON.parse(fs.readFileSync(join(root,'.local/p6a-control/chia-lin-trial-p6a-complete-build.json'),'utf8')) : null
+if(complete)assert.match(complete.dir,/^real-[a-zA-Z0-9]{6}$/)
+const confirmation=!!complete||process.argv[2]==='private-confirmation'
 const styles=confirmation||process.argv[2]==='private-styles'
 const access=styles||process.argv[2]==='private-inquiry'
-const location=access?join(root,'.local',confirmation?'real-dcYPoO':styles?'real-we7KWQ':'real-ZI2qto','chia-lin-5-astro'):root
-const id=confirmation?'cloud-7dj9Ap':styles?'cloud-Nkk1xf':access?'cloud-5Jr4uG':process.argv[2]
+const location=access?join(root,'.local',complete?.dir??(confirmation?'real-dcYPoO':styles?'real-we7KWQ':'real-ZI2qto'),'chia-lin-5-astro'):root
+const id=complete?.id??(confirmation?'cloud-7dj9Ap':styles?'cloud-Nkk1xf':access?'cloud-5Jr4uG':process.argv[2])
 assert.equal(basename(root),'chia-lin-5-astro')
 assert.match(id,/^cloud-[a-zA-Z0-9]{6}$/)
 const base=join(location,'.local',id)
@@ -237,6 +240,22 @@ try {
     statuses.length=0
   }
   await page.setViewportSize({width:390,height:844})
+  async function checkConfirmation(en){
+    const result=page.locator('#iq-complete')
+    await result.waitFor()
+    assert.equal(await result.locator('h1').innerText(),en?'Form submitted.':'表單已送出。')
+    assert.equal(await result.locator('p').innerText(),en?'Thank you for your message. We’ll be in touch soon.':'感謝您的來信，我們會盡快與您聯繫。')
+    assert.equal(await page.locator('#iq-complete h1:focus').count(),1)
+    assert.equal(await page.locator('#request:visible,.page-banner:visible').count(),0)
+    assert.doesNotMatch(await page.locator('body').innerText(),/CL-\d{8}-/)
+    assert.equal(new URL(await result.locator('section a').getAttribute('href'),origin).pathname,en?'/en/':'/')
+    assert.equal(new URL(await result.locator('nav a').last().getAttribute('href'),origin).pathname,en?'/en/contact-us/':'/contact/')
+    for(const width of [390,1280]){
+      await page.setViewportSize({width,height:width===390?844:770})
+      assert.ok(await page.evaluate(()=>scrollY===0&&document.documentElement.scrollWidth<=innerWidth))
+      await page.screenshot({path:join(root,'.local','done-'+(en?'en':'zh')+'-'+width+'.png'),animations:'disabled'})
+    }
+  }
   await page.goto(origin+'/contact/')
   assert.equal(await page.locator('#request').getAttribute('data-mode'),'live')
   const button=page.locator('#request [type=submit]:enabled')
@@ -244,8 +263,18 @@ try {
   assert.equal(widget,0)
   for(const [name,value] of Object.entries({...contact,email:'browser@example.invalid'}))await page.locator('#request [name="'+name+'"]').fill(value)
   await page.locator('#iq-consent').check()
+  if(complete){
+    await page.route(origin+'/api/inquiry-send/',route=>route.fulfill({status:502,json:{success:false,code:'failed'}}),{times:1})
+    await button.click()
+    await page.locator('#iq-status.invalid').waitFor()
+    assert.equal(await page.locator('#iq-note').inputValue(),contact.message)
+    assert.equal(await page.locator('#iq-complete').count(),0)
+    assert.ok(await page.locator('#inquiry .page-banner').isVisible())
+  }
   await button.click()
-  if(access&&!confirmation){
+  if(complete||!access){
+    await checkConfirmation(false)
+  }else if(!confirmation){
     await page.waitForFunction(()=>document.querySelector('#iq-status').textContent.includes('郵件服務已受理'))
   }else{
     await page.waitForFunction(()=>document.querySelector('#iq-status').textContent==='表單已送出。')
@@ -263,7 +292,8 @@ try {
     for(const [name,value] of Object.entries({...contact,email:'browser@example.invalid'}))await page.locator('#request [name="'+name+'"]').fill(value)
     await page.locator('#iq-consent').check()
     await button.click()
-    await page.waitForFunction(()=>document.querySelector('#iq-status').textContent==='Form submitted.')
+    if(complete)await checkConfirmation(true)
+    else await page.waitForFunction(()=>document.querySelector('#iq-status').textContent==='Form submitted.')
     assert.notEqual(first,received.email.at(-1))
     assert.equal(received.email.at(-1),received.line.at(-1))
     assert.equal(received.line.length,4)

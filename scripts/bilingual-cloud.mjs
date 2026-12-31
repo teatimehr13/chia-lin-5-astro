@@ -44,7 +44,8 @@ const updates={
   nav:{previous:'album',folder:'real-O684Fy',id:'cloud-e6a0ae',digest:'01e27848672607887712ae0c3f504a02442cf9a3007741ab2fc444a25b74e86f'}
 }
 const release=mode.split('-')[0]
-const confirmation=release==='confirmation'
+const complete=release==='complete'
+const confirmation=complete||release==='confirmation'
 const styles=confirmation||release==='styles'
 const delivery=release==='inquiry'||styles
 if(delivery){
@@ -54,6 +55,8 @@ if(delivery){
   updates.styles={previous:'inquiry',folder:'real-we7KWQ',id:'cloud-Nkk1xf',digest:'596fea54de89ce14202d6a70da970dce9dc3a14380f92ed258098db53d661bbe'}
   actions.push('confirmation-deploy','confirmation-reopen','confirmation-verify')
   updates.confirmation={previous:'styles',folder:'real-dcYPoO',id:'cloud-7dj9Ap',digest:'f1f55f770ef8200604738b5132196553b25233ca881e929feeb0a12820620827'}
+  actions.push('complete-deploy','complete-reopen','complete-verify')
+  updates.complete={previous:'confirmation',folder:'real-pGYO2d',id:'cloud-BOls9E',digest:'fca6845bc170fe706ce13c0267f8fb2077d06c25180c37f1d9ba6c3804258fd2'}
 }
 const update=updates[release]
 // Permit only an exact redirect stub. An arbitrary 302 HTML document is a failure.
@@ -398,7 +401,8 @@ async function execute(){
           expect(r.ok,'read deployed code '+r.status)
           const deployed=await r.text()
           for(const marker of ['INQUIRY_DELIVERY','Cf-Access-Jwt-Assertion','api.brevo.com/v3/smtp/email',
-            'api.line.me/v2/bot/message/push',...(styles?['title page-banner','前往詢價','Continue to inquiry']:[])]){
+            'api.line.me/v2/bot/message/push',...(styles?['title page-banner','前往詢價','Continue to inquiry']:[]),
+            ...(complete?['iq-complete','感謝您的來信，我們會盡快與您聯繫。','Form submitted.']:[])]){
             expect(deployed.includes(marker),'live delivery module')
           }
           if(confirmation)expect(!deployed.includes('私有站會實際寄送')&&!deployed.includes('Private site. Submitting'),'operator notice removed')

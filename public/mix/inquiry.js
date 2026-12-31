@@ -319,6 +319,18 @@ const inquiryView = (() => {
     }
     status.scrollIntoView({ block: 'nearest' })
   }
+  function showConfirmation() {
+    const template = $('#iq-success')
+    template.replaceWith(template.content)
+    form.hidden = true
+    root.querySelector('.iq-intro').hidden = true
+    root.classList.add('is-complete')
+    for (const link of $$('a[href="#iq-items"]')) link.href = catalogUrls.inquiry
+    const heading = $('#iq-complete h1')
+    document.title = heading.textContent + ' ' + document.title
+    heading.focus({ preventScroll: true })
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
   async function sendForm(lines, task) {
     const prefix = live ? '' : t('本機模擬，未對外發送。', 'Local simulation only. Nothing was sent externally. ')
     const uncertain = t('無法確認是否受理。請保留原內容，稍後以相同內容重試或來電查詢。',
@@ -357,9 +369,8 @@ const inquiryView = (() => {
           }
           renderItems()
           field('consent').dispatchEvent(new Event('change'))
-        }
-        feedback(live ? t('表單已送出。', 'Form submitted.')
-          : prefix + t('模擬受理成功。', 'Simulation successful.') + ref)
+          showConfirmation()
+        } else feedback(prefix + t('模擬受理成功。', 'Simulation successful.') + ref)
       } else feedback(prefix + (messages[result.code] || uncertain) + ref, true)
     } catch {
       feedback(prefix + uncertain, true)
@@ -372,7 +383,7 @@ const inquiryView = (() => {
         window.turnstile.reset(widget)
       }
       actions()
-      status.scrollIntoView({ block: 'nearest' })
+      if (!form.hidden) status.scrollIntoView({ block: 'nearest' })
     }
   }
   window.addEventListener('pagehide', resetPreview)

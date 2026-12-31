@@ -9,7 +9,7 @@ import assert from 'node:assert/strict'
 
 const port=4750
 const origin='http://localhost:'+port
-const out=resolve(root,'evidence/5/inquiry-browser')
+const out=resolve(root,process.argv.includes('--local')?'.local/inquiry-browser-'+Date.now():'evidence/5/inquiry-browser')
 mkdirSync(out,{recursive:true})
 process.env.CHIA_TEST_INQUIRY='1'
 assert.ok(!process.env.CHIA_SITE_URL)
@@ -149,7 +149,9 @@ try {
   await ui.locator('#iq-status.invalid').waitFor()
   assert.equal(await ui.locator('#iq-note').inputValue(),contact.message)
   await send.click()
-  await ui.waitForFunction(()=>document.querySelector('#iq-status').textContent==='表單已送出。')
+  await ui.locator('#iq-complete').waitFor()
+  assert.equal(await ui.locator('#iq-complete h1').innerText(),'表單已送出。')
+  assert.equal(await ui.locator('#iq-complete p').innerText(),'感謝您的來信，我們會盡快與您聯繫。')
   assert.equal(await ui.locator('#iq-note').inputValue(),'')
   assert.equal(await ui.locator('#iq-consent').isChecked(),false)
   assert.deepEqual(tokens,['first-test','second-test'])
@@ -161,7 +163,16 @@ try {
   await browser?.close()
   await server.close()
 }
-const db=new DatabaseSync(databaseFile(project),{readOnly:true})
+// On Windows workerd can still be closing the lab WAL just after server.close().
+let file
+for(let attempt=0; ;attempt++){
+  try {file=databaseFile(project);break}
+  catch(error){
+    if(process.platform!=='win32'||error.errcode!==1546||attempt>=3)throw error
+    await new Promise(resolve=>setTimeout(resolve,500))
+  }
+}
+const db=new DatabaseSync(file,{readOnly:true})
 try {
   const statuses=db.prepare('SELECT email,line,attempts FROM chia_inquiry').all()
   assert.equal(statuses.length,3)

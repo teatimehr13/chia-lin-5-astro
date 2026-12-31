@@ -5,7 +5,7 @@ import { configuration } from '../inquiry/notify'
 interface Props {
   lang: 'zh' | 'en'
   info: { phone: string; email: string; fax: string; address: string }
-  urls: { catalog: string; inquiry: string; privacy: string }
+  urls: { home: string; catalog: string; inquiry: string; privacy: string }
   contactTitle: string
   active: boolean
 }
@@ -82,5 +82,19 @@ const mock = mode==='mock'
         </div>
       </div>
     </form>
+    {active && <template id="iq-success">
+      <div id="iq-complete">
+        <nav aria-label={en ? 'Breadcrumb' : '麵包屑'}>
+          <a href={urls.home}>{en ? 'Home' : '首頁'}</a><span aria-hidden="true">›</span>
+          <a href={urls.inquiry}>{contactTitle}</a><span aria-hidden="true">›</span>
+          <strong aria-current="page">{en ? 'Confirmation' : '送出完成'}</strong>
+        </nav>
+        <section>
+          <h1 tabindex="-1">{en ? 'Form submitted.' : '表單已送出。'}</h1>
+          <p>{en ? 'Thank you for your message. We’ll be in touch soon.' : '感謝您的來信，我們會盡快與您聯繫。'}</p>
+          <a href={urls.home}><Icon name="arrow-left"/>{en ? 'Back to home' : '回首頁'}</a>
+        </section>
+      </div>
+    </template>}
   </div>
 </main>

@@ -419,7 +419,7 @@ function inquiry(){
   const empty = '<p>'+catalogText('詢價清單中還沒有產品。','Your inquiry list is empty.')+
     '</p><a id="back" class="outline" href="'+escapeCatalog(catalogUrls.catalog)+'">'+catalogText('前往全部品項','View all products')+'</a>'
   const copy = rows ? '<button id="copy">'+catalogText('複製清單','Copy list')+'</button>' : ''
-  const target=ChiaWP.page==='inquiry'?'#iq-items':catalogUrls.inquiry
+  const target=ChiaWP.page==='inquiry'&&!$('#iq-complete')?'#iq-items':catalogUrls.inquiry
   const open = target && `<a href="${escapeCatalog(target)}" data-inquiry>${catalogText('填寫詢價單','Inquiry form')} ${icon('arrow-right')}</a>`
   const content = warning + '<div class="results">'+rows+'</div><div class="options">'+copy+
     '<button id="clearList">'+catalogText('清空清單','Clear list')+'</button>'+open+'</div>'+
@@ -482,7 +482,7 @@ document.addEventListener('click',e=>{
     inquiryList.transfer(target,!inquiryList.save()||btn.target==='_blank'||e.ctrlKey||e.metaKey||e.shiftKey)
     btn.href=target.href
   }
-  if(ChiaWP.page==='inquiry' && (btn.getAttribute('href')==='#iq-items'||btn.matches('#mast a[data-inquiry]')) &&
+  if(ChiaWP.page==='inquiry' && !$('#iq-complete') && (btn.getAttribute('href')==='#iq-items'||btn.matches('#mast a[data-inquiry]')) &&
       !e.ctrlKey&&!e.metaKey&&!e.shiftKey){
     e.preventDefault()
     if(dialog.open)dialog.close()
