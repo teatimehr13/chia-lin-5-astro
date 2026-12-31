@@ -18,6 +18,19 @@ function picture(key,value) {
   }
   return images[key]
 }
+function thumbnail(key,src,alt='') {
+  const img=node('img','',{alt})
+  if (key==='favicon') img.onerror=()=>{img.onerror=null;img.src='/mix/apple-touch-icon.png'}
+  img.src=src
+  return img
+}
+function previewItem(item) {
+  const url=item.customUrl ?? item.url
+  if (url==='#area') return false
+  if (typeof url!=='string') return true
+  const path=new URL(url,location.origin)
+  return path.origin!==location.origin || !/^\/(?:en\/)?privacy(?:-policy)?\/?$/.test(path.pathname)
+}
 export function FooterMenu({id,value,onChange}) {
   return h('div',{className:'cl-setting'},h('label',{htmlFor:id},'頁尾選單'),
     h('select',{id,value:value||'off',onChange:e=>onChange(e.target.value)},
@@ -49,7 +62,7 @@ function preview(data,footer) {
   async function show(lang) {
     const value = k=>data[k+'_'+lang]?.trim()||defaults[k+'_'+lang]||''
     const company=value('title')
-    const image=k=>node('img','',{src:picture(k,data[k]),alt:''})
+    const image=k=>thumbnail(k,picture(k,data[k]))
     const en=lang==='en'
     body.replaceChildren()
     if (!footer) {
@@ -69,7 +82,7 @@ function preview(data,footer) {
         const res=await fetch('/_emdash/api/menus/'+name,{headers:{'X-EmDash-Request':'1'}})
         const items=(await res.json()).data.items
         nav.textContent=[...new Set([...items.sort((a,b)=>a.sortOrder-b.sortOrder)
-          .filter(item=>item.customUrl!=='#area').map(item=>item.label),privacy])].join('　')
+          .filter(previewItem).map(item=>item.label),privacy])].join('　')
       } catch { nav.textContent=name+' 尚未建立或無法讀取　'+privacy }
     }
   }
@@ -111,7 +124,7 @@ export function mountSettings(owner,fields) {
     if (!row) continue
     const box=node('div','')
     box.className='cl-setting'
-    box.append(node('img','',{src:path,alt:'預設圖片',onerror(){this.onerror=null;if(key==='favicon')this.src='/mix/apple-touch-icon.png'}}),button('還原',()=>reset([key])))
+    box.append(thumbnail(key,path,'預設圖片'),button('還原',()=>reset([key])))
     row.append(box)
     added.push(box)
   }

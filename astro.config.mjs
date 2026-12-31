@@ -4,7 +4,7 @@ import react from '@astrojs/react'
 import emdash from 'emdash/astro'
 import { d1, r2 } from '@emdash-cms/cloudflare'
 
-import { productEditor } from './src/admin2a/index.mjs'
+import { productEditor, medicineOptions } from './src/admin2a/index.mjs'
 import { approval } from './src/approval/index.mjs'
 
 // Prerendering starts a temporary local workerd too. A normal local build must
@@ -26,7 +26,7 @@ export default defineConfig({
   i18n: { defaultLocale: 'zh-TW', locales: ['zh-TW'], routing: { prefixDefaultLocale: false } },
   // Disposable test roots have independent Astro configs and databases.
   // Ignore them so creating a new lab does not restart this development server.
-  vite: { server: { watch: { ignored: ['**/.local/**', '**/evidence/**'] },
+  vite: { plugins: [...(process.env.LAB_NATIVE === '1' ? [] : [medicineOptions()])], server: { watch: { ignored: ['**/.local/**', '**/evidence/**'] },
     ...(state === 'interactive' || process.env.CHIA_STUDIO === '1' ? {fs:{deny:['.env','.env.*','*.{crt,pem,key,p12,pfx,cer,der}',
       '.npmrc','.yarnrc.yml','**/.git/**','**/.local/**','**/.dev.vars*','**/.cloudflare/**','**/.wrangler/**',
       '**/ops/**','**/fixtures/**','**/evidence/**','**/.npm-cache/**','**/scripts/**','**/PHASE-*.md','**/README.md']}} : {})

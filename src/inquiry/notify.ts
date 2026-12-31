@@ -118,7 +118,7 @@ function emailHtml(subject:string, title:string, receipt:string, language:string
   ${rows.length?`<tr><td style="padding:22px 24px 0">${heading('詢價品項　共 '+rows.length+' 項')}${table}<tr><td style="color:#516f81;font-size:13px;${rule}">品號、品名與規格</td><td align="right" width="60" style="width:60px;color:#516f81;font-size:13px;${rule}">數量</td></tr>${items}</table></td></tr>`:''}
   <tr><td style="padding:22px 24px 0">${heading('聯絡資料')}${table}${fields}</table></td></tr>
   <tr><td style="padding:22px 24px 24px">${heading('留言內容')}<div style="background:#f1f6f8;border-radius:6px;padding:15px 16px">${esc(person.message).replace(/\r?\n/g,'<br>')}</div></td></tr>
-  <tr><td style="padding:16px 24px;border-top:1px solid #dce8ed;color:#516f81;font-size:13px">${test?'收件測試，無須回覆或出貨。':'直接回覆此信即可聯絡填表人。'}<br>表單語言　${language}　已同意聯絡用途</td></tr>
+  <tr><td style="padding:16px 24px;border-top:1px solid #dce8ed;color:#516f81;font-size:13px">${test?'收件測試，無須回覆或出貨。':'直接回覆此信即可聯絡填表人。'}<br>表單語言　${language}</td></tr>
   </table></td></tr></table></body></html>`
 }
 
@@ -169,7 +169,7 @@ export function notice(receipt:string, deliveryKey:string, lang:string, contact:
   const language=lang==='en'?'English':'繁體中文'
   const subject=(test?'【測試】':'')+'【嘉林藥品】'+title+' '+receipt
   const products=rows.map(r=>r.notification.replace(/\s+/g,' ')+' × '+r.qty)
-  const text=[subject,'表單語言 '+language+'　已同意聯絡用途','',
+  const text=[subject,'表單語言 '+language+'','',
     '【聯絡資料】','單位名稱 '+(contact.company||'—'),'姓名 '+contact.name,'聯絡電話 '+contact.phone,
     'Email '+contact.email,'',
     ...(products.length?['【詢價品項】共 '+products.length+' 項',...products,'']:[]),

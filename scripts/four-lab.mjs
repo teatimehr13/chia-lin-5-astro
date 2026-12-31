@@ -49,7 +49,7 @@ export function emptyFour(port){
       res.end('export default '+JSON.stringify(req.url.split('?')[0]))
     })
   }}`
-  fs.writeFileSync(config,source.replace('vite: { server:', 'vite: { plugins: ['+shim+'], server:'))
+  fs.writeFileSync(config,source.replace('vite: { plugins: [', 'vite: { plugins: ['+shim+','))
   return project
 }
 export async function startFour(kind,port,opts={}){

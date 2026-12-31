@@ -10,7 +10,7 @@ import { siteSections } from '../site/admin.mjs'
 import './editor.css'
 import './medicine.css'
 import { medicinePicker } from './medicine-tree.mjs'
-import { includeLegacyPhoto, syncGallery } from './gallery.mjs'
+import { includeLegacyPhoto, syncGallery, revealGalleryError } from './gallery.mjs'
 import { importedSeo } from '../site/metadata.ts'
 import {mountList} from './lists.mjs'
 const disposeMedicine = medicinePicker()
@@ -29,6 +29,16 @@ function defaults(item, data) {
     if (auto.description) result['seo_description_'+lang] = auto.description
   }
   return result
+}
+// EmDash can restore a draft directly from the raw revision, while the live
+// editor view already hides imported copies. Compare both in the same form.
+function productComparison(item,data) {
+  if (!item || !data) return data
+  const fields = {...data}
+  for (const [key,value] of Object.entries(defaults(item,data))) {
+    if (fields[key] === value) fields[key] = ''
+  }
+  return fields
 }
 function productFormValues() {
   const original = window.fetch
@@ -52,7 +62,15 @@ function productFormValues() {
       }
     }
     const response = await original(input, init)
-    if (!response.ok) return response
+    if (!response.ok) {
+      if (response.status===400 && method==='PUT') {
+        const result = await response.clone().json().catch(()=>null)
+        const owner=active
+        if (owner?.collection==='products' && url.pathname.split('/').filter(Boolean).at(-1)===owner.id)
+          revealGalleryError(owner.form,result?.error)
+      }
+      return response
+    }
     const result = await response.clone().json().catch(() => null)
     const item = result?.data?.item
     if (!item?.data) return response
@@ -167,7 +185,7 @@ function syncEditor() {
   if (!form) return
   if (!active) {
     form.dataset.clEditor = collection
-    const translations = mountTranslations(form,collection)
+    const translations = mountTranslations(form,collection,collection==='products' ? productComparison : undefined)
     const disposeGuard = id === 'new' ? null : guardConflicts(form, id, collection, item=>{
       if (collection==='site_settings' && active?.id===id && item?.data) active.initial ??= structuredClone(item.data)
       translations?.compare(item)

@@ -24,6 +24,7 @@ try {
   await shot('basic')
   await page.getByText('預覽效果',{exact:true}).click()
   await page.locator('[data-cl-preview]').getByText('分享連結').waitFor()
+  await page.waitForFunction(()=>document.querySelector('[data-cl-preview] div img')?.naturalWidth>0)
   await page.locator('[data-cl-preview]').getByText('關閉',{exact:true}).click()
   await page.locator('[data-editorial-field=logo]').getByText('還原',{exact:true}).click()
   assert.deepEqual(await page.locator('[data-cl-section]').allTextContents(),['基本設定','聯絡資訊','頁尾設定'])
@@ -81,16 +82,30 @@ try {
   for(const lang of ['zh','en']){
     const name='footer-'+lang
     await api('/menus','POST',{name,label:'Footer '+lang,locale:'zh-TW'})
-    for (const [i,customUrl] of ['#contact','/privacy-policy/'].entries())
+    for (const [i,customUrl] of ['#contact','/privacy-policy/','#news'].entries())
       await api('/menus/'+name+'/items','POST',{type:'custom',label:'Foot '+lang+i,customUrl,sortOrder:i})
   }
+  await page.goto(admin+'site_settings')
+  await page.locator('[data-cl-translation][data-compared=true]').waitFor()
+  await tab('footer')
+  await page.locator('#field-footer_menu').selectOption('dedicated')
+  await page.getByText('預覽效果',{exact:true}).click()
+  for(const lang of ['zh','en']){
+    if (lang==='en') await dialog.getByText('English',{exact:true}).click()
+    await dialog.getByText('Foot '+lang+'2',{exact:false}).waitFor()
+    assert(!(await dialog.innerText()).includes('Foot '+lang+'1'))
+  }
+  await dialog.getByText('關閉',{exact:true}).click()
+  await page.locator('#field-footer_menu').selectOption('header')
+  await page.goto('/')
+  console.log('B07 B08 bilingual preview and default icon OK')
   const photo=(await api('/content/products/product-70')).item.data.photo
   assert(photo?.id)
   await publish({footer_menu:'dedicated',social:[{platform:'LINE',url:'https://example.org/line'},{platform:'X',url:''}],favicon:photo,share_image:photo})
   for (const lang of ['zh','en']){
     await page.goto(lang==='en'?'/en/':'/')
     await page.locator('#footer .footer-pages').waitFor()
-    assert.equal(await page.locator('#footer .footer-pages').innerText(),'Foot '+lang+'0')
+    assert.deepEqual(await page.locator('#footer .footer-pages a').allTextContents(),['Foot '+lang+'0','Foot '+lang+'2'])
     assert.equal(await page.locator('#footer .footer-social a').count(),1)
     assert.equal(await page.locator('#footer a[href*="privacy"]').count(),1)
     const icon=await page.locator('link[rel=icon]').getAttribute('href')
@@ -112,6 +127,12 @@ try {
     if(name==='product_categories'){
       const tree=page.locator('[data-cl-tree]')
       await tree.locator('tbody tr').first().waitFor()
+      for (const width of [1080,1081,1440,1920]) {
+        await page.setViewportSize({width,height:960})
+        const [total,first]=await tree.locator('table').evaluate(t=>[t.clientWidth,t.rows[0].cells[0].offsetWidth])
+        console.log('B06',width,total,first)
+        assert(Math.abs(first-Math.max(300,Math.min(425,total*.34)))<=2)
+      }
       await shot('tree')
       const qty=await tree.locator('tbody td:nth-child(3)').evaluateAll(cells=>cells.reduce((a,c)=>a+Number(c.textContent),0))
       console.log('direct product assignments',qty)

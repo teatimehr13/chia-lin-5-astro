@@ -60,5 +60,7 @@ body:has(form[data-cl-editor]) {
 
 /* The bilingual collection remains the only place to edit category metadata. */
 a[href$="/admin/taxonomies/chia_medicine"],
+a[href*="/admin/taxonomies/chia_medicine?"],
+a[href*="/admin/taxonomies/chia_medicine/"],
 [data-editorial-field="categories"]:has([data-cl-medicine-projection]),
 [role=group][aria-label*="藥品分類"] ~ div { display:none !important; }

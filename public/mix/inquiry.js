@@ -172,7 +172,7 @@ const inquiryView = (() => {
     field('company').focus()
   }
 
-  // 選品由伺服器核對。預覽聯絡資料只在分頁組合，LINE 僅提醒查信。
+  // 選品由伺服器核對。預覽聯絡資料只在分頁組合。
   const labels = { company: '單位名稱', name: '姓名', phone: '聯絡電話', email: 'Email', message: '留言內容' }
   function element(tag, content) {
     const el = document.createElement(tag)
@@ -199,10 +199,23 @@ const inquiryView = (() => {
     }
     if (line) {
       add('提醒', (count ? count + '。' : '') + '請查收公司信箱。')
+      if (checked.length) {
+        const list = element('ol')
+        const short = (text,max) => Array.from(text).length>max ? Array.from(text).slice(0,max-1).join('')+'…' : text
+        for (const row of checked.slice(0,3)) {
+          const [code,name,...spec] = row.notification.replace(/\s+/g,' ').split(' · ')
+          const detail = short([code,...spec].filter(Boolean).join(' · '),56)
+          list.append(element('li',short(name||code,64)+'　'+detail+' × '+row.qty))
+        }
+        add('詢價品項',list)
+        if (checked.length>3) add('其他品項','另有 '+(checked.length-3)+' 項，詳見 Email')
+      }
+      const initial = field('name').value.trim().match(/^([\p{L}])./u)?.[1]
+      if (initial) add('聯絡人',initial+'＊')
       add('受理編號', '受理後產生')
     } else {
       add('Reply-To', field('email').value.trim())
-      add('表單語言', (en ? 'English' : '繁體中文') + '　已同意聯絡用途')
+      add('表單語言', (en ? 'English' : '繁體中文'))
       for (const key of ['company','name','phone','email']) {
         const value = field(key).value.trim() || '—'
         add(labels[key], key === 'phone' ? value.normalize('NFKC') : value)
@@ -214,7 +227,7 @@ const inquiryView = (() => {
       }
       add(labels.message, field('message').value.trim())
     }
-    card.append(heading, fields, element('small', line ? 'Email 受理後才會提醒，僅含類型、編號及品項數。' : '直接回覆此信即可聯絡填表人。'))
+    card.append(heading, fields, element('small', line ? 'Email 受理後才會提醒。' : '直接回覆此信即可聯絡填表人。'))
     preview.append(summary, card)
     return preview
   }

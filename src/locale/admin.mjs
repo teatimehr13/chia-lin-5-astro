@@ -47,7 +47,7 @@ function showStatus(panel, summary, form) {
       button.onclick = () => {
         const row = form.querySelector('[data-editorial-field="'+key.split('.')[0]+'"]')
         if (row?.hasAttribute('data-cl-hidden')) row.dispatchEvent(new Event('cl-reveal-field',{bubbles:true}))
-        const input = form.querySelector('[id="field-'+key+'"]') ?? row?.querySelector('.ProseMirror')
+        const input = row?.querySelector('.ProseMirror[contenteditable="true"]') ?? form.querySelector('[id="field-'+key+'"]')
         row?.scrollIntoView({block:'center'})
         input?.focus({preventScroll:true})
       }
@@ -74,7 +74,8 @@ function confirmation(form) {
   }
 }
 
-export function mountTranslations(form, collection) {
+export function mountTranslations(form, collection, comparison = (_entry,fields)=>fields) {
+  let entry
   const events = new AbortController()
   const panel = element('aside','')
   panel.dataset.clTranslation = ''
@@ -94,7 +95,7 @@ export function mountTranslations(form, collection) {
     const snapshot = draft?.get()
     const native = snapshot?.revision && !snapshot.readOnly
     panel.dataset.source = native ? 'editorDraft' : 'form'
-    const statuses = translationStatus(collection,native ? snapshot.fields : readForm(form),live)
+    const statuses = translationStatus(collection,comparison(entry,native ? snapshot.fields : readForm(form)),live)
     const key = JSON.stringify([error, statuses], (k,v) => ['chinese','english','previous'].includes(k) ? undefined : v)
     if (last !== key) {
       last = key
@@ -129,7 +130,8 @@ export function mountTranslations(form, collection) {
       panel.focus({preventScroll:true})
     },
     compare(item) {
-      live = item?.status === 'published' ? item.liveData ?? item.data : null
+      entry = item
+      live = item?.status === 'published' ? comparison(item,item.liveData ?? item.data) : null
       error = item ? '' : '無法比對已發布版本，發布前請確認英文是否會下架。'
       panel.dataset.compared = String(!error)
       refresh()

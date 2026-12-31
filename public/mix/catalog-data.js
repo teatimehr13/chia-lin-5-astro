@@ -45,7 +45,7 @@
   }
   index(items)
   const featured = [...new Set((source.featured || []).map(code => byCode.get(value(code))?.id).filter(Number.isInteger))]
-  const hint = english ? 'Name, brand, specification, category, product or NHI code' : '品名、廠牌、規格、分類、品號或健保碼'
+  const hint = english ? 'Name, brand, spec, category, product or NHI code' : '品名、廠牌、規格、分類、品號或健保碼'
   const shortHint = english ? 'Name, brand or code' : '品名、廠牌或品號'
   const desktop = window.matchMedia?.('(min-width:1081px)')
   const number = p => p.code ? (english ? 'No. ' : '品號 ') + p.code : ''

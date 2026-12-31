@@ -140,6 +140,7 @@ function lab(overrides={}) {
   assert.deepEqual(m.body.to,[{email:e.INQUIRY_TO}]); assert.equal(m.body.sender.email,e.INQUIRY_FROM)
   assert.equal(m.body.replyTo.email,contact.email)
   assert.match(m.body.textContent,/品號 QA-1 · 同名測試 · 測試包 × 2/); assert.equal(m.headers['api-key'],e.BREVO_API_KEY)
+  assert.doesNotMatch(m.body.htmlContent+m.body.textContent,/已同意聯絡用途/)
   assert.match(m.body.htmlContent,/&lt;content&gt;/)
   assert.doesNotMatch(m.body.htmlContent,/<content>|<img|<script/)
   assert.ok(m.body.htmlContent.includes('同名測試')&&m.body.htmlContent.includes('× 2'))

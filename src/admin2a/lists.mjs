@@ -133,6 +133,6 @@ export function mountList(toolbar,name,startSorting) {
     toolbar.append(button)
   }
   if (name === "site_settings") openSettings(toolbar)
-  const tree = name === "product_categories" && medicineList(toolbar)
+  const tree = name === "product_categories" ? medicineList(toolbar) : null
   return {toolbar,refresh:tree?.refresh, dispose() { tree?.dispose(); button?.remove(); delete toolbar.dataset.clList }}
 }

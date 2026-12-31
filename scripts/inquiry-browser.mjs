@@ -134,7 +134,7 @@ async function checkPairs() {
       await el('#iq-preview').waitFor()
       const mail = await el('#iq-email li').allTextContents()
       assert.equal(mail.length,batch.length)
-      assert.equal(await el('#iq-line li').count(),0)
+      assert.equal(await el('#iq-line li').count(),Math.min(batch.length,3))
       assert.equal(await el('#iq-line dd:first-of-type').textContent(),'共 '+batch.length+' 項。請查收公司信箱。')
       for (const [j,p] of batch.entries()) {
         const label = ['品號 '+p.code,p.title,p.spec].filter(Boolean).join(' · ').replace(/\s+/g,' ')
@@ -146,7 +146,7 @@ async function checkPairs() {
   page.once('dialog',dialog=>dialog.accept())
   await el('#iq-clear').click()
   assert.equal(await rows.count(),0)
-  pass('每語各 26 品項分三批，Email 列出明細，LINE 只提供品項數及查信提醒')
+  pass('每語各 26 品項分三批，Email 列出明細，LINE 列出前三項及查信提醒')
 }
 async function verifyForm(lang) {
   const en = lang==='en'

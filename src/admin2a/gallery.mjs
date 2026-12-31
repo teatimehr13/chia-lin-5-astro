@@ -93,3 +93,23 @@ export function syncGallery(owner) {
     header.insertBefore(action, header.querySelector('button'))
   }
 }
+
+// Server validation of repeater children does not dispatch HTML invalid.
+export function revealGalleryError(form,error) {
+  if (error?.code!=='VALIDATION_ERROR') return
+  const path=error.details?.issues?.[0]?.path
+  const match=/^gallery\.(\d+)\.photo$/.exec(path)
+  if (!match) return
+  const field=form.querySelector('[data-editorial-field="gallery"]')
+  if (!field) return
+  field.dispatchEvent(new Event('cl-reveal-field',{bubbles:true}))
+  const header=handles(field)[Number(match[1])]?.parentElement
+  if (header && !header.nextElementSibling) header.click()
+  requestAnimationFrame(()=>{
+    if (!field.isConnected) return
+    const target=field.querySelector('[id="field-'+path+'"]')
+    const control=target?.querySelector('button:not([disabled])')
+    ;(control ?? target ?? header ?? field).scrollIntoView({block:'center'})
+    control?.focus({preventScroll:true})
+  })
+}
