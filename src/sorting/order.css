@@ -91,7 +91,6 @@ dialog div { justify-content: end }
   :is(input, select):not(.product-table *) { font-size: 16px; min-height: 40px }
   button:not(.product-table *) { min-height: 40px }
   .row { grid-template-columns: 44px minmax(0,1fr) 76px; gap: 8px; padding: 12px 8px; scroll-margin-top: 14px }
-  .position { flex-direction: column-reverse; gap: 0 }
   .grip { min-width: 42px }
   .value input { width: 76px }
   .moves { grid-column: 1 / 3 }

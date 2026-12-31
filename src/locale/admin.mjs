@@ -76,6 +76,18 @@ function showStatus(panel, summary, form) {
       button.onclick = () => {
         const row = form.querySelector('[data-editorial-field="'+key.split('.')[0]+'"]')
         if (row?.hasAttribute('data-cl-hidden')) row.dispatchEvent(new Event('cl-reveal-field',{bubbles:true}))
+        // EmDash unmounts the inputs of collapsed repeater items.
+        const index = key.split('.')[1]
+        if (row && index !== undefined) {
+          const header = row.querySelectorAll('svg.cursor-grab')[Number(index)]?.parentElement
+          if (header && !header.nextElementSibling) {
+            header.click()
+            requestAnimationFrame(() => {
+              if (row.isConnected) focusField(row.querySelector('[id="field-'+key+'"]'),row)
+            })
+            return
+          }
+        }
         const input = row?.querySelector('.ProseMirror[contenteditable="true"]') ?? form.querySelector('[id="field-'+key+'"]')
         focusField(input,row)
       }

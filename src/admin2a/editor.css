@@ -16,6 +16,40 @@
 #cl-product-fields:has(> [data-editorial-field="gallery"]) > [data-editorial-field="photo"] { display: none; }
 /* Preserve imported pack rows in the native form, including on Show all. */
 #cl-product-fields:has(> [data-editorial-field="specification_zh"]) > [data-editorial-field="packs"] { display: none; }
+/* Only the native drag handle owns a touch gesture. Keep the rest scrollable. */
+#cl-product-fields :is([data-editorial-field="gallery"], [data-editorial-field="slides"],
+  [data-editorial-field="services"], [data-editorial-field="regions"]) svg.cursor-grab {
+  touch-action: none;
+}
+/* Leave the add button at the same location. Give comments their own space
+   before the label instead of overlaying the last character of the button. */
+[data-editorial-field="gallery"] > button.absolute {
+  inset-inline: 0 auto;
+  top: .5rem;
+}
+[data-editorial-field="gallery"]:has(> button.absolute) label[for="field-gallery"] {
+  padding-inline-start: 1.4rem;
+}
+[data-editorial-field="gallery"] { container: album / inline-size; }
+@container album (width < 270px) {
+  div:has(> label[for="field-gallery"]) {
+    flex-wrap: wrap;
+    gap: .375rem;
+  }
+  label[for="field-gallery"] > span { display: inline-block; white-space: nowrap; }
+  label[for="field-gallery"] + button { margin-inline-start: auto; }
+  [data-cl-filled]:has(> [data-cl-cover]) {
+    display: grid;
+    grid-template-columns: auto auto minmax(0,1fr) auto;
+    gap: .25rem;
+    padding-inline: .5rem;
+  }
+  [data-cl-filled] > [data-cl-cover] {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+}
 [data-cl-cover] {
   flex-shrink: 0;
   border-radius: .375rem;
@@ -98,6 +132,22 @@ body:has([data-cl-conflict]) #cl-product-fields { padding-bottom: 11rem; }
 @media(max-width:640px){
   [data-cl-products] > [data-cl-category] { width:0; min-width:5rem; flex:1; }
   :is([data-cl-products],[data-cl-list]) > #chia-order { padding-inline:.5rem; }
+}
+/* Native tertiary columns become visible at 42rem of available table width. */
+@container (width < 53rem) {
+  table[data-cl-protected="products"] :is(th,td) { padding-inline: .4rem; }
+}
+@media (max-width: 440px) {
+  [data-media-library] > div:has(> div > [data-slot="input-group"]) {
+    flex-wrap: wrap;
+  }
+  [data-media-library] > div > div:has(> [data-slot="input-group"]) { display: contents; }
+  [data-media-library] [data-slot="input-group"]:has(input) { flex: 1 0 100%; }
+  [data-media-library] [data-slot="input-group"] + div { flex: 1; }
+  [data-testid="media-detail-dialog-file-facts"] {
+    grid-template-columns: minmax(0,1fr) !important;
+  }
+  [data-testid="media-detail-dialog-file-facts"] > div { grid-column: 1 !important; }
 }
 /* These list actions do not carry the version that was reviewed. Scope the
    rule to a marked list. The HTTP guard remains required without this CSS. */

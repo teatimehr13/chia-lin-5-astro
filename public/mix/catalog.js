@@ -16,6 +16,20 @@ const dialog = $('#panel')
 const mast = $('#mast')
 const languageLinks = mast.querySelectorAll('a[data-switch]')
 const closeMenus = () => {menu('mobile',false);menu('mega',false)}
+// A category opens a new document. Move only the horizontal filter strip.
+if (ChiaWP.page === 'news') {
+  const revealTopic = () => {
+    const active = $('.nr-filters a[aria-current]')
+    if (!active) return
+    const strip = active.parentElement
+    const bounds = strip.getBoundingClientRect()
+    const link = active.getBoundingClientRect()
+    if (link.right > bounds.right) strip.scrollLeft += Math.ceil(link.right - bounds.right)
+    else if (link.left < bounds.left) strip.scrollLeft -= Math.ceil(bounds.left - link.left)
+  }
+  document.fonts.ready.then(revealTopic)
+  window.addEventListener('pageshow', revealTopic)
+}
 const listing = $('#listing')
 const results = $('#results')
 const inspector = $('#inspection')

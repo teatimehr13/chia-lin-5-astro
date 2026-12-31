@@ -181,3 +181,7 @@
   .nr-filters a {font-size:13px}
   .nr-filters a:first-of-type::before {font-size:13px}
 }
+@media (max-width: 350px) {
+  html[lang^="zh"] .nr-filters {gap: 9px}
+  html[lang^="zh"] .nr-filters a:first-of-type {min-width: 30px}
+}
