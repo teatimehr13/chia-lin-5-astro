@@ -54,6 +54,6 @@ const gzipKB=Number(s.match(/gzip:\s*([\d.]+)/i)?.[1])
 log({status:r.status,gzipKB,dry:s.includes('--dry-run: exiting now.'),id,folder:basename(folder)})
 assert(r.status===0&&s.includes('--dry-run: exiting now.')&&gzipKB>0&&gzipKB<3072)
 const result={site,dir:basename(folder),id,source:checked.sourceSHA256,digest:checked.outputSHA256,gzipKB}
-put(join(control,site+'-complete-build.json'),JSON.stringify(result))
+put(join(control,site+'-spinner-build.json'),JSON.stringify(result))
 log(result)
 

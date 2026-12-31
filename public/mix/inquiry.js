@@ -26,11 +26,7 @@ const inquiryView = (() => {
   let sending = false
   let widget
   let token = live && !challenge ? 'access' : ''
-  const omit = $('#iq-omit')
-  function updatePurpose() {
-    const hasList = !!(choices.size || unavailable.size)
-    $('#iq-omit-label').hidden = !hasList
-    const products = hasList && !omit.checked
+  function updatePurpose(products) {
     submit.querySelector('span').textContent = live
       ? products ? t('送出詢價','Send inquiry') : t('送出留言','Send message')
       : products ? t('預覽詢價', 'Preview inquiry') : t('預覽留言', 'Preview message')
@@ -38,11 +34,17 @@ const inquiryView = (() => {
       ? t('請說明您需要的規格或詢價需求。','Tell us which specifications or quantities you need.')
       : t('請描述您的問題或合作需求。','Tell us how we can help.')
   }
-  omit.onchange = updatePurpose
 
   function actions() {
     const busy = !ready || sending || Boolean(pending) || form.dataset.mode === 'closed'
     submit.disabled = busy || (live && field('consent').checked && !token)
+    if (live && sending) {
+      submit.setAttribute('aria-busy', 'true')
+      submit.setAttribute('aria-label', t('送出中', 'Sending'))
+    } else {
+      submit.removeAttribute('aria-busy')
+      submit.removeAttribute('aria-label')
+    }
     if (simulate) simulate.disabled = busy
   }
 
@@ -108,7 +110,7 @@ const inquiryView = (() => {
     $('#iq-empty').hidden = hasList
     $('#iq-items .iq-heading .iq-add').hidden = !hasList
     rows.hidden = !choices.size
-    updatePurpose()
+    updatePurpose(hasList)
     $('#iq-clear').hidden = !choices.size
     $('#iq-count').textContent = choices.size ? t('共 ' + choices.size + ' 項', '(' + choices.size + ')') : ''
     rows.innerHTML = [...choices].map(id => {
@@ -171,7 +173,6 @@ const inquiryView = (() => {
   $('#iq-clear').onclick = () => {
     if (!window.confirm(t('確定要清空詢價清單嗎？', 'Clear all products from your inquiry list?'))) return
     inquiryList.clear()
-    omit.checked = false
     refreshPicks()
     renderItems()
     field('company').focus()
@@ -255,7 +256,7 @@ const inquiryView = (() => {
     resetPreview()
     rows.querySelectorAll('input').forEach(setQuantity)
     inquiryList.save()
-    if (!omit.checked && unavailable.size) {
+    if (unavailable.size) {
       missing.querySelector('button').focus()
       return
     }
@@ -277,13 +278,13 @@ const inquiryView = (() => {
 
     inquiryList.cancelUndo()
     const task = pending = new AbortController()
-    actions()
-    feedback(t('正在核對選取品項…', 'Checking products…'))
-    const lines = (omit.checked ? [] : [...choices]).map(id => {
+    const lines = [...choices].map(id => {
       const { productId, selectionVersion, wpId, code } = items[id]
       return { productId, selectionVersion, wpId, code, qty: quantities.get(id) || 1 }
     })
     if (send) return sendForm(lines, task)
+    actions()
+    feedback(t('正在核對選取品項…', 'Checking products…'))
     try {
       const res = await fetch(ChiaWP.preview.url, {
         method: 'POST', mode: 'same-origin', redirect: 'error', credentials: 'omit', referrerPolicy: 'origin',
@@ -348,8 +349,8 @@ const inquiryView = (() => {
     const contact = Object.fromEntries(Object.keys(labels).map(key => [key, field(key).value]))
     const controls = [...form.querySelectorAll('button, input:not([type=hidden]), textarea')]
     sending = true
+    actions()
     controls.forEach(el => el.disabled = true)
-    feedback(t('正在處理，請勿關閉分頁。', 'Processing. Please keep this page open.'))
     try {
       const res = await fetch('/api/inquiry-send/', {
         method: 'POST', mode: 'same-origin', redirect: 'error', credentials: live && !challenge ? 'same-origin' : 'omit', referrerPolicy: 'origin',
@@ -383,7 +384,7 @@ const inquiryView = (() => {
         window.turnstile.reset(widget)
       }
       actions()
-      if (!form.hidden) status.scrollIntoView({ block: 'nearest' })
+      if (!form.hidden && !status.hidden) status.scrollIntoView({ block: 'nearest' })
     }
   }
   window.addEventListener('pagehide', resetPreview)

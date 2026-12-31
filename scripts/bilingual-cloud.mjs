@@ -44,7 +44,8 @@ const updates={
   nav:{previous:'album',folder:'real-O684Fy',id:'cloud-e6a0ae',digest:'01e27848672607887712ae0c3f504a02442cf9a3007741ab2fc444a25b74e86f'}
 }
 const release=mode.split('-')[0]
-const complete=release==='complete'
+const spinner=release==='spinner'
+const complete=spinner||release==='complete'
 const confirmation=complete||release==='confirmation'
 const styles=confirmation||release==='styles'
 const delivery=release==='inquiry'||styles
@@ -57,6 +58,8 @@ if(delivery){
   updates.confirmation={previous:'styles',folder:'real-dcYPoO',id:'cloud-7dj9Ap',digest:'f1f55f770ef8200604738b5132196553b25233ca881e929feeb0a12820620827'}
   actions.push('complete-deploy','complete-reopen','complete-verify')
   updates.complete={previous:'confirmation',folder:'real-pGYO2d',id:'cloud-BOls9E',digest:'fca6845bc170fe706ce13c0267f8fb2077d06c25180c37f1d9ba6c3804258fd2'}
+  actions.push('spinner-deploy','spinner-reopen','spinner-verify')
+  updates.spinner={previous:'complete',folder:'real-pRDQ6Q',id:'cloud-8sbpDN',digest:'81fdfef001b84d03eb0a4642f177d41fd30a808be16037309bbc245b3915b616'}
 }
 const update=updates[release]
 // Permit only an exact redirect stub. An arbitrary 302 HTML document is a failure.
@@ -406,6 +409,7 @@ async function execute(){
             expect(deployed.includes(marker),'live delivery module')
           }
           if(confirmation)expect(!deployed.includes('私有站會實際寄送')&&!deployed.includes('Private site. Submitting'),'operator notice removed')
+          if(spinner)expect(!deployed.includes('iq-omit')&&!deployed.includes('本次不附詢價清單')&&!deployed.includes('Send without my product list'),'inquiry list opt-out removed')
           expect(active===await currentDeploy(),'same live deployment')
           record('live inquiry module and provider URLs')
         }

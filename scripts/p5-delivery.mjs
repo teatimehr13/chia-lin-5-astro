@@ -12,8 +12,9 @@ import {localBrowser} from './browser.mjs'
 import {databaseFile} from './d1-install.mjs'
 import {DatabaseSync,backup} from 'node:sqlite'
 import {generateKeyPair,exportJWK,SignJWT} from 'jose'
-const complete=process.argv[2]==='private-complete'
-  ? JSON.parse(fs.readFileSync(join(root,'.local/p6a-control/chia-lin-trial-p6a-complete-build.json'),'utf8')) : null
+const spinner=process.argv[2]==='private-spinner'
+const complete=spinner||process.argv[2]==='private-complete'
+  ? JSON.parse(fs.readFileSync(join(root,'.local/p6a-control/chia-lin-trial-p6a-'+(spinner?'spinner':'complete')+'-build.json'),'utf8')) : null
 if(complete)assert.match(complete.dir,/^real-[a-zA-Z0-9]{6}$/)
 const confirmation=!!complete||process.argv[2]==='private-confirmation'
 const styles=confirmation||process.argv[2]==='private-styles'
@@ -205,7 +206,7 @@ try {
     const r=await mf.dispatchFetch(url.href,{headers:h,method:request.method(),body:request.postDataBuffer()||undefined,redirect:'manual'})
     const fields=Object.fromEntries(r.headers)
     for(const key of ['content-encoding','transfer-encoding','content-length'])delete fields[key]
-    if(request.method()==='POST')statuses.push(r.status)
+    if(request.method()==='POST'&&url.pathname==='/api/inquiry-send/')statuses.push(r.status)
     return route.fulfill({status:r.status,headers:fields,body:Buffer.from(await r.arrayBuffer())})
   })
   page.on('pageerror',e=>report.errors.push(e.name))
@@ -256,7 +257,7 @@ try {
       await page.screenshot({path:join(root,'.local','done-'+(en?'en':'zh')+'-'+width+'.png'),animations:'disabled'})
     }
   }
-  await page.goto(origin+'/contact/')
+  await page.goto(origin+'/contact/'+(spinner?'#clq='+[code,3,productId,selectionVersion].join(':'):''))
   assert.equal(await page.locator('#request').getAttribute('data-mode'),'live')
   const button=page.locator('#request [type=submit]:enabled')
   await button.waitFor()
@@ -264,9 +265,37 @@ try {
   for(const [name,value] of Object.entries({...contact,email:'browser@example.invalid'}))await page.locator('#request [name="'+name+'"]').fill(value)
   await page.locator('#iq-consent').check()
   if(complete){
-    await page.route(origin+'/api/inquiry-send/',route=>route.fulfill({status:502,json:{success:false,code:'failed'}}),{times:1})
-    await button.click()
+    const send=page.locator('#request [type=submit]')
+    const before=await send.boundingBox()
+    const gate=Promise.withResolvers()
+    await page.route(origin+'/api/inquiry-send/',async route=>{
+      if(spinner)await gate.promise
+      await route.fulfill({status:502,json:{success:false,code:'failed'}})
+    },{times:1})
+    try{
+      const request=page.waitForRequest(origin+'/api/inquiry-send/')
+      await button.click()
+      const payload=(await request).postDataJSON()
+      if(spinner){
+        assert.equal(payload.kind,'products')
+        assert.deepEqual(payload.items,body.items)
+        assert.equal(await page.locator('#iq-omit,#iq-omit-label,#iq-status:visible').count(),0)
+        assert.ok(await send.isDisabled())
+        assert.equal(await send.getAttribute('aria-busy'),'true')
+        const after=await send.boundingBox()
+        assert.equal(before.width,after.width)
+        assert.equal(before.height,after.height)
+        const css=await send.evaluate(el=>{
+          const spin=getComputedStyle(el,'::after')
+          return [spin.animationName,spin.animationIterationCount,getComputedStyle(el.firstElementChild).visibility]
+        })
+        assert.deepEqual(css,['iq-spin','infinite','hidden'])
+        await send.screenshot({path:join(root,'.local','inquiry-spinner.png')})
+      }
+    }finally{gate.resolve()}
     await page.locator('#iq-status.invalid').waitFor()
+    assert.equal(await send.getAttribute('aria-busy'),null)
+    assert.ok(await send.isEnabled())
     assert.equal(await page.locator('#iq-note').inputValue(),contact.message)
     assert.equal(await page.locator('#iq-complete').count(),0)
     assert.ok(await page.locator('#inquiry .page-banner').isVisible())
@@ -291,7 +320,11 @@ try {
     assert.doesNotMatch(await page.locator('#request').innerText(),/Private site\. Submitting/)
     for(const [name,value] of Object.entries({...contact,email:'browser@example.invalid'}))await page.locator('#request [name="'+name+'"]').fill(value)
     await page.locator('#iq-consent').check()
+    const sent=page.waitForRequest(origin+'/api/inquiry-send/')
     await button.click()
+    const payload=(await sent).postDataJSON()
+    assert.equal(payload.kind,'contact')
+    assert.deepEqual(payload.items,[])
     if(complete)await checkConfirmation(true)
     else await page.waitForFunction(()=>document.querySelector('#iq-status').textContent==='Form submitted.')
     assert.notEqual(first,received.email.at(-1))

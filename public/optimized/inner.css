@@ -2270,7 +2270,6 @@ body:has(#iq-complete) #footer {border-top:1px solid var(--rule)}
 #iq-empty p {font-size:var(--type-note);line-height:1.7;color:var(--iq-note);margin:0 0 6px}
 #iq-empty p:first-child {font-weight:550;font-size:var(--type-body);color:var(--ink)}
 #iq-empty .iq-add {gap:10px}
-#iq-omit-label {flex-basis:100%;cursor:pointer;color:var(--ink);font-size:var(--type-note);line-height:1.65}
 #iq-items {scroll-margin-top:calc(var(--offset) + 12px)}
 .iq-table .iq-entries,.iq-table .iq-fields {gap:0;grid-template-columns:1fr}
 .iq-table .iq-person .iq-heading {display:none}
@@ -2419,12 +2418,23 @@ body:has(#iq-complete) #footer {border-top:1px solid var(--rule)}
 #iq-unavailable {font-size:var(--type-note);color:var(--iq-required);overflow-wrap:anywhere}
 #iq-unavailable button {text-decoration:underline;text-underline-offset:4px}
 #request .iq-consent {display:flex;align-items:flex-start;gap:10px;text-align:left}
-#request :is(#iq-consent,#iq-omit) {flex:none;width:17px;height:17px;padding:0;margin:.2em 0 0;cursor:pointer;accent-color:var(--marine)}
+#request #iq-consent {flex:none;width:17px;height:17px;padding:0;margin:.2em 0 0;cursor:pointer;accent-color:var(--marine)}
 #iq-consent:focus-visible {outline:2px solid var(--marine);outline-offset:3px}
 #request #iq-consent[aria-invalid=true] {outline:2px solid var(--iq-required);outline-offset:2px}
 .iq-consent label {cursor:pointer}
 .iq-consent a {white-space:nowrap}
 #request .primary:disabled {opacity:.6;cursor:wait}
+#request .primary[aria-busy=true] {position:relative;opacity:1;background:var(--marine)}
+#request .primary[aria-busy=true] > * {visibility:hidden}
+#request .primary[aria-busy=true]::after {
+  content:"";position:absolute;inset:0;margin:auto;width:1.125rem;height:1.125rem;
+  border:2px solid currentColor;border-right-color:transparent;border-radius:50%;
+  animation:iq-spin .7s linear infinite
+}
+@keyframes iq-spin {to {transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce) {
+  #request .primary[aria-busy=true]::after {animation-duration:1.6s}
+}
 #iq-preview {flex-basis:100%;min-width:0;font-size:var(--type-note);text-align:left}
 #iq-preview details {border-bottom:1px solid var(--rule)}
 #iq-preview summary {padding-block:14px;line-height:1.6;cursor:pointer;font-weight:550;color:var(--marine)}

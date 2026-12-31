@@ -59,10 +59,6 @@ const mock = mode==='mock'
         </section>
         <div class="iq-end">
           <input type="text" name="website" tabindex="-1" autocomplete="off" hidden aria-hidden="true" />
-          <label class="iq-consent" id="iq-omit-label" hidden>
-            <input id="iq-omit" type="checkbox" />
-            <span>{en?'Send without my product list':'本次不附詢價清單'}</span>
-          </label>
           <p class="iq-consent">
             <input id="iq-consent" type="checkbox" name="consent" required />
             <span><label for="iq-consent">{en ? 'I agree to the use of my details to process and reply to this inquiry.' : '我同意填寫資料僅供處理及回覆本次詢價或聯絡使用。'}</label> <a href={urls.privacy} target="_blank" rel="noopener noreferrer">{en ? 'Privacy Policy' : '隱私權政策'}</a> <b>*</b></span>
