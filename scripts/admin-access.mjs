@@ -22,6 +22,47 @@ const wait = (t) => p.waitForTimeout(t)
 const snap = async (name, page = p) =>
   page.screenshot({ path: 'evidence/4d/' + project.id + '-' + name + '.png' })
 const tab = (k) => L('[data-cl-section=' + k + ']').click()
+async function blockedLink(url, k, width, failure) {
+  const endpoint = origin + '/_emdash/api' + url
+  let pending = false
+  const intercept = async (r) => {
+    if (r.request().method() === 'GET' && (await L('form[data-cl-editor]').count())) {
+      if (failure) return r.fulfill({ status: 503, json: { success: false } })
+      pending = true
+      await wait(3500)
+      pending = false
+    }
+    await r.continue()
+  }
+  await p.route(endpoint, intercept)
+  try {
+    await p.goto('/_emdash/admin' + url + '?locale=zh-TW')
+    const link = L('[data-emdash-editor-bar] a[target=_blank]').first()
+    await link.waitFor()
+    if (failure) await L('[data-cl-conflict]').waitFor()
+    else {
+      await L('[data-editorial-field]:visible').first().waitFor()
+      assert(pending)
+    }
+    assert.equal(await link.getAttribute('href'), null)
+    assert.equal(await link.getAttribute('aria-disabled'), 'true')
+    const pages = c.pages().length
+    const box = await link.boundingBox()
+    await p.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+    await snap((failure ? 'failure-' : 'pending-') + k + '-' + width)
+    assert.equal(c.pages().length, pages)
+    if (!failure) await L('[data-cl-translation][data-compared=true]').waitFor()
+  } finally {
+    await p.unroute(endpoint, intercept)
+  }
+  if (failure) {
+    await Promise.all([p.waitForEvent('domcontentloaded'), L('[data-cl-action=reload]').click()])
+    await L('[data-cl-translation][data-compared=true]').waitFor()
+  }
+  await L('[data-cl-live][href]').first().waitFor()
+  console.log('B42', k, width, failure ? 'failed then reloaded' : 'slow')
+}
+
 const errors = []
 p.on('pageerror', (e) => errors.push(e.message))
 p.on('dialog', (d) => d.accept())
@@ -40,7 +81,15 @@ try {
         ['product_categories', 'errr'],
         ['products', 'product-70'],
       ]) {
-        await go(p, await path(k, slug))
+        const url = await path(k, slug)
+        if (k === 'products') await go(p, url)
+        else await blockedLink(url, k, width, width === 1440)
+        if (['site_settings', 'news_categories', 'product_categories'].includes(k)) {
+          const action = L('[data-emdash-editor-bar] button:visible').filter({ hasText: '取消發佈' }).first()
+          await action.waitFor()
+          assert(await action.isEnabled())
+          if (width === 1440) assert(await L('[data-testid=content-trash-actions] button').last().isEnabled())
+        }
         const link = L('[data-emdash-editor-bar] a[target=_blank]').first()
         console.log(width, k, await link.getAttribute('href'), await link.getAttribute('data-cl-live'))
         const [other] = await Promise.all([c.waitForEvent('page', { timeout: 20000 }), link.click()])
@@ -95,7 +144,7 @@ try {
       page.on('dialog', (d) => d.accept())
       const writes = []
       page.on('request', (r) => {
-        if (r.method() === 'PUT' && r.url().includes('/content/')) writes.push(r.method())
+        if (['DELETE', 'PUT'].includes(r.method()) || r.url().endsWith('/unpublish')) writes.push(r.method())
       })
       for (const width of [1440, 390]) {
         await page.setViewportSize({ width, height: 844 })
@@ -120,8 +169,29 @@ try {
               .locator('[data-cl-read-only]')
               .getByText(/僅供檢視/)
               .waitFor()
+            const rev = (await api(url))._rev
             assert(await f.isDisabled())
             await page.keyboard.press('Control+s')
+            const unpublish = page
+              .locator('[data-emdash-editor-bar] button')
+              .filter({ hasText: '取消發佈' })
+              .first()
+            assert(await unpublish.isHidden())
+            if (width === 390)
+              await page.locator('[data-emdash-editor-bar] button[aria-label="Show settings"]').click()
+            const panel = page.locator('form [data-sidebar=sidebar][data-side=right][data-state=expanded]').last()
+            await panel.waitFor()
+            if (width === 390) {
+              await panel.evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished)))
+              assert.equal(await panel.getAttribute('aria-hidden'), 'false')
+            }
+            const trash = panel.locator('[data-testid=content-trash-actions] button').last()
+            await trash.waitFor({ state: 'attached' })
+            assert(await trash.isHidden())
+            assert(await trash.isDisabled())
+            await snap('actions' + width + k, page)
+            assert.equal((await api(url))._rev, rev)
+            console.log('B43', width, k, 'no trash or unpublish')
           }
         }
       }

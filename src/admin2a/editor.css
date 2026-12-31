@@ -217,3 +217,14 @@ form[data-cl-restricted=view] [data-editorial-field] :disabled {opacity:1;cursor
 
 form[data-cl-editor] .emdash-editor-page > .emdash-revision-dock,
 form[data-cl-editor] [data-emdash-revision-view] {grid-column:1/-1;min-width:0}
+
+/* Native collection paths are not public routes. Cover first paint as
+   well as the guarded lookup, without moving neighbouring controls. */
+[data-emdash-editor-bar] a[target="_blank"]:not([data-cl-live]):is(
+  [data-cl-awaiting-live],[href^="/homepages/"],[href^="/site_settings/"],
+  [href^="/site_pages/"],[href^="/news_categories/"],[href^="/product_categories/"],
+  [href^="/news/"]
+) {pointer-events:none;cursor:default;opacity:.45}
+form[data-cl-restricted] :is([data-testid="content-trash-actions"],[data-emdash-editor-actions] button[aria-haspopup="dialog"]) {
+  display:none!important;
+}

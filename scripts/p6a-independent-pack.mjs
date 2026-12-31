@@ -21,7 +21,7 @@ export const save=(name,obj)=>{
 }
 const img=/\.(?:svg|jpg|webp|png|ico)$/i
 const knownOrigin='https://chia-lin-trial-p6a.offline6a.workers.dev'
-const sourceHash='d030f684f8bc7e8a1aeb4e23afdd26bf1b3e734f9d182f9ce85f9e27a7312e26'
+const sourceHash='bc78cf046661f072fa549860b835382cb04b9c4d3c85515933357c8838e3577f'
 const list='ops/cloud-inputs.json'
 const files=json(list).files
 const fingerprint=(subdir='',names=files)=>Object.fromEntries(names.map(file=>[file,dig(bytes(subdir,file))]))

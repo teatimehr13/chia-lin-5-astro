@@ -52,11 +52,22 @@ export function editorAccess(owner) {
     delete form.dataset.clRestricted
   }
   function sync(){
-    const link=destination(collection,owner.publicItem,owner.tabs?.selected())
-    if(link){
+    if(collection!=='products'){
+      const link=destination(collection,owner.publicItem,owner.tabs?.selected())
       for(const a of form.querySelectorAll('[data-emdash-editor-bar] a[target="_blank"]')){
-        if(a.getAttribute('href')!==link && (a.pathname.startsWith('/'+collection+'/') || a.hasAttribute('data-cl-live'))){
-          a.setAttribute('href',link)
+        if(!a.hasAttribute('data-cl-live') && !a.hasAttribute('data-cl-awaiting-live') &&
+           !a.pathname.startsWith('/'+collection+'/'))continue
+        // Do not leave an invalid native href available via the context
+        // menu or keyboard while the guarded snapshot is pending or failed.
+        if(!link){
+          a.removeAttribute('href')
+          a.removeAttribute('data-cl-live')
+          a.dataset.clAwaitingLive=''
+          a.setAttribute('aria-disabled','true')
+        }else{
+          if(a.getAttribute('href')!==link)a.setAttribute('href',link)
+          a.removeAttribute('data-cl-awaiting-live')
+          a.removeAttribute('aria-disabled')
           a.dataset.clLive=''
         }
       }
@@ -71,7 +82,9 @@ export function editorAccess(owner) {
     for(const control of form.querySelectorAll(
       '[data-editorial-field] :is(input,textarea,select,button),'+
       '[data-cl-sections]+.cl-setting > button:nth-of-type(2),'+
-      '[data-sidebar=sidebar] :is(input,textarea,select),button[type=submit]'
+      '[data-sidebar=sidebar] :is(input,textarea,select),button[type=submit],' +
+      '[data-testid=content-trash-actions] button,' +
+      '[data-emdash-editor-actions] button[aria-haspopup=dialog]'
     )){
       if(!control.disabled){
         control.disabled=true
@@ -107,6 +120,10 @@ export function editorAccess(owner) {
   return {sync,dispose(){
     events.abort()
     unlock()
-    form.querySelectorAll('[data-cl-live]').forEach(a=>a.removeAttribute('data-cl-live'))
+    for(const a of form.querySelectorAll('[data-cl-live],[data-cl-awaiting-live]')){
+      a.removeAttribute('data-cl-live')
+      a.removeAttribute('data-cl-awaiting-live')
+      a.removeAttribute('aria-disabled')
+    }
   }}
 }
