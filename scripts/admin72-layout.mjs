@@ -116,27 +116,27 @@ try {
   const home=await edit('homepages','home')
   await tab('regions')
   const handles=key=>page.locator('[data-editorial-field="'+key+'"] svg.cursor-grab')
-  const nested=page.locator('[id="field-regions.2.short_en"]')
-  await handles('regions').nth(2).locator('..').locator('span').first().click()
+  const nested=page.locator('[id="field-regions.2.description_en"]')
+  await handles('regions').nth(2).locator('..').locator('.cl-caption').click()
   await nested.waitFor({state:'detached'})
   await tab('basic')
   const panel=page.locator('[data-cl-translation]')
   await panel.locator('summary').click()
-  await panel.locator('[data-cl-field="regions.2.short_en"]').first().press('Enter')
+  await panel.locator('[data-cl-field="regions.2.description_en"]').first().press('Enter')
   await page.waitForFunction(()=>{
     const e=document.activeElement,b=e.getBoundingClientRect()
-    return e.id==='field-regions.2.short_en' && document.elementFromPoint(b.x+10,b.y+10)===e
+    return e.id==='field-regions.2.description_en' && document.elementFromPoint(b.x+10,b.y+10)===e
   })
   await shot('translation')
   console.log('B23 expanded translation target OK')
 
-  for(const key of ['regions','slides','services','gallery']){
+  for(const key of ['slides','services','gallery']){
     const album=key==='gallery'
     if(album)await edit('products','product-70')
     await tab(album?'images':key)
     const grip=handles(key)
     const canvas=page.locator('[data-emdash-editor-canvas]')
-    if(!album){
+    if(key==='services'){
       for(let i=0;i<2;i++)await grip.nth(i).locator('..').click({position:{x:44,y:25}})
     }
     await canvas.evaluate(el=>el.scrollTop=0)

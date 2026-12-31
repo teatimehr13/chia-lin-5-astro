@@ -16,13 +16,15 @@ function pendingSettings(db) {
   const id=db.prepare("SELECT id FROM _emdash_collections WHERE slug='site_settings'").get().id
   const existing=db.prepare('SELECT slug,type,widget FROM _emdash_fields WHERE collection_id=?').all(id)
   assert(existing.every(r=>fields.some(([name])=>name===r.slug)))
-  if (existing.length===fields.length && fields.every(([slug,,,widget])=>!widget ||
+  const oldFeatured=db.prepare("SELECT 1 FROM _emdash_fields WHERE slug='featured' AND label='精選品項（依順序顯示前八件）' AND collection_id IN (SELECT id FROM _emdash_collections WHERE slug='homepages')").get()
+  if (!oldFeatured && existing.length===fields.length && fields.every(([slug,,,widget])=>!widget ||
     existing.some(f=>f.slug===slug && f.widget===widgetName(widget)))) return
   return {id,existing}
 }
 function migrate(db,{id,existing}) {
   db.exec('BEGIN IMMEDIATE')
   try {
+    db.prepare("UPDATE _emdash_fields SET label='精選品項' WHERE slug='featured' AND label='精選品項（依順序顯示前八件）' AND collection_id IN (SELECT id FROM _emdash_collections WHERE slug='homepages')").run()
     fields.forEach(([key,label,type='string',widget],pos)=>{
       const field=existing.find(r=>r.slug===key)
       if (field) {

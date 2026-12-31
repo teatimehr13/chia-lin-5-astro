@@ -21,7 +21,7 @@ const fields = {
 const repeaters = {
   slides: ['輪播', {alt:'替代文字'}],
   services: ['服務', {title:'名稱', eyebrow:'副標題', summary:'說明'}],
-  regions: ['據點', {city:'地名', name:'名稱', description:'說明', short:'短版說明'}]
+  regions: ['據點', {city:'地名', name:'名稱', description:'說明'}]
 }
 function pairs(type, row, base) {
   const values = []
@@ -35,7 +35,7 @@ function pairs(type, row, base) {
   }
   add(fields[type][1], row, base)
   if (type === 'homepages') for (const [key,[name,labels]] of Object.entries(repeaters)) {
-    row[key]?.forEach((entry,i) => add(labels, entry, base?.[key]?.[i], name+(i+1)+' ', key+'.'+i+'.'))
+    row[key]?.forEach((entry,i) => add(key==='regions' && entry.region==='北部' ? {city:labels.city,name:labels.name} : labels, entry, base?.[key]?.[i], name+(i+1)+' ', key+'.'+i+'.'))
   }
   return values
 }

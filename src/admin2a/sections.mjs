@@ -1,4 +1,4 @@
-import { publishedPreview } from './published.mjs'
+import { mountPage } from './page.mjs'
 // Keep all original controls mounted in their original order. A changed schema
 // or missing field marker falls back to the native form, including new fields.
 const text = ['title', 'description', 'ingredient', 'indication', 'dosage', 'notes']
@@ -11,7 +11,7 @@ const productSections = [
 ]
 const overrides = ['seo_title_zh', 'seo_description_zh', 'seo_title_en', 'seo_description_en']
 
-export function mountSections(fields, previous, sections = productSections, preview = false) {
+export function mountSections(fields, previous, sections = productSections, owner) {
   const product = sections === productSections
   const legacy = sections.some(([k])=>k==='footer') && !fields.querySelector('[data-editorial-field="footer_menu"]')
   const groups = legacy ? [['basic','基本設定',['title_zh','logo']],sections[1]] : sections
@@ -75,6 +75,8 @@ export function mountSections(fields, previous, sections = productSections, prev
       if (input) input.placeholder = '留白自動產生'
     }
   }
+  const page = ['homepages','site_pages'].includes(owner?.collection)
+    ? mountPage(owner,fields,nav,()=>select(nav.querySelector('[aria-selected=true]').dataset.clSection)) : null
   function select(key, scroll = false) {
     fields.setAttribute('aria-labelledby', 'cl-tab-' + key)
     buttons.forEach(button => {
@@ -88,6 +90,8 @@ export function mountSections(fields, previous, sections = productSections, prev
       const hidden = index.get(names[i]) !== key || (product && overrides.includes(names[i]) && !expanded)
       row.toggleAttribute('data-cl-hidden', hidden)
     })
+    page?.sync(key)
+    if (scroll && page) buttons.find(b=>b.dataset.clSection===key)?.scrollIntoView({block:'nearest',inline:'nearest'})
     if (scroll) fields.closest('[data-emdash-editor-canvas]')?.scrollTo(0, 0)
   }
   nav.onkeydown = event => {
@@ -101,7 +105,8 @@ export function mountSections(fields, previous, sections = productSections, prev
   }
   const reveal = event => {
     const row = event.target.closest('[data-editorial-field]')
-    if (!row?.hasAttribute('data-cl-hidden')) return
+    if (!row || (!page && !row.hasAttribute('data-cl-hidden'))) return
+    if (page) page.reveal(typeof event.detail==='string' ? event.detail : event.target.id.replace(/^field-/,''))
     const name = row.dataset.editorialField
     if (product && overrides.includes(name)) toggle.setAttribute('aria-expanded','true')
     select(index.get(name) || 'basic')
@@ -112,18 +117,19 @@ export function mountSections(fields, previous, sections = productSections, prev
   fields.role = 'tabpanel'
   nav.hidden = groups.length === 1
   fields.before(nav)
-  const disposePreview = preview ? publishedPreview(nav) : null
+  page?.reveal(new URLSearchParams(location.search).get('field')||'')
   const requested = new URLSearchParams(location.search).get('field')?.split('.')[0]
   if (product && overrides.includes(requested)) toggle.setAttribute('aria-expanded','true')
   select(index.get(requested) || (groups.some(([k])=>k===previous) ? previous : 'basic'))
 
   return {
+    page,
     selected: () => nav.querySelector('[aria-selected="true"]')?.dataset.clSection,
     matches: current => current === fields && nav.parentElement === fields.parentElement &&
       rows.length + (advanced ? 1 : 0) === fields.childElementCount && (!advanced || advanced.parentElement === fields) &&
       rows.every((row, i) => row.parentElement === fields && row.dataset.editorialField === names[i]),
     dispose() {
-      disposePreview?.()
+      page?.dispose()
       advanced?.remove()
       nav.remove()
       fields.removeEventListener('invalid', reveal, true)

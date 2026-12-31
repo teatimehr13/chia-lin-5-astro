@@ -11,7 +11,7 @@ const button = (action, label, run) => {
   return node
 }
 
-export function guardConflicts(form, id, collection = 'products', onSnapshot) {
+export function guardConflicts(form, id, collection = 'products', onSnapshot, onValidation) {
   const endpoint = location.origin + '/_emdash/api/content/' + collection + '/' + id
   const original = window.fetch
   const events = new AbortController()
@@ -194,6 +194,7 @@ export function guardConflicts(form, id, collection = 'products', onSnapshot) {
     else if (response.status === 401) pause('AUTH_REQUIRED')
     else if (result?.error?.code === 'REFERENCE_DIVERGED') pause('REFERENCE_DIVERGED')
     else if (stopCodes.has(result?.error?.code)) pause(result.error.code)
+    else if (response.status===400 || response.status===422) onValidation?.(result?.error,reviewed.item.data)
     return response
   }
   window.fetch = guarded

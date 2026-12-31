@@ -54,46 +54,35 @@ try {
     await ui.first().waitFor()
     await welcome()
     await page.waitForTimeout(700)
-    const hidden=slug==='news'?['topics']:slug==='site_settings'?['navigation']:[]
+    const hidden=slug==='news'?['topics']:slug==='site_settings'?['navigation','fax']:slug==='homepages'?['title_zh']:['rank']
     const names = (await ui.evaluateAll(nodes => nodes.map(e => e.dataset.editorialField))).filter(k=>!hidden.includes(k))
     report.collections[slug] = { count: items.length, fields: names }
     console.log(slug, items.length, names.length)
     await shot(slug)
-    if(slug==='homepages'){
-      const panel = page.locator('[data-cl-published]')
-      const preview = page.frameLocator('[data-cl-published] iframe')
-      await panel.locator('summary').click()
-      report.published=[]
-      for(const [key, language, width] of [['/', 'zh-TW',1440],['/', 'zh-TW',390],['/en/','en',390],['/en/','en',1440]]){
-        if(key==='/en/' && width===390)await panel.locator('button[data-path="/en/"]').click()
-        await panel.locator('button[data-width="'+width+'"]').click()
-        const text = preview.locator('html[lang="'+language+'"] #hero h1')
-        await text.waitFor({timeout:15000})
-        await text.evaluate(()=>document.fonts.ready)
-        const info=await text.evaluate(h=>({width:innerWidth,path:location.pathname,heading:h.textContent.length}))
-        assert.ok(info.heading&&info.width===width&&info.path===key, JSON.stringify(info))
-        report.published.push(info)
-        await shot('preview-'+language+'-'+width)
-      }
-      await Promise.all([page.waitForResponse(r=>r.request().isNavigationRequest()&&new URL(r.url()).pathname==='/en/'),panel.locator('[data-reload]').click()])
-      await panel.locator('summary').click()
-      assert.equal(await panel.getAttribute('open'),null)
-    }
+    if(slug==='homepages')assert.equal(await page.locator('[data-cl-published]').count(),0)
     const sections = {}
     const tab = key => page.locator('[data-cl-section="' + key + '"]')
     for (const [key, , expected] of siteSections[slug]) {
       await tab(key).click()
       assert.equal(await tab(key).getAttribute('aria-selected'), 'true')
-      const shown = await page.locator('[data-editorial-field]:visible').evaluateAll(nodes => nodes.map(e => e.dataset.editorialField))
-      assert.deepEqual(shown.toSorted(), expected.filter(k=>!hidden.includes(k)).toSorted())
-      sections[key] = shown
-      if (key !== 'basic') await shot(slug + '-' + key)
+      const bilingual=slug==='homepages'||slug==='site_pages'
+      const shown=new Set()
+      for(const lang of bilingual?['zh','en']:['zh']){
+        if(bilingual)await page.locator('.cl-language select').selectOption(lang)
+        const visible=await page.locator('[data-editorial-field]:visible').evaluateAll(nodes=>nodes.map(e=>e.dataset.editorialField))
+        const targets=expected.filter(k=>!hidden.includes(k)&&(!bilingual||!k.endsWith(lang==='zh'?'_en':'_zh')))
+        assert.deepEqual(visible.toSorted(),targets.toSorted())
+        visible.forEach(k=>shown.add(k))
+        if(key!=='basic'||lang==='en')await shot(slug+'-'+key+'-'+lang)
+      }
+      sections[key]=[...shown]
     }
     assert.deepEqual(Object.values(sections).flat().sort(), names.toSorted())
     report.collections[slug].sections = sections
+    assert.equal(await tab('all').count(),0)
+    await tab('basic').focus()
     await page.keyboard.press('End')
-    assert.equal(await tab('all').getAttribute('aria-selected'), 'true')
-    assert.equal(await page.locator('[data-editorial-field]:visible').count(), names.length)
+    assert.equal(await tab(siteSections[slug].at(-1)[0]).getAttribute('aria-selected'), 'true')
     await page.keyboard.press('Home')
     assert.equal(await tab('basic').getAttribute('aria-selected'), 'true')
     const missing = fields.filter(f => !names.includes(f.slug)&&!hidden.includes(f.slug)).map(f => f.slug)

@@ -44,7 +44,7 @@ export const collections = [
       ...pair('city', '地名'), ...pair('name', '據點名稱', 'string', true),
       ...pair('description', '說明', 'text'), ...pair('short', '手機短版說明')
     ], 3),
-    { slug: 'featured', label: '精選品項（依順序顯示前八件）', type: 'reference',
+    { slug: 'featured', label: '精選品項', type: 'reference',
       validation: { targetCollection: 'products', multiple: true } }
   ]),
   group('site_pages', '聯絡與隱私', 5, [

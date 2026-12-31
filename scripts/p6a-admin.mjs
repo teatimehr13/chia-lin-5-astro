@@ -188,19 +188,8 @@ async function more({browser,api,mf,dir,manifest,cookies,origin,report,db}){
     await tab('basic')
     await p.locator('#field-heading_zh').fill('草稿首頁測試')
     await save('homepages',home,{heading_zh:'草稿首頁測試',featured:order})
-    step='preview'
-    const panel=p.locator('[data-cl-published]')
-    await panel.locator('summary').click()
-    const frame=p.frameLocator('[data-cl-published] iframe')
-    for(const [lang,width] of [['zh',1440],['en',390]]){
-      if(lang==='en')await panel.locator('[data-path="/en/"]').click()
-      await panel.locator('[data-width="'+width+'"]').click()
-      await frame.locator('#hero h1').filter({hasText:home.data['heading_'+lang]}).waitFor()
-      assert.equal(await frame.locator('body').evaluate(b=>b.ownerDocument.defaultView.innerWidth),width)
-      await shot('preview-'+lang)
-      check(lang+' live home '+width)
-    }
-    await panel.locator('summary').click()
+    assert.equal(await p.locator('[data-cl-published]').count(),0)
+    check('no embedded homepage preview')
     await discard('homepages',home)
     if(strict){
       for(const [kind,slug] of [['site_settings','global'],['site_pages','pages'],['news_categories','trial-topic-001'],['news','trial-news-001']]){

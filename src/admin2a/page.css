@@ -1,0 +1,92 @@
+/* Layout is opt-in. EmDash keeps ownership of the form, media picker,
+   draft, validation, comments and contenteditable surface. */
+form:is([data-cl-editor=homepages],[data-cl-editor=site_pages],[data-cl-editor=site_settings]):has(#cl-product-fields) {
+  --pair:clamp(135px,22%,166px) minmax(0,480px);
+  --gap:8px 24px;
+  --rule:1px solid var(--color-kumo-line);
+  & [data-emdash-editor-canvas] {container:sheet / inline-size}
+  & .emdash-editor-page {
+    width:100%;max-width:none;margin:0;padding:24px 32px 72px;
+    display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;
+  }
+  & .emdash-editor-page > fieldset > :not([data-cl-sections],.cl-setting,.cl-language) {grid-column:1/-1;min-width:0}
+  & [data-cl-translation] {margin:0 0 8px}
+  & [data-cl-sections], & [data-cl-sections]+:is(.cl-language,.cl-setting) {
+    position:sticky;top:var(--emdash-editor-sticky-top,0px);z-index:5;
+    background:var(--color-kumo-elevated,Canvas);border-bottom:var(--rule);
+    padding:4px 0 0;gap:22px;align-items:end;
+  }
+  & [data-cl-sections] {min-width:0;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin}
+  & [data-cl-sections]+:is(.cl-language,.cl-setting) {padding:4px 0 6px 8px;gap:6px;align-items:center;display:flex}
+  & .cl-setting [role=status]:empty {display:none}
+  & .cl-language {justify-self:end;width:max-content}
+  & .cl-language svg {position:absolute;left:19px;pointer-events:none}
+  & .cl-language select {font-size:14px;background:var(--color-kumo-control);padding:6px 9px 6px 32px;border:var(--rule);border-radius:7px}
+  & [data-cl-section] {white-space:nowrap;background:none;color:inherit;border:0;border-radius:0;border-bottom:2px solid transparent;padding:10px 0 12px;opacity:.75}
+  & [data-cl-section][aria-selected=true] {border-color:currentColor;font-weight:650;opacity:1}
+  & #cl-product-fields {margin:0;width:100%;min-width:0;grid-column:1/-1}
+  & [data-cl-off] {display:none!important}
+  & #cl-product-fields > [data-editorial-field] {width:100%;padding:14px 0;margin:0;border-bottom:var(--rule)}
+  & #cl-product-fields > [data-editorial-field] > button.absolute {top:3px}
+  & #cl-product-fields fieldset>div:not(:has(svg.cursor-grab),[data-cl-picker]),
+  & [data-cl-item]+div>div:not(.cl-contact), & .cl-pair {
+    display:grid;grid-template-columns:var(--pair);gap:var(--gap);align-items:start;padding:0;min-width:0;
+  }
+  & #cl-product-fields :is(label,.cl-setting>strong):not([data-cl-picker] *) {font-weight:500;font-size:14px;line-height:1.45;padding:8px 14px 0 0}
+  & #cl-product-fields :is(label,.cl-setting>strong):not([data-cl-picker] *, :has(~ div svg.cursor-grab))~* {grid-column:-2;min-width:0;max-width:100%}
+  & #cl-product-fields :is(input,textarea,select):not([data-cl-picker] *) {font-size:15px!important;min-width:0;max-width:100%;padding:8px 12px}
+  & #cl-product-fields input:not([data-cl-picker] *) {height:37px}
+  & #cl-product-fields textarea {min-height:70px;height:auto;field-sizing:content;resize:vertical}
+  & #cl-product-fields .cl-setting :is(a,button) {justify-self:start}
+  & #cl-product-fields label:has(+button) {align-self:center}
+  & #cl-product-fields [id^=field-privacy_body] {--pair:clamp(135px,22%,166px) minmax(0,1fr)}
+  & .ProseMirror {padding:20px 26px;max-width:100%;overflow-wrap:anywhere;scroll-margin-top:140px}
+  & .cl-contact {font-size:14px;grid-column:1/-1;overflow-wrap:anywhere}
+  & .cl-pair {padding:16px 0;border-bottom:var(--rule)}
+  & .cl-contact p {font-size:13px;margin-top:12px;color:var(--color-kumo-subtle)}
+  & [data-cl-item] {min-width:0;min-height:50px}
+  & [data-cl-item] > span:has(+.cl-caption), & [data-last-slide] > button,
+  & [data-cl-item]:is([data-cl-item=services],[data-cl-item=regions]) > button,
+  & [data-cl-item=regions] > svg.cursor-grab {display:none}
+  & .cl-caption {display:flex;gap:10px;align-items:center;flex:auto;min-width:0;font-size:14px}
+  & .cl-item-title {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  & .cl-index {flex:none;font-size:13px;color:var(--color-kumo-subtle)}
+  & .cl-caption img {height:46px;width:95px;border-radius:4px;object-fit:cover}
+  & .cl-caption .cl-mobile {width:31px}
+  & .cl-service {color:#07577d;--sv-wash:#d3e5f2;--sv-fill:#83b6dc;--sv-mid:#afd0e9;--sv-pale:#eff6fa;flex:none}
+  & .cl-service svg {width:54px;height:46px}
+  & .cl-service .sv-disc {fill:var(--sv-pale)}
+  & [data-cl-item]+div > div:not(.cl-contact) {margin:0;padding:12px 0;border-bottom:var(--rule)}
+  & [data-cl-item]+div > div:last-child {border:0}
+  & #cl-product-fields :is([id$=".desktop"],[id$=".mobile"],[id^="field-about_image"],#field-logo,#field-favicon,#field-share_image) {
+    & > div:has(>img) {display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+    & > div>img {width:190px;height:92px;min-height:0;object-fit:contain}
+    & > button {height:auto;min-height:56px;width:fit-content;padding:8px 12px}
+  }
+  & #cl-product-fields [id$=".mobile"] > div>img {width:68px;height:102px}
+  & [data-cl-item=slides]+div [id$=".desktop"] > div > div > button:last-child {display:none}
+  & .cl-portrait {display:flex;gap:10px;align-items:center;font-size:13px}
+  & .cl-portrait img {height:120px;width:78px;object-fit:cover;object-position:50% 43%;border-radius:5px}
+  & .cl-portrait[data-scene=park] img {object-position:50% 67%}
+  & #cl-product-fields button:has(> [data-cl-default-image]) {min-height:0;height:auto;width:fit-content;background:none;box-shadow:none;padding:0;gap:14px}
+  & [data-cl-default-image], & [data-cl-default-image]+span>div {border:var(--rule);border-radius:6px;background:var(--color-kumo-control);padding:6px 10px}
+  & [data-cl-default-image] {width:106px;height:56px;max-width:65%}
+  & [data-cl-default-image=logo] {width:215px}
+  & [data-cl-default-image=favicon] {width:56px}
+  & [data-cl-default-image]+span>div {font-size:13px}
+  @container sheet (max-width:680px) {
+    & .emdash-editor-page {--pair:minmax(0,480px);--gap:8px;padding:16px 16px 56px}
+    & #cl-product-fields [id^=field-privacy_body] {--pair:minmax(0,1fr)}
+    & .ProseMirror {padding:14px}
+    & [data-cl-sections] {gap:14px}
+    & [data-cl-section] {font-size:13px}
+    & .cl-caption {gap:6px}
+    & .cl-caption img {height:32px;width:62px}
+    & .cl-caption .cl-mobile {width:22px}
+  }
+  @container sheet (max-width:515px) {
+    & [data-cl-sections], & [data-cl-sections]+.cl-setting {grid-column:1/-1}
+    & [data-cl-sections]+.cl-setting {position:static;padding-inline-start:0}
+    & .cl-language {grid-column:1/-1;justify-content:end;position:relative!important;top:auto}
+  }
+}

@@ -293,8 +293,9 @@ try {
   for(const [path,urls,field,reason,shot] of checks){
     await routes(urls,true)
     await open(path)
+    if(path===pages || path===homepage)await page.locator('.cl-language select').selectOption('en')
     if(field.includes('body')){
-      await section('en')
+      await section(path===pages?'privacy':'en')
       await clearBody(field)
     }else await fields(field).fill('')
     await save()

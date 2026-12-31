@@ -111,8 +111,8 @@ function medicineList(toolbar,button) {
 
 // Keep the native list and editor back links. Use the mounted EmDash router
 // so the normal unsaved-change blocker runs and the sidebar stays mounted.
-export function settingsShortcut() {
-  const path='/_emdash/admin/content/site_settings'
+export function settingsShortcut(collection='site_settings',slug='global') {
+  const path='/_emdash/admin/content/'+collection
   let request
   async function open(replace) {
     const router=window.__TSR_ROUTER__
@@ -122,15 +122,15 @@ export function settingsShortcut() {
     const ctrl=request=new AbortController()
     let id
     try {
-      const response=await fetch('/_emdash/api/content/site_settings/global?locale=zh-TW',
+      const response=await fetch('/_emdash/api/content/'+collection+'/'+slug+'?locale=zh-TW',
         {headers:{'X-EmDash-Request':'1'},cache:'no-store',signal:ctrl.signal})
       if (response.ok) id=(await response.json()).data?.item?.id
     } catch {
       // Leave lookup failures to the permission-aware native list.
     } finally { if (request===ctrl) request=undefined }
     if (ctrl.signal.aborted || location.href!==from) return
-    if (!/^[a-z0-9]{26}$/i.test(id)) return router.navigate({to:'/content/site_settings',replace})
-    return router.navigate({to:'/content/$collection/$id',params:{collection:'site_settings',id},search:{locale:'zh-TW'},replace})
+    if (!/^[a-z0-9]{26}$/i.test(id)) return router.navigate({to:'/content/'+collection,replace})
+    return router.navigate({to:'/content/$collection/$id',params:{collection,id},search:{locale:'zh-TW'},replace})
   }
   function click(event) {
     if (!event.target.closest?.('.emdash-sidebar a[href="'+path+'"]') ||
@@ -151,10 +151,10 @@ export function settingsShortcut() {
     legacy(form) {
       if (form.hasAttribute('data-cl-settings-lookup')) return
       form.dataset.clSettingsLookup=''
-      const progress=node('p','正在載入網站設定…',{role:'status'})
+      const progress=node('p','正在載入內容…',{role:'status'})
       form.prepend(progress)
       if (window.__TSR_ROUTER__?.navigate) open(true)
-      else progress.replaceChildren(node('a','網站設定',{href:path}))
+      else progress.replaceChildren(node('a','返回列表',{href:path}))
     },
     dispose() {
       document.removeEventListener('click',click,true)

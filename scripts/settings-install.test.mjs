@@ -33,5 +33,12 @@ test('settings upgrades back up once and repair missing widgets even with footer
       assert.equal(db.prepare('SELECT count(*) n FROM _emdash_fields WHERE '+widgets).get().n,7)
       assert.equal(db.prepare("SELECT count(*) n FROM ec_site_settings WHERE live_revision_id='live' AND draft_revision_id='draft'").get().n,1)
     }
+    // No settings missing, only the retired eight-product label remains.
+    db.exec("INSERT INTO _emdash_collections VALUES('home','homepages')")
+    db.exec("INSERT INTO _emdash_fields(collection_id,slug,label) VALUES('home','featured','精選品項（依順序顯示前八件）')")
+    await upgradeStudio(file,dir)
+    await upgradeStudio(file,dir)
+    assert.equal(db.prepare("SELECT label FROM _emdash_fields WHERE collection_id='home'").get().label,'精選品項')
+    assert.equal(readdirSync(dir).filter(n=>n.startsWith('before-settings-')).length,3)
   } finally { db.close() }
 })

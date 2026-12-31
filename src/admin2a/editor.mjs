@@ -1,8 +1,9 @@
+import {FeaturedPicker} from './featured.mjs'
 import {FooterMenu,Social,mountSettings,SettingText} from './settings.mjs'
 import {createElement as h, useEffect} from 'react'
 import {Picker} from './picker.mjs'
 import {Topic} from '../topics/admin.mjs'
-import { mountTranslations } from '../locale/admin.mjs'
+import { mountTranslations, revealField } from '../locale/admin.mjs'
 import { mountSections } from './sections.mjs'
 import { guardConflicts } from './conflicts.mjs'
 import { mountProductFilters } from './product-filters.mjs'
@@ -15,6 +16,7 @@ import { importedSeo } from '../site/metadata.ts'
 import {mountList,settingsShortcut} from './lists.mjs'
 const disposeMedicine = medicinePicker()
 const settingsNav = settingsShortcut()
+const homeNav = settingsShortcut('homepages','home')
 
 // Display auto-filled import values as empty overrides. Keep the exact
 // stored copies on unrelated saves, and stop copying if their source changes.
@@ -101,7 +103,7 @@ const disposeFormValues = productFormValues()
 // The existing JSON field is a catalogue projection, never a second input.
 const CategoryProjection = () => h('span', {hidden:true,'data-cl-medicine-projection':''})
 const StoredRelations = () => null
-export const fields = {settingText:SettingText,footerMenu:FooterMenu,social:Social,topic:Topic, categories:CategoryProjection, related:StoredRelations, featured:Picker, parent:Picker}
+export const fields = {settingText:SettingText,footerMenu:FooterMenu,social:Social,topic:Topic, categories:CategoryProjection, related:StoredRelations, featured:FeaturedPicker, parent:Picker}
 
 function LanguagePanel({collection, entry, editorDraft}) {
   const current = () => active?.id === entry.id && active.collection === collection ? active.translations : null
@@ -110,6 +112,7 @@ function LanguagePanel({collection, entry, editorDraft}) {
     if (!current()) return
     const owner = active
     owner.draft = editorDraft
+    owner.tabs?.page?.queue()
     const disconnect = owner.translations.connect(editorDraft)
     return () => {
       if (owner.draft === editorDraft) owner.draft = null
@@ -213,6 +216,7 @@ function syncEditor() {
     active.dispose()
     active = null
   }
+  if (form && collection==='homepages' && id==='new') return homeNav.legacy(form)
   if (form && collection==='site_settings' && id==='new') return settingsNav.legacy(form)
   if (form) syncPublicationDate()
   else document.querySelectorAll('[data-cl-date-toggle]').forEach(button => button.remove())
@@ -223,6 +227,16 @@ function syncEditor() {
     const disposeGuard = id === 'new' ? null : guardConflicts(form, id, collection, item=>{
       if (collection==='site_settings' && active?.id===id && item?.data) active.initial ??= structuredClone(item.data)
       translations?.compare(item)
+    },(error,data)=>{
+      if (!['homepages','site_pages'].includes(collection)) return
+      let key=error?.details?.issues?.[0]?.path
+      if (error?.code==='HOME_SLIDES') {
+        const index=data?.slides?.findIndex(slide=>!slide?.desktop?.id)
+        key=index>=0?'slides.'+index+'.desktop':'slides'
+      }
+      if (typeof key==='string') requestAnimationFrame(()=>{
+        if (active?.form===form) revealField(form,key)
+      })
     })
     const disposeComment = followComment(canvas)
     active = { translations,
@@ -238,6 +252,7 @@ function syncEditor() {
     }
   }
   active.translations?.queue()
+  active.tabs?.page?.queue()
   const fields = canvas.querySelector('[data-editorial-field]')?.parentElement
   if (active.tabs && !active.tabs.matches(fields)) {
     active.section = active.tabs.selected()
@@ -246,7 +261,7 @@ function syncEditor() {
     active.tabs.dispose()
     active.tabs = null
   }
-  if (fields && !active.tabs) active.tabs = mountSections(fields, active.section, siteSections[collection], collection === 'homepages' && id !== 'new')
+  if (fields && !active.tabs) active.tabs = mountSections(fields, active.section, siteSections[collection], active)
   if (active.tabs && collection === 'site_settings' && !active.settings) active.settings = mountSettings(active,fields)
   if (active.tabs && collection === 'products') syncGallery(active)
 }
@@ -262,5 +277,6 @@ if (import.meta.hot) import.meta.hot.dispose(() => {
   active?.dispose()
   disposeFormValues()
   settingsNav.dispose()
+  homeNav.dispose()
   disposeMedicine()
 })

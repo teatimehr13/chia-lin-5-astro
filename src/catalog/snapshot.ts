@@ -47,6 +47,6 @@ export async function publishedHome(lang:Lang, withFeatured:boolean) {
   const picked=ordered.flatMap(id=>{
     const p=byGroup.get(id)
     return p && str(p.code) && visible({...p,english_enabled:p.english_enabled===1},lang) ? [p] : []
-  }).slice(0,8)
+  })
   return {primary,featured:picked.map(p=>str(p.code)),featuredIds:picked.map(p=>str(p.id))}
 }

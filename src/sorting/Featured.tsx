@@ -1,3 +1,4 @@
+import type {ReactNode} from 'react'
 import {DndContext,closestCenter,PointerSensor,KeyboardSensor,useSensor,useSensors} from '@dnd-kit/core'
 import {SortableContext,verticalListSortingStrategy,useSortable,sortableKeyboardCoordinates} from '@dnd-kit/sortable'
 import {DotsSixVertical} from '@phosphor-icons/react'
@@ -6,10 +7,10 @@ import styles from './products.css?inline'
 
 type Props = {
   selected: string[], disabled: boolean, label: (group: string) => string,
-  move: (from: number,to: number) => void, remove: (group: string) => void
+  detail: (group:string) => ReactNode, move: (from: number,to: number) => void, remove: (group: string) => void
 }
 
-function Item({group,index,selected,disabled,label,move,remove}:Props & {group:string,index:number}) {
+function Item({group,index,selected,disabled,label,detail,move,remove}:Props & {group:string,index:number}) {
   const {attributes,listeners,setNodeRef,setActivatorNodeRef,transform,transition} = useSortable({id:group,disabled})
   const text = label(group)
   return <li data-cl-group={group} data-cl-label={text} ref={setNodeRef}
@@ -17,7 +18,7 @@ function Item({group,index,selected,disabled,label,move,remove}:Props & {group:s
     <button type="button" ref={setActivatorNodeRef} {...attributes} {...listeners} disabled={disabled}
       className="grip" aria-label={'拖曳 '+text}><DotsSixVertical size={19}/></button>
     <Rank index={index} count={selected.length} disabled={disabled} jump={to=>move(index,to)}/>
-    <span>{text}</span>
+    {detail(group)}
     <button type="button" disabled={disabled} aria-label={'移除第 '+(index+1)+' 項'} onClick={()=>remove(group)}>移除</button>
   </li>
 }

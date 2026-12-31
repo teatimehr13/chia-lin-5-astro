@@ -58,6 +58,27 @@ function focusField(input,row) {
   requestAnimationFrame(reveal)
 }
 
+export function revealField(form,key) {
+  if (!/^[a-z_]+(?:\.\d+\.[a-z_]+)?$/.test(key)) return
+  const [name,index] = key.split('.')
+  const row = form.querySelector('[data-editorial-field="'+name+'"]')
+  if (!row) return
+  row.dispatchEvent(new CustomEvent('cl-reveal-field',{bubbles:true,detail:key}))
+  // EmDash unmounts folded rows. Bilingual pages open the requested row
+  // while switching tabs, so only expand it here in other editors.
+  const header = row.querySelectorAll('svg.cursor-grab')[Number(index)]?.parentElement
+  if (!form.dataset.clLang && header && !header.nextElementSibling) header.click()
+  const focus=()=>{
+    if (!row.isConnected) return
+    const target=row.querySelector('[id="field-'+key+'"]')
+    const input=row.querySelector('.ProseMirror[contenteditable="true"]') ??
+      target?.querySelector('button:not([disabled])') ?? target
+    focusField(input,header||row)
+  }
+  if (index===undefined) focus()
+  else requestAnimationFrame(()=>requestAnimationFrame(focus))
+}
+
 function showStatus(panel, summary, form) {
   const {state,type,name,review,notice,visible,needed,required,optional} = summary
   const block = element('div','',panel)
@@ -73,24 +94,7 @@ function showStatus(panel, summary, form) {
       const button = element('button',label,line)
       button.type = 'button'
       button.dataset.clField = key
-      button.onclick = () => {
-        const row = form.querySelector('[data-editorial-field="'+key.split('.')[0]+'"]')
-        if (row?.hasAttribute('data-cl-hidden')) row.dispatchEvent(new Event('cl-reveal-field',{bubbles:true}))
-        // EmDash unmounts the inputs of collapsed repeater items.
-        const index = key.split('.')[1]
-        if (row && index !== undefined) {
-          const header = row.querySelectorAll('svg.cursor-grab')[Number(index)]?.parentElement
-          if (header && !header.nextElementSibling) {
-            header.click()
-            requestAnimationFrame(() => {
-              if (row.isConnected) focusField(row.querySelector('[id="field-'+key+'"]'),row)
-            })
-            return
-          }
-        }
-        const input = row?.querySelector('.ProseMirror[contenteditable="true"]') ?? form.querySelector('[id="field-'+key+'"]')
-        focusField(input,row)
-      }
+      button.onclick = () => revealField(form,key)
     }
   }
   if (needed.length) list('英文必填待補',needed,block)
@@ -130,7 +134,7 @@ export function mountTranslations(form, collection, comparison = (_entry,fields)
     const holder = form.querySelector('[data-editorial-field]')?.parentElement
     if (!holder || events.signal.aborted) return
     if (panel.parentElement !== holder.parentElement)
-      (form.querySelector('[data-cl-published],[data-cl-sections]') ?? holder).before(panel)
+      (form.querySelector('[data-cl-sections]') ?? holder).before(panel)
     // The official sidebar is absent for new entries and may be hidden.
     const snapshot = draft?.get()
     const native = snapshot?.revision && !snapshot.readOnly

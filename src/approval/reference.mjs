@@ -34,17 +34,34 @@ async function cycle(owner,parent){
     ) SELECT 1 FROM ancestors WHERE g=? LIMIT 1`).bind(parent,owner).first()
 }
 
+// Check the stored revision under the existing write lock, never a caller's
+// proposed replacement for the draft being promoted.
+async function validSlides(slides){
+  if(!Array.isArray(slides)||!slides.length||slides.length>5)return false
+  const ids=slides.map(item=>item?.desktop?.id)
+  if(ids.some(id=>typeof id!=='string'||!id))return false
+  const {results}=await env.DB.prepare(`SELECT id,storage_key FROM media
+    WHERE status='ready' AND mime_type IN ('image/webp','image/png','image/jpeg','image/avif','image/gif')
+    AND id IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(ids)).all()
+  return slides.every(({desktop,scene})=>{
+    const media=results.find(r=>r.id===desktop.id)
+    const key=desktop.meta?.storageKey||desktop.storageKey
+    return ['briefing','family','consult','park','partners'].includes(scene)&&media&&
+      (key ? key===media.storage_key : (desktop.url||desktop.src)==='/_emdash/api/media/file/'+media.storage_key)
+  })
+}
+
 async function selection(collection,id,action,request){
   const map=fields[collection],keys=Object.keys(map)
   const publishing=action==='publish'
   const body=await request.clone().json().catch(()=>null)
-  if(!body)return
-  if(Object.keys(body.references??{}).length || body.data?._references!==undefined || body.data?._referencesBaseline!==undefined)
+  if(!body && !publishing)return
+  if(Object.keys(body?.references??{}).length || body?.data?._references!==undefined || body?.data?._referencesBaseline!==undefined)
     return reject('LEGACY_REFERENCE','請重新載入表單，使用目前版本的分類與商品欄位。',422)
-  if(!publishing&&!keys.some(key=>Object.hasOwn(body.data??{},key)))return
-  let data=body.data,owner
+  if(!publishing&&!keys.some(key=>Object.hasOwn(body?.data??{},key)))return
+  let data=body?.data,owner
   if(id){
-    const {results}=await env.DB.prepare(`SELECT e.translation_group,e.draft_revision_id,r.data,${keys.map(key=>'e.'+key).join(',')}
+    const {results}=await env.DB.prepare(`SELECT e.translation_group,e.draft_revision_id,r.data,${collection==='homepages'?'e.slides,':''}${keys.map(key=>'e.'+key).join(',')}
       FROM ec_${collection} e LEFT JOIN revisions r ON r.id=e.draft_revision_id AND r.entry_id=e.id AND r.collection=?
       WHERE (e.id=? OR e.slug=?) AND e.deleted_at IS NULL`).bind(collection,id,id).all()
     if(results.length!==1)return unavailable()
@@ -53,6 +70,11 @@ async function selection(collection,id,action,request){
     if(publishing){
       if(row.draft_revision_id&&!row.data)return unavailable()
       const draft=JSON.parse(row.data??'{}')
+      if(collection==='homepages'){
+        const slides=Object.hasOwn(draft,'slides') ? draft.slides : JSON.parse(row.slides||'[]')
+        const valid=await validSlides(slides)
+        if(!valid)return reject('HOME_SLIDES','請保留一至五組輪播，並為每組選取有效的桌機圖。',422)
+      }
       data=Object.fromEntries(keys.map(key=>[key,Object.hasOwn(draft,key)?draft[key]:JSON.parse(row[key])]))
     }
   }

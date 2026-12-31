@@ -60,7 +60,10 @@ async function memory(t) {
 }
 
 test('非商品四組欄位與整合 seed 相同，保留原生雙語修訂、媒體、重複列、精選商品關聯', () => {
-  assert.deepEqual(seed.collections.filter(c => collections.some(s => s.slug === c.slug)), collections)
+  const original=structuredClone(collections)
+  original.find(c=>c.slug==='homepages').fields.find(f=>f.slug==='featured').label='精選品項（依順序顯示前八件）'
+  assert.deepEqual(seed.collections.filter(c => collections.some(s => s.slug === c.slug)), original)
+  assert.equal(collections.find(c=>c.slug==='homepages').fields.find(f=>f.slug==='featured').label,'精選品項')
   assert.deepEqual(validateSeed(seed), { valid: true, errors: [], warnings: [] })
 })
 

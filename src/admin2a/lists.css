@@ -1,3 +1,4 @@
+main:has([data-cl-list="homepages"]) a[href*="/homepages/new"],
 main:has([data-cl-list="site_settings"]) a[href*="/site_settings/new"],
 [data-cl-list="product_categories"] > div:has(.emdash-status-filter-trigger),
 [data-cl-tree], [data-cl-list="product_categories"] > :is(input,select) {display:none}

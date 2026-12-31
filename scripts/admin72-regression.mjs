@@ -52,7 +52,7 @@ try {
 
   for(const [width,code] of [[1500,105],[390,107]]) {
     await page.setViewportSize({width,height:width===390?844:900})
-    for(const [name,slug,key] of [['site_pages','pages','privacy_body_en'],['news','article-2516','body_en'],['homepages','home','regions.2.short_en']]) {
+    for(const [name,slug,key] of [['site_pages','pages','privacy_body_en'],['news','article-2516','body_en'],['homepages','home','regions.2.description_en']]) {
       await go(name,slug)
       const panel=page.locator('[data-cl-translation]')
       for (const summary of await panel.locator('summary:visible').all()) await summary.click()

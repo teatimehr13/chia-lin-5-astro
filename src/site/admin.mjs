@@ -19,8 +19,7 @@ export const siteSections = {
   ],
   site_pages: [
     ['basic', '聯絡頁', pair('title')],
-    ['zh', '中文隱私權政策', ['privacy_title_zh', 'privacy_body_zh']],
-    ['en', '英文隱私權政策', ['privacy_title_en', 'privacy_body_en']]
+    ['privacy', '隱私權政策', [...pair('privacy_title'), ...pair('privacy_body')]]
   ],
   news: [
     ['basic', '標題與分類', [...pair('title'), 'article_date', 'english_enabled', 'topic_key', 'cover_image', 'topics']],

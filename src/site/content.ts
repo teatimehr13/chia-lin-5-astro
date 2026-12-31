@@ -143,12 +143,9 @@ export function homeContent(row: Row, lang: Lang, address: string, featured: str
     const city = text(region, 'city', lang), name = text(region, 'name', lang)
     const hq = region.region === '北部'
     const description = hq ? address : text(region, 'description', lang)
-    const compact = text(region, 'short', lang)
-    const stale = zh && old && compact === old.short_zh && description !== old.description_zh
-    const short = hq || stale ? description : compact || description
     const unchanged = zh && !!old && old.city_zh === city && old.name_zh === name &&
-      (hq || (old.description_zh === description && old.short_zh === short))
-    return { region: zh ? str(region.region) : city, city, name, description, short, unchanged }
+      (hq || old.description_zh === description)
+    return { region: zh ? str(region.region) : city, city, name, description, short:description, unchanged }
   })
   const heading = text(row, 'heading', lang), summary = text(row, 'summary', lang)
   const about_1 = text(row, 'about_1', lang), about_2 = text(row, 'about_2', lang)

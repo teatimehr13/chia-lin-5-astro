@@ -641,7 +641,7 @@
         },
         {
           "slug": "featured",
-          "label": "精選品項（依順序顯示前八件）",
+          "label": "精選品項",
           "type": "json",
           "defaultValue": [],
           "widget": "chia-lin-product-editor:featured"

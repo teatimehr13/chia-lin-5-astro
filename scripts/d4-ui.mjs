@@ -21,10 +21,6 @@ const open=async url=>{
   await page.locator('[data-cl-section=basic]').waitFor({state:"attached"})
   if (!url.endsWith('/new')) await page.locator('[data-cl-translation][data-compared=true]').waitFor()
 }
-const ready=async k=>{
-  await picker(k).locator('summary').click()
-  await picker(k).locator('[data-choice]').first().waitFor()
-}
 const put=async url=>{
   const request=page.waitForResponse(r=>r.request().method()==='PUT'&&new URL(r.url()).pathname==='/_emdash/api'+url)
   await page.keyboard.press('Control+s')
@@ -178,7 +174,7 @@ try {
   const homepage='/content/homepages/'+home.id
   await open(homepage)
   await select('featured')
-  await ready('featured')
+  await picker('featured').locator('li .rank-number:enabled').first().waitFor()
   await picker('featured').locator('[data-cl-group]').first().locator('.rank-number').click()
   await picker('featured').locator('.rank-panel:popover-open input').fill('2')
   await page.keyboard.press('Enter')
