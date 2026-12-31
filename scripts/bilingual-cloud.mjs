@@ -44,7 +44,8 @@ const updates={
   nav:{previous:'album',folder:'real-O684Fy',id:'cloud-e6a0ae',digest:'01e27848672607887712ae0c3f504a02442cf9a3007741ab2fc444a25b74e86f'}
 }
 const release=mode.split('-')[0]
-const turnstile=release==='turnstile'
+const concise=release==='concise'
+const turnstile=concise||release==='turnstile'
 const spinner=turnstile||release==='spinner'
 const complete=spinner||release==='complete'
 const confirmation=complete||release==='confirmation'
@@ -63,6 +64,8 @@ if(delivery){
   updates.spinner={previous:'complete',folder:'real-pRDQ6Q',id:'cloud-8sbpDN',digest:'81fdfef001b84d03eb0a4642f177d41fd30a808be16037309bbc245b3915b616'}
   actions.push('turnstile-deploy','turnstile-resume','turnstile-reopen','turnstile-verify')
   updates.turnstile={previous:'spinner',folder:'real-QzyhxZ',id:'cloud-9BARoZ',digest:'ce6c7475c2e35306611ae2a06c9e4d0415c79405dabfedcaacea5508794acad7'}
+  actions.push('concise-deploy','concise-reopen','concise-verify')
+  updates.concise={previous:'turnstile',folder:'real-WTrGsE',id:'cloud-DgaM6D',digest:'a14c812f438e1a7143f63dde497d46f264b689df68d311ecf819dbfa916089f0'}
 }
 const update=updates[release]
 // Permit only an exact redirect stub. An arbitrary 302 HTML document is a failure.
@@ -258,6 +261,7 @@ async function execute(){
   let activeDelivery=delivery && existsSync(filename('inquiry-live'))
   const widgetFile=filename('turnstile-provisioned')
   let widgetBound=turnstile&&existsSync(widgetFile)
+  if(concise)expect(widgetBound,'retain existing widget')
   const widgetKeys=['TURNSTILE_SITE_KEY','TURNSTILE_SECRET']
   if(styles)expect(provisioned&&activeDelivery,'reuse existing notification settings')
   async function settings(profile=phase){
@@ -424,6 +428,7 @@ async function execute(){
           if(confirmation)expect(!deployed.includes('私有站會實際寄送')&&!deployed.includes('Private site. Submitting'),'operator notice removed')
           if(spinner)expect(!deployed.includes('iq-omit')&&!deployed.includes('本次不附詢價清單')&&!deployed.includes('Send without my product list'),'inquiry list opt-out removed')
           if(turnstile)expect(widgetBound&&[...widgetKeys,'data-access','iq-challenge','challenges.cloudflare.com/turnstile/v0/siteverify'].every(k=>deployed.includes(k)),'shared verification module')
+          if(concise)expect(!/勾選後由 Cloudflare|LINE 通知只顯示遮罩姓名|Turnstile checks for spam|A LINE alert includes/.test(deployed),'extra form copy removed')
           expect(active===await currentDeploy(),'same live deployment')
           record('live inquiry module and provider URLs')
         }
@@ -456,7 +461,7 @@ async function execute(){
         record('editor locks',editing)
         // The operator confirmed this frontend-only update. Leave editor leases untouched.
       }
-      if(turnstile){
+      if(mode==='turnstile-deploy'){
         expect(!widgetBound,'new private widget')
         const values=JSON.parse(readFileSync(0,'utf8'))
         expect(Object.keys(values).length===2&&widgetKeys.every(k=>/^[a-zA-Z0-9_-]{16,128}$/.test(values[k]??'')),'only widget credentials')

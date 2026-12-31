@@ -12,10 +12,11 @@ import {localBrowser} from './browser.mjs'
 import {databaseFile} from './d1-install.mjs'
 import {DatabaseSync,backup} from 'node:sqlite'
 import {generateKeyPair,exportJWK,SignJWT} from 'jose'
-const turnstile=process.argv[2]==='private-turnstile'
+const concise=process.argv[2]==='private-concise'
+const turnstile=concise||process.argv[2]==='private-turnstile'
 const spinner=turnstile||process.argv[2]==='private-spinner'
 const complete=spinner||process.argv[2]==='private-complete'
-  ? JSON.parse(fs.readFileSync(join(root,'.local/p6a-control/chia-lin-trial-p6a-'+(turnstile?'turnstile':spinner?'spinner':'complete')+'-build.json'),'utf8')) : null
+  ? JSON.parse(fs.readFileSync(join(root,'.local/p6a-control/chia-lin-trial-p6a-'+process.argv[2].slice(8)+'-build.json'),'utf8')) : null
 if(complete)assert.match(complete.dir,/^real-[a-zA-Z0-9]{6}$/)
 const confirmation=!!complete||process.argv[2]==='private-confirmation'
 const styles=confirmation||process.argv[2]==='private-styles'
@@ -250,6 +251,11 @@ try {
     statuses.length=0
   }
   await page.setViewportSize({width:390,height:844})
+  async function checkForm(){
+    assert.equal(await page.locator('#iq-consent').count(),1)
+    assert.equal(await page.locator('#iq-challenge[data-key]').count(),1)
+    assert.equal(await page.locator('.iq-end > p:visible:not(.iq-consent)').count(),0)
+  }
   async function checkConfirmation(en){
     const result=page.locator('#iq-complete')
     await result.waitFor()
@@ -268,6 +274,7 @@ try {
   }
   if(turnstile)await page.context().addCookies([{url:origin,name:'CF_Authorization',value:'mock-session',secure:true,httpOnly:true}])
   await page.goto(origin+'/contact/'+(spinner?'#clq='+[code,3,productId,selectionVersion].join(':'):''))
+  if(concise)await checkForm()
   assert.equal(await page.locator('#request').getAttribute('data-mode'),'live')
   const button=page.locator('#request [type=submit]:enabled')
   await button.waitFor()
@@ -327,6 +334,7 @@ try {
     const first=received.email.at(-1)
     assert.equal(received.line.at(-1),first)
     await page.goto(origin+'/en/contact-us/')
+    if(concise)await checkForm()
     assert.doesNotMatch(await page.locator('#request').innerText(),/Private site\. Submitting/)
     for(const [name,value] of Object.entries({...contact,email:'browser@example.invalid'}))await page.locator('#request [name="'+name+'"]').fill(value)
     await page.locator('#iq-consent').check()
