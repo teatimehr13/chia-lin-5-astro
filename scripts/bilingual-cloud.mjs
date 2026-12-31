@@ -44,7 +44,7 @@ const updates={
   nav:{previous:'album',folder:'real-O684Fy',id:'cloud-e6a0ae',digest:'01e27848672607887712ae0c3f504a02442cf9a3007741ab2fc444a25b74e86f'}
 }
 const release=mode.split('-')[0]
-const inline=release==='inline'
+const inline=release==='inline'||release==='mobile'
 const automatic=inline||release==='automatic'
 const submitLabel=automatic||release==='submit'
 const concise=submitLabel||release==='concise'
@@ -75,6 +75,8 @@ if(delivery){
   updates.automatic={previous:'submit',folder:'real-ya2wyQ',id:'cloud-Dykg3U',digest:'bdbd0c4327d0ece934d806cbe658a5ee8aa10ea48fe7799f4e0551796707a174'}
   actions.push('inline-deploy','inline-reopen','inline-verify')
   updates.inline={previous:'automatic',folder:'real-IOi6tA',id:'cloud-rfE2SU',digest:'8785163732820853c6a42c3b8f204edceeb766de61fb902e7fd2ee3d78c26d11'}
+  actions.push('mobile-deploy','mobile-reopen','mobile-verify')
+  updates.mobile={previous:'inline',folder:'real-qU9ajs',id:'cloud-54elrP',digest:'042f1423a742737a8785cc402fd3247fcc554b2dca55cc83c66ec218c05ec3cc'}
 }
 const update=updates[release]
 // Permit only an exact redirect stub. An arbitrary 302 HTML document is a failure.
@@ -444,7 +446,7 @@ async function execute(){
           expect(active===await currentDeploy(),'same live deployment')
           record('live inquiry module and provider URLs')
         }
-        await gate(['/contact/','/api/inquiry-send/'])
+        await gate(['/contact/','/api/inquiry-send/',...(release==='mobile'?['/mix/catalog-data.js','/optimized/home.css','/optimized/inner.css']:[])])
         return
       }
       if(mode==='turnstile-resume'){

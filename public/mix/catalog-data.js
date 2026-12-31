@@ -46,6 +46,8 @@
   index(items)
   const featured = [...new Set((source.featured || []).map(code => byCode.get(value(code))?.id).filter(Number.isInteger))]
   const hint = english ? 'Name, brand, specification, category, product or NHI code' : '品名、廠牌、規格、分類、品號或健保碼'
+  const shortHint = english ? 'Name, brand or code' : '品名、廠牌或品號'
+  const desktop = window.matchMedia?.('(min-width:1081px)')
   const number = p => p.code ? (english ? 'No. ' : '品號 ') + p.code : ''
   const label = p => duplicates.has(p.title) && p.code ? p.title + ' ' + number(p) : p.title
   const copyLine = p => [p.title, p.spec, number(p)].filter(Boolean).join('　')
@@ -429,7 +431,6 @@
     const badge = trigger.querySelector('b')
     const panel = $('#quote-preview')
     const content = panel.querySelector('ul')
-    const desktop = matchMedia('(min-width:1081px)')
     let timer, pinned = false
     function hide() {
       clearTimeout(timer)
@@ -528,9 +529,16 @@
       hide()
     },true)
     window.addEventListener('pagehide',hide)
-    desktop.addEventListener('change',hide)
+    desktop.addEventListener('change', () => {
+      hide()
+      for (const input of document.querySelectorAll('#query, dialog input[type="search"]')) {
+        input.placeholder = ChiaCatalog.hint
+      }
+    })
     update()
     return {update,search,line,removeItem,addItem}
   }
-  window.ChiaCatalog = {groups, items, byCode, featured, duplicates, hint, search, loadSearch, label, copyLine, summary, text, typeset, formatSpec, createList, headerTools}
+  window.ChiaCatalog = {groups, items, byCode, featured, duplicates,
+    get hint() { return desktop?.matches ? hint : shortHint },
+    search, loadSearch, label, copyLine, summary, text, typeset, formatSpec, createList, headerTools}
 })()

@@ -12,7 +12,7 @@ import {localBrowser} from './browser.mjs'
 import {databaseFile} from './d1-install.mjs'
 import {DatabaseSync,backup} from 'node:sqlite'
 import {generateKeyPair,exportJWK,SignJWT} from 'jose'
-const inline=process.argv[2]==='private-inline'
+const inline=['private-inline','private-mobile'].includes(process.argv[2])
 const automatic=inline||process.argv[2]==='private-automatic'
 const submitLabel=automatic||process.argv[2]==='private-submit'
 const concise=submitLabel||process.argv[2]==='private-concise'

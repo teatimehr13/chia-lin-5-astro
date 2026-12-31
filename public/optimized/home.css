@@ -91,7 +91,7 @@ dialog>.quote-undo{position:sticky;bottom:0;margin-top:14px}
 body:has(>.quote-undo)>.quote-added{bottom:calc(106px + env(safe-area-inset-bottom))}
 @media(max-width:480px){.quote-added{gap:8px;padding-inline:12px 4px;font-size:14px}}
 @media(max-width:480px){.quote-undo{font-size:14px;gap:6px;padding-inline:12px 4px}}
-#carry[aria-expanded=true]{color:var(--marine)}
+#mast #carry[aria-expanded=true]{color:var(--marine);background:var(--mist)}
 .briefing body:not(.scrolled) #mast:not(.mega-open):has(#carry[aria-expanded=true]){background:#fff}
 #quote-preview{position:absolute;top:calc(100% - 4px);right:5.6vw;width:394px;max-width:calc(100vw - 24px);display:flex;flex-direction:column;overscroll-behavior:contain;max-height:calc(100dvh - var(--offset) - 1rem);overflow:auto;background:white;color:var(--ink);border:1px solid var(--rule);border-radius:12px;box-shadow:0 10px 40px #18384c20;padding:20px 22px;font-size:15px;text-shadow:none;letter-spacing:.02em}
 #quote-preview .quote-head{display:flex;gap:10px;align-items:center;justify-content:space-between}
