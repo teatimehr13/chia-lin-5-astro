@@ -25,6 +25,19 @@ assert.equal(configuration(new URL('https://another.example.invalid'),false,e),n
 const noLine=configuration(new URL(url),false,{...e,INQUIRY_LINE:'off',LINE_TO:undefined})
 assert.equal(noLine.line,undefined)
 pass('Fail closed for every missing setting, non-production, mock on public hostname, origin mismatch and explicit LINE off')
+{
+  const trial = new URL('https://chia-lin-trial-p6a.henry-web-studio.workers.dev/contact/')
+  const access = {INQUIRY_MODE:'access',INQUIRY_ORIGIN:trial.origin,INQUIRY_HASH_KEY:e.INQUIRY_HASH_KEY,
+    TURNSTILE_SITE_KEY:e.TURNSTILE_SITE_KEY,TURNSTILE_SECRET:e.TURNSTILE_SECRET,
+    INQUIRY_DELIVERY:JSON.stringify({team:'example.cloudflareaccess.com',audience:'f'.repeat(64),
+      INQUIRY_FROM:e.INQUIRY_FROM,INQUIRY_TO:e.INQUIRY_TO,BREVO_API_KEY:'x'.repeat(24),
+      LINE_TO:e.LINE_TO,LINE_CHANNEL_ACCESS_TOKEN:'y'.repeat(40)})}
+  const trialConfig=configuration(trial,false,access)
+  assert.ok(trialConfig.access&&trialConfig.site===config.site&&trialConfig.secret===config.secret)
+  for(const name of Object.keys(access))assert.equal(configuration(trial,false,{...access,[name]:undefined}),null)
+  assert.equal(configuration(trial,false,access,true),null)
+  pass('Private form requires Access and both widget settings, without public media')
+}
 const product={code:'QA-1',selectionVersion:'a'.repeat(32),productId:'A1',wpId:21,title:'同名測試',spec:'測試包'}
 const selection={code:'QA-1',productId:'A1',wpId:21,selectionVersion:product.selectionVersion,qty:2}
 const contact={company:'Co',name:'Sample',email:'test@example.invalid',phone:'（０２） ００００－００００ # ３',message:'mock-only\n<content>'}

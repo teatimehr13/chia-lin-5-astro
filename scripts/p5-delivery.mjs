@@ -12,9 +12,10 @@ import {localBrowser} from './browser.mjs'
 import {databaseFile} from './d1-install.mjs'
 import {DatabaseSync,backup} from 'node:sqlite'
 import {generateKeyPair,exportJWK,SignJWT} from 'jose'
-const spinner=process.argv[2]==='private-spinner'
+const turnstile=process.argv[2]==='private-turnstile'
+const spinner=turnstile||process.argv[2]==='private-spinner'
 const complete=spinner||process.argv[2]==='private-complete'
-  ? JSON.parse(fs.readFileSync(join(root,'.local/p6a-control/chia-lin-trial-p6a-'+(spinner?'spinner':'complete')+'-build.json'),'utf8')) : null
+  ? JSON.parse(fs.readFileSync(join(root,'.local/p6a-control/chia-lin-trial-p6a-'+(turnstile?'turnstile':spinner?'spinner':'complete')+'-build.json'),'utf8')) : null
 if(complete)assert.match(complete.dir,/^real-[a-zA-Z0-9]{6}$/)
 const confirmation=!!complete||process.argv[2]==='private-confirmation'
 const styles=confirmation||process.argv[2]==='private-styles'
@@ -35,13 +36,13 @@ const conf=json(join(dir,'workers/default/worker.config.json'))
 const indexing=preflight.phase==='release'
 assert.equal(conf.name,access?'chia-lin-trial-p6a':indexing?'chia-lin-prod-dry':'chia-lin-trial-dry')
 assert.equal(origin,access?'https://chia-lin-trial-p6a.henry-web-studio.workers.dev':indexing?'https://chia-lin-test.example.org':'https://preview.example.invalid')
-assert.equal(preflight.transport,indexing?'email-line':'off')
+assert.equal(preflight.transport,indexing||turnstile?'email-line':'off')
 assert.equal(preflight.deployAuthorized,false)
 const prefix='workers/default/bundle/'
 const entry=prefix+conf.manifest.mainModule
 const modules=[entry,...Object.keys(manifest).filter(n=>n.startsWith(prefix)&&n!==entry)].map(f=>({type:'ESModule',path:join(dir,f)}))
 const port=access?4719:4717, p=makeFour('delivery',port)
-const file=join(root,access?'.local':'evidence/5','delivery-'+p.id)
+const file=join(root,access||indexing?'.local':'evidence/5','delivery-'+p.id)
 fs.mkdirSync(join(file,'..'),{recursive:true})
 const report={at:new Date(),copy:p.id,artifact:id,indexing,...checked,providers:'mocked by Miniflare outboundService',steps:[],errors:[],ok:false}
 const save=()=>fs.writeFileSync(file+'.json',JSON.stringify(report,null,2)+'\n')
@@ -54,6 +55,7 @@ const {publicKey,privateKey}=await generateKeyPair('RS256')
 const assertion=await new SignJWT({type:'app'}).setProtectedHeader({alg:'RS256',kid:'demo'}).setAudience(audience)
   .setIssuer('https://'+team).setSubject('operator').setExpirationTime('5m').sign(privateKey)
 const effective=access?{INQUIRY_MODE:'access',INQUIRY_ORIGIN:origin,INQUIRY_HASH_KEY:bindings.INQUIRY_HASH_KEY,
+  ...(turnstile?{TURNSTILE_SITE_KEY:bindings.TURNSTILE_SITE_KEY,TURNSTILE_SECRET:bindings.TURNSTILE_SECRET}:{}),
   INQUIRY_DELIVERY:JSON.stringify({...bindings,team,audience,BREVO_API_KEY:'x'.repeat(24),LINE_CHANNEL_ACCESS_TOKEN:'y'.repeat(40)})}:bindings
 assert.deepEqual(Object.keys(conf.env).sort(),['ASSETS','DB','IMAGES','MEDIA','SESSION',...(indexing||access?Object.keys(effective):[])].sort())
 const received={verify:0,email:[],line:[]}
@@ -152,10 +154,14 @@ try {
   }
   await deliver({...body,token:'bad'},403)
   if(access){
-    body.token='access'
+    if(!turnstile)body.token='access'
+    else await deliver({...body,token:'access'},403)
+    const verified=received.verify
     delete headers['cf-access-jwt-assertion']
     await deliver(body,403)
+    assert.equal(received.verify,verified)
     headers['cf-access-jwt-assertion']=assertion
+    if(turnstile)step('Access alone and Turnstile alone both rejected')
   }
   await deliver({...body,items:[{...body.items[0],wpId:1}]},422)
   assert.equal(received.email.length,0)
@@ -193,7 +199,7 @@ try {
     const request=route.request(),url=new URL(request.url())
     if(url.href==='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'){
       widget++
-      return route.fulfill({contentType:'text/javascript',body:"window.turnstile={render(el,opts){opts.callback('test-token');return 'test'},remove(){},reset(){}}"})
+      return route.fulfill({contentType:'text/javascript',body:"window.turnstile={render(el,opts){this.opts=opts;opts.callback('test-token');return 'test'},remove(){this.opts=null},reset(){this.opts.callback('test-token')}}"})
     }
     if(url.origin!==origin)return route.abort()
     const name='workers/default/assets'+url.pathname
@@ -202,7 +208,10 @@ try {
     const h=await request.allHeaders()
     delete h['accept-encoding']
     h['cf-connecting-ip']='192.0.2.74'
-    if(access)h['cf-access-jwt-assertion']=assertion
+    if(access){
+      if(turnstile&&url.pathname==='/api/inquiry-send/')assert.match(h.cookie??'',/CF_Authorization=mock-session/)
+      h['cf-access-jwt-assertion']=assertion
+    }
     const r=await mf.dispatchFetch(url.href,{headers:h,method:request.method(),body:request.postDataBuffer()||undefined,redirect:'manual'})
     const fields=Object.fromEntries(r.headers)
     for(const key of ['content-encoding','transfer-encoding','content-length'])delete fields[key]
@@ -257,6 +266,7 @@ try {
       await page.screenshot({path:join(root,'.local','done-'+(en?'en':'zh')+'-'+width+'.png'),animations:'disabled'})
     }
   }
+  if(turnstile)await page.context().addCookies([{url:origin,name:'CF_Authorization',value:'mock-session',secure:true,httpOnly:true}])
   await page.goto(origin+'/contact/'+(spinner?'#clq='+[code,3,productId,selectionVersion].join(':'):''))
   assert.equal(await page.locator('#request').getAttribute('data-mode'),'live')
   const button=page.locator('#request [type=submit]:enabled')
@@ -310,10 +320,10 @@ try {
     assert.doesNotMatch(await page.locator('#request').innerText(),/私有站會實際寄送|CL-\d{8}-/)
   }
   assert.deepEqual(statuses,[200])
-  assert.equal(widget,access?0:1)
+  assert.equal(widget,access&&!turnstile?0:1)
   assert.equal(await page.locator('#iq-note').inputValue(),'')
   assert.equal(received.line.length,3)
-  if(confirmation){
+  if(confirmation||indexing){
     const first=received.email.at(-1)
     assert.equal(received.line.at(-1),first)
     await page.goto(origin+'/en/contact-us/')
@@ -325,7 +335,7 @@ try {
     const payload=(await sent).postDataJSON()
     assert.equal(payload.kind,'contact')
     assert.deepEqual(payload.items,[])
-    if(complete)await checkConfirmation(true)
+    if(complete||indexing)await checkConfirmation(true)
     else await page.waitForFunction(()=>document.querySelector('#iq-status').textContent==='Form submitted.')
     assert.notEqual(first,received.email.at(-1))
     assert.equal(received.email.at(-1),received.line.at(-1))
@@ -335,20 +345,22 @@ try {
   assert.deepEqual(report.errors,[])
   step('Chromium on isolated HTTPS, consent → verification → live POST → receipt',{version:browser.version(),statuses,widget,verify:received.verify})
   const n=()=>db.prepare('SELECT COUNT(*) n FROM chia_inquiry').first('n')
-  assert.equal(await n(),confirmation?4:3)
+  assert.equal(await n(),confirmation||indexing?4:3)
   await db.prepare('UPDATE chia_inquiry SET expires=0 WHERE receipt GLOB ?').bind(receipt+':*').run()
   await db.prepare("WITH RECURSIVE cnt(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM cnt WHERE i<101) INSERT INTO chia_inquiry (fingerprint,receipt,expires,lease) SELECT 'old'||i,'expired'||i,-i,0 FROM cnt").run()
   const newer=await deliver(body,200)
   assert.ok(newer&&newer!==receipt)
   assert.equal(received.email.at(-1),newer)
-  assert.equal(await n(),confirmation?5:4)
+  assert.equal(await n(),confirmation||indexing?5:4)
   step('D1 expiry backlog rotates old receipt inside the same statement',{older:101,remaining:1})
   await db.prepare('UPDATE chia_inquiry SET expires=0 WHERE receipt GLOB ?').bind(newer+':*').run()
   if(!access){
     const worker=await mf.getWorker('site')
     const result=await worker.scheduled({cron:'17 * * * *'})
-    assert.equal(await n(),2)
-    step('dispatched scheduled event, expired only',{retained:2,outcome:result?.outcome})
+    const retained=indexing?3:2
+    assert.equal(await n(),retained)
+    assert.equal(await db.prepare('SELECT COUNT(*) n FROM chia_inquiry WHERE expires=0').first('n'),0)
+    step('dispatched scheduled event, expired only',{retained,outcome:result?.outcome})
   }
   assert.deepEqual(report.errors,[])
   report.ok=true

@@ -44,7 +44,8 @@ const updates={
   nav:{previous:'album',folder:'real-O684Fy',id:'cloud-e6a0ae',digest:'01e27848672607887712ae0c3f504a02442cf9a3007741ab2fc444a25b74e86f'}
 }
 const release=mode.split('-')[0]
-const spinner=release==='spinner'
+const turnstile=release==='turnstile'
+const spinner=turnstile||release==='spinner'
 const complete=spinner||release==='complete'
 const confirmation=complete||release==='confirmation'
 const styles=confirmation||release==='styles'
@@ -60,6 +61,8 @@ if(delivery){
   updates.complete={previous:'confirmation',folder:'real-pGYO2d',id:'cloud-BOls9E',digest:'fca6845bc170fe706ce13c0267f8fb2077d06c25180c37f1d9ba6c3804258fd2'}
   actions.push('spinner-deploy','spinner-reopen','spinner-verify')
   updates.spinner={previous:'complete',folder:'real-pRDQ6Q',id:'cloud-8sbpDN',digest:'81fdfef001b84d03eb0a4642f177d41fd30a808be16037309bbc245b3915b616'}
+  actions.push('turnstile-deploy','turnstile-resume','turnstile-reopen','turnstile-verify')
+  updates.turnstile={previous:'spinner',folder:'real-QzyhxZ',id:'cloud-9BARoZ',digest:'ce6c7475c2e35306611ae2a06c9e4d0415c79405dabfedcaacea5508794acad7'}
 }
 const update=updates[release]
 // Permit only an exact redirect stub. An arbitrary 302 HTML document is a failure.
@@ -253,6 +256,9 @@ async function execute(){
   const pendingFile=filename('inquiry-provisioned')
   let provisioned=delivery && existsSync(pendingFile)
   let activeDelivery=delivery && existsSync(filename('inquiry-live'))
+  const widgetFile=filename('turnstile-provisioned')
+  let widgetBound=turnstile&&existsSync(widgetFile)
+  const widgetKeys=['TURNSTILE_SITE_KEY','TURNSTILE_SECRET']
   if(styles)expect(provisioned&&activeDelivery,'reuse existing notification settings')
   async function settings(profile=phase){
     const r=await call('binding summary',scriptPath+'/settings')
@@ -270,11 +276,12 @@ async function execute(){
       delete verified.setup
       verified.mode=['INQUIRY_MODE','INQUIRY_ORIGIN'].every(k=>b.some(x=>x.name===k&&x.type==='plain_text'&&x.text===(k==='INQUIRY_MODE'?(activeDelivery?'access':'mock'):origin)))
       if(provisioned)verified.delivery=b.some(x=>x.name==='INQUIRY_DELIVERY'&&x.type==='secret_text')
+      if(widgetBound)verified.widget=widgetKeys.every(name=>b.some(x=>x.name===name&&x.type==='secret_text'))
       verified.privateKey=b.some(x=>x.name==='INQUIRY_HASH_KEY'&&x.type==='secret_text')
       verified.closedSetup=!b.some(x=>x.name?.startsWith('CHIA_SETUP'))
     }
     record('bound resources',verified)
-    return Object.values(verified).every(Boolean)&&b.length===(profile==='private'?(provisioned?9:8):7)
+    return Object.values(verified).every(Boolean)&&b.length===(profile==='private'?(widgetBound?11:provisioned?9:8):7)
   }
   const db=read(filename('db')),bucket=site+'-media',route='/r2/buckets/'+bucket
   expect(db.name===site+'-db'&&idOk(db.id)&&read(filename('bucket')).name===bucket,'same target')
@@ -283,7 +290,8 @@ async function execute(){
   const prior=read(filename((update?.previous??'real')+'-live')).version,active=await currentDeploy()
   const versionFile=filename((update?release:'bilingual')+'-live')
   const current=()=>existsSync(versionFile)?read(versionFile).version:null
-  expect(active===prior||active===current()||provisioned&&active===read(pendingFile).version,'known private deployment')
+  expect(active===prior||active===current()||provisioned&&active===read(pendingFile).version||
+    widgetBound&&active===read(widgetFile).version,'known private deployment')
   record('current',{prior:active===prior,online:w.subdomain.enabled})
   const storage=await call('R2 metrics','/r2/metrics')
   const b=await call('standard',route)
@@ -339,6 +347,10 @@ async function execute(){
   const cfg=read(join(files,'workers/default/worker.config.json'))
   const required=['ASSETS','DB','IMAGES','INQUIRY_HASH_KEY','INQUIRY_MODE','INQUIRY_ORIGIN','MEDIA','SESSION']
   if(delivery)required.push('INQUIRY_DELIVERY')
+  if(turnstile){
+    required.push(...widgetKeys)
+    expect(widgetKeys.every(name=>cfg.env[name]?.type==='secret'),'Turnstile secret declarations')
+  }
   expect(read(join(files,'config.json')).settings.accountId===id&&cfg.name===site&&cfg.workersDev===false&&cfg.previewUrls===false&&!cfg.observability.enabled&&!cfg.logpush&&cfg.env.SESSION.id===read(filename(phase)).id&&cfg.env.DB.id===db.id&&cfg.env.MEDIA.name===bucket&&Object.keys(cfg.env).sort().join(',')===required.sort().join(',')&&cfg.env.INQUIRY_MODE.value===(delivery?'access':'mock')&&cfg.env.INQUIRY_ORIGIN.value===origin&&cfg.env.INQUIRY_HASH_KEY.type==='secret'&&(!delivery||cfg.env.INQUIRY_DELIVERY.type==='secret'),'approved private settings')
   const invoke=async()=>{
     verifyWorker(await call('routes after secrets',workerByName))
@@ -359,6 +371,7 @@ async function execute(){
     expect(run.status===0,'deployment outcome needs inspection')
     const version=await currentDeploy()
     expect(version!==read(gateFile).version&&version!==previous&&(!delivery||version!==read(pendingFile).version),'active build changed')
+    if(turnstile)expect(widgetBound&&version!==read(widgetFile).version,'widget release active')
     save(versionFile,{version,phase,packageId})
     activeDelivery=delivery
     await verifyApp()
@@ -410,10 +423,19 @@ async function execute(){
           }
           if(confirmation)expect(!deployed.includes('私有站會實際寄送')&&!deployed.includes('Private site. Submitting'),'operator notice removed')
           if(spinner)expect(!deployed.includes('iq-omit')&&!deployed.includes('本次不附詢價清單')&&!deployed.includes('Send without my product list'),'inquiry list opt-out removed')
+          if(turnstile)expect(widgetBound&&[...widgetKeys,'data-access','iq-challenge','challenges.cloudflare.com/turnstile/v0/siteverify'].every(k=>deployed.includes(k)),'shared verification module')
           expect(active===await currentDeploy(),'same live deployment')
           record('live inquiry module and provider URLs')
         }
         await gate(['/contact/','/api/inquiry-send/'])
+        return
+      }
+      if(mode==='turnstile-resume'){
+        expect(widgetBound&&active===read(widgetFile).version&&!existsSync(versionFile),'only known Turnstile provisioning')
+        await verifyApp()
+        if(w.subdomain.enabled)await setHost(false)
+        await invoke()
+        await online(current())
         return
       }
       if(mode==='inquiry-resume'){
@@ -433,6 +455,20 @@ async function execute(){
         const [[editing]]=await batch(["SELECT count(*) AS active,round((julianday(MAX(expires_at))-julianday('now'))*86400) AS secondsRemaining FROM _emdash_entry_locks WHERE julianday(expires_at)>julianday('now')"])
         record('editor locks',editing)
         // The operator confirmed this frontend-only update. Leave editor leases untouched.
+      }
+      if(turnstile){
+        expect(!widgetBound,'new private widget')
+        const values=JSON.parse(readFileSync(0,'utf8'))
+        expect(Object.keys(values).length===2&&widgetKeys.every(k=>/^[a-zA-Z0-9_-]{16,128}$/.test(values[k]??'')),'only widget credentials')
+        const secrets=Object.fromEntries(widgetKeys.map(name=>[name,{name,type:'secret_text',text:values[name]}]))
+        await call('add widget bindings only',scriptPath+'/secrets-bulk','PATCH',{secrets})
+        const version=await currentDeploy()
+        expect(version!==prior,'new binding version')
+        save(widgetFile,{version})
+        widgetBound=true
+        expect(await settings(),'widget bindings with existing delivery')
+        await verifyApp()
+        expect(await currentDeploy()===version,'unmodified widget version')
       }
       if(delivery&&!styles){
         expect(!provisioned&&!activeDelivery,'first delivery setup')
@@ -522,7 +558,8 @@ if(import.meta.main){
       console.log(JSON.stringify(proof))
     }else{
       for(const d of [out,dir]){mkdirSync(d,{recursive:true});assert.equal(realpathSync.native(d),d)}
-      const input=mode==='inquiry-deploy'?JSON.stringify((await import('./saved-delivery.mjs')).savedDelivery()):undefined
+      const input=mode==='inquiry-deploy'?JSON.stringify((await import('./saved-delivery.mjs')).savedDelivery()):
+        mode==='turnstile-deploy'?JSON.stringify(await (await import('./saved-delivery.mjs')).checkedTurnstile()):undefined
       const r=spawnSync(process.execPath,[import.meta.filename,mode,process.argv[3]],{cwd,env:{...isolatedEnv(),CLOUDFLARE_API_RETRY:'0',
         P6A_CONTROLLER:'1'},input,encoding:'utf8',stdio:[input?'pipe':'ignore','pipe','pipe'],windowsHide:true,timeout:mode==='enroll'?920000:750000})
       assert.equal(r.status,0)

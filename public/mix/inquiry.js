@@ -25,7 +25,7 @@ const inquiryView = (() => {
   let ready = false
   let sending = false
   let widget
-  let token = live && !challenge ? 'access' : ''
+  let token = ''
   function updatePurpose(products) {
     submit.querySelector('span').textContent = live
       ? products ? t('送出詢價','Send inquiry') : t('送出留言','Send message')
@@ -353,7 +353,7 @@ const inquiryView = (() => {
     controls.forEach(el => el.disabled = true)
     try {
       const res = await fetch('/api/inquiry-send/', {
-        method: 'POST', mode: 'same-origin', redirect: 'error', credentials: live && !challenge ? 'same-origin' : 'omit', referrerPolicy: 'origin',
+        method: 'POST', mode: 'same-origin', redirect: 'error', credentials: form.dataset.access === 'required' ? 'same-origin' : 'omit', referrerPolicy: 'origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ kind: lines.length ? 'products' : 'contact', lang: ChiaWP.catalog.lang, items: lines,
           website: field('website').value, consent: field('consent').checked, contact, token: live ? token : 'local-test' }),

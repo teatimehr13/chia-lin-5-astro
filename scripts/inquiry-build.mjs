@@ -20,18 +20,13 @@ const db=get('db'),kv=get('private')
 assert(db.name===site+'-db'&&kv.title===site+'-session-private')
 // Only the private runtime and protected admin adaptations come from the
 // verified base. All public assets and components follow the working tree.
-const privateOverrides=new Set(['astro.config.mjs','cloudflare.config.ts','src/worker.ts','src/admin2a/editor.css','src/admin2a/editor.mjs'])
+const privateOverrides=new Set(['astro.config.mjs','src/worker.ts','src/admin2a/editor.css','src/admin2a/editor.mjs'])
 const out={}
 for(const f of inputs.files){
- let data=readSafe(join(privateOverrides.has(f)?orig:root,f))
- if(f==='cloudflare.config.ts'){
-   const cfg=data.toString().replace('INQUIRY_MODE: bindings.text("mock")','INQUIRY_MODE: bindings.text("access"), INQUIRY_DELIVERY: bindings.secret()').replace('RESEND_API_KEY','BREVO_API_KEY')
-   assert(cfg.includes('INQUIRY_DELIVERY: bindings.secret()'))
-   data=Buffer.from(cfg)
- }
+ const data=readSafe(join(privateOverrides.has(f)?orig:root,f))
  put(join(base,f),data);out[f]=hash(data)
 }
-for(const f of inputs.files.filter(f=>f.startsWith('public/')||f.startsWith('src/site/'))){
+for(const f of inputs.files.filter(f=>!privateOverrides.has(f))){
  assert.equal(out[f],hash(readSafe(join(root,f))),f)
 }
 for(const f of ['ops/cloud-inputs.json','ops/cloud-example.json','cms/start.sql','src/images/access.sql','src/inquiry/schema.sql','scripts/p5-init.mjs','scripts/p5-cloud-check.mjs','scripts/p5-cloud.mjs']){
@@ -43,7 +38,7 @@ const {build}=await import(pathToFileURL(join(base,'scripts/p5-cloud.mjs')))
 const {recheck}=await import(pathToFileURL(join(base,'scripts/p5-cloud-check.mjs')))
 const log=console.log
 console.log=()=>{}
-const {id,report}=await build({site,origin,account,db:db.id,kv:kv.id,phase:'private',plan:'free',ingress:'none',transport:'off',email:'off'})
+const {id,report}=await build({site,origin,account,db:db.id,kv:kv.id,phase:'private',plan:'free',ingress:'none',transport:'email-line',email:'off'},{delivery:origin})
 console.log=log
 const checked=recheck(base,id)
 assert(checked.sourceSHA256===hash(JSON.stringify(out))&&checked.outputSHA256===report.outputSHA256)
@@ -54,6 +49,6 @@ const gzipKB=Number(s.match(/gzip:\s*([\d.]+)/i)?.[1])
 log({status:r.status,gzipKB,dry:s.includes('--dry-run: exiting now.'),id,folder:basename(folder)})
 assert(r.status===0&&s.includes('--dry-run: exiting now.')&&gzipKB>0&&gzipKB<3072)
 const result={site,dir:basename(folder),id,source:checked.sourceSHA256,digest:checked.outputSHA256,gzipKB}
-put(join(control,site+'-spinner-build.json'),JSON.stringify(result))
+put(join(control,site+'-turnstile-build.json'),JSON.stringify(result))
 log(result)
 

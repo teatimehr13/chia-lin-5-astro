@@ -29,23 +29,23 @@ export function configuration(url:URL, dev:boolean, variables:unknown, publicPho
       line:e.INQUIRY_LINE==='off'?undefined:{token:'',to:'local'}}
   }
   if (dev || local || url.protocol!=='https:' || url.origin!==e.INQUIRY_ORIGIN) return null
+  const {INQUIRY_HASH_KEY:key, TURNSTILE_SITE_KEY:site, TURNSTILE_SECRET:secret}=e
+  if (!key || key.trim().length<32 || !site?.trim() || !secret?.trim()) return null
   if (e.INQUIRY_MODE==='access') {
     if (publicPhotos || url.origin!=='https://chia-lin-trial-p6a.henry-web-studio.workers.dev') return null
     try {
       const {team,audience,BREVO_API_KEY:mailKey,INQUIRY_FROM:from,INQUIRY_TO:to,
         LINE_CHANNEL_ACCESS_TOKEN:token,LINE_TO:target}=JSON.parse(e.INQUIRY_DELIVERY??'')
-      const key=e.INQUIRY_HASH_KEY
-      if(!key || key.trim().length<32 || !/^[a-z0-9-]+\.cloudflareaccess\.com$/.test(team) ||
+      if(!/^[a-z0-9-]+\.cloudflareaccess\.com$/.test(team) ||
         !/^[0-9a-f]{64}$/.test(audience) || !address(from) || !address(to) || !/^U[0-9a-f]{32}$/.test(target) ||
         !/^\S{20,}$/.test(mailKey) || !/^\S{32,}$/.test(token))return null
-      return {mode:'live',origin:url.origin,key,site:'',secret:'',access:{issuer:'https://'+team,audience},
+      return {mode:'live',origin:url.origin,key,site,secret,access:{issuer:'https://'+team,audience},
         mail:{key:mailKey,from,to},line:{token,to:target}}
     } catch {return null}
   }
   if(e.INQUIRY_MODE!=='live')return null
-  const {INQUIRY_HASH_KEY:key, TURNSTILE_SITE_KEY:site, TURNSTILE_SECRET:secret,
-    BREVO_API_KEY:mailKey, INQUIRY_FROM:from, INQUIRY_TO:to, LINE_CHANNEL_ACCESS_TOKEN:token, LINE_TO:target}=e
-  if (!key || key.trim().length<32 || !site?.trim() || !secret?.trim() || !mailKey?.trim() ||
+  const {BREVO_API_KEY:mailKey, INQUIRY_FROM:from, INQUIRY_TO:to, LINE_CHANNEL_ACCESS_TOKEN:token, LINE_TO:target}=e
+  if (!mailKey?.trim() ||
     !from || !address(from) || !to || !address(to)) return null
   let line
   if (e.INQUIRY_LINE!=='off') {
@@ -68,12 +68,12 @@ let accessKeys:{issuer:string;keys:ReturnType<typeof createRemoteJWKSet>}|undefi
 export async function verify(config:Config, token:string, ip:string,send:Transport, assertion?:string|null) {
   if (config.mode==='mock') return token==='local-test'
   if(config.access) {
-    if(token!=='access' || !assertion)return false
+    if(!assertion)return false
     const {issuer,audience}=config.access
     if(accessKeys?.issuer!==issuer)accessKeys={issuer,keys:createRemoteJWKSet(new URL('/cdn-cgi/access/certs',issuer))}
     try {
       const {payload}=await jwtVerify(assertion,accessKeys.keys,{issuer,audience,algorithms:['RS256'],requiredClaims:['exp','sub']})
-      return payload.type==='app' && !!payload.sub
+      if(payload.type!=='app' || !payload.sub)return false
     } catch {return false}
   }
   const res=await post(send,verifyURL,{secret:config.secret,response:token,remoteip:ip})

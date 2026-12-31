@@ -28,6 +28,15 @@ const full=profile({...routed,transport:'email-line'},null,origin)
 assert.equal(names(full).length,8)
 assert.ok(!names(full).some(n=>n.startsWith('CHIA_')))
 const production={origin,phase:'release',site:'chia-lin-prod-abc',ingress:'approved'}
+const trial={origin:'https://chia-lin-trial-p6a.henry-web-studio.workers.dev',phase:'private',ingress:'none',site:'chia-lin-trial-p6a',transport:'email-line'}
+const gated=profile(trial,undefined,trial.origin)
+assert.equal(gated.resources.INQUIRY_MODE.value,'access')
+assert.equal(gated.triggers,undefined)
+assert.deepEqual(names(gated).sort(),['INQUIRY_DELIVERY','INQUIRY_HASH_KEY','TURNSTILE_SECRET','TURNSTILE_SITE_KEY'])
+assert.throws(()=>profile(trial))
+for(const change of [{plan:'paid'},{site:'chia-lin-trial-other'},{phase:'bootstrap'},{origin:'https://other.workers.dev'}]){
+  assert.throws(()=>profile({...trial,...change},undefined,change.origin??trial.origin))
+}
 for(const invalid of [
   {foo:'x'},{plan:'premium'},{phase:'public'},{origin:'http://127.0.0.1'},{origin:origin+'/'},
   {account:''},{kv:example.account},{db:'old'},{site:'chia-lin-local-abc'},{transport:'mock'},

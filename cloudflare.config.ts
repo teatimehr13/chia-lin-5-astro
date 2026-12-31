@@ -24,8 +24,12 @@ export function cloudProfile(raw: string, site?: string, indexing?: string, deli
   const smtp = p.email === "smtp"
   const notify = p.transport !== "off"
   const line = p.transport === "email-line"
+  // Private workers.dev ingress is controlled separately by the Access deployment guard.
+  const trial = p.site === "chia-lin-trial-p6a" && p.phase === "private" && line &&
+    p.plan === "free" && p.ingress === "none" && !smtp &&
+    p.origin === "https://chia-lin-trial-p6a.henry-web-studio.workers.dev"
   if ((notify && (setup || recovery)) || (smtp && !recovery) ||
-      (notify || smtp ? !routed || delivery !== site : !!delivery)) fail()
+      (notify || smtp ? (!routed && !trial) || delivery !== site : !!delivery)) fail()
   return {
     accountId: p.account,
     name: p.site,
@@ -48,12 +52,14 @@ export function cloudProfile(raw: string, site?: string, indexing?: string, deli
         EMAIL_SMTP_PASS: bindings.secret(), EMAIL_SMTP_FROM: bindings.secret()
       } : {}),
       ...(notify ? {
-        INQUIRY_MODE: bindings.text("live"), INQUIRY_ORIGIN: bindings.text(p.origin),
+        INQUIRY_MODE: bindings.text(trial ? "access" : "live"), INQUIRY_ORIGIN: bindings.text(p.origin),
         TURNSTILE_SITE_KEY: bindings.secret(), TURNSTILE_SECRET: bindings.secret(),
-        BREVO_API_KEY: bindings.secret(), INQUIRY_HASH_KEY: bindings.secret(),
-        INQUIRY_FROM: bindings.secret(), INQUIRY_TO: bindings.secret(),
-        ...(line ? {LINE_CHANNEL_ACCESS_TOKEN: bindings.secret(), LINE_TO: bindings.secret()}
-          : {INQUIRY_LINE: bindings.text("off")})
+        INQUIRY_HASH_KEY: bindings.secret(),
+        ...(trial ? { INQUIRY_DELIVERY: bindings.secret() } : {
+          BREVO_API_KEY: bindings.secret(), INQUIRY_FROM: bindings.secret(), INQUIRY_TO: bindings.secret(),
+          ...(line ? {LINE_CHANNEL_ACCESS_TOKEN: bindings.secret(), LINE_TO: bindings.secret()}
+            : {INQUIRY_LINE: bindings.text("off")})
+        })
       } : {})
     }
   }
