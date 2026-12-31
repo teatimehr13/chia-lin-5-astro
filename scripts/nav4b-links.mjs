@@ -49,7 +49,9 @@ export async function links({api,origin,guest,check,capture,html}) {
   const blank=await api(menu)
   await api(menu,'DELETE')
   const fallback=await html('/en/')
-  check('whole menu removed triggers read-only legacy fallback',!fallback.includes('Policy')&&fallback.includes('Our network'))
+  check('whole menu removed triggers read-only legacy fallback',!fallback.includes('Policy') &&
+    fallback.includes('id="browse"') && fallback.includes('/en/products/') &&
+    !fallback.includes('Our network') && !fallback.includes('href="#area"'))
   await api('/menus','POST',{name:'header-en',label:blank.label,locale:blank.locale})
   const again=await seedMenus(api)
   const empty=await html('/en/')

@@ -206,3 +206,14 @@ main:has(> [data-cl-order]) > :not([data-cl-order]){display:none!important}
 [data-cl-picker=featured] .rank-panel > button {display:flex;align-items:center;border:none}
 [data-cl-picker=featured] .rank-panel input {width:56px;margin:0}
 [data-cl-picker=featured] li > span {flex:1 1 5rem}
+
+[data-cl-history-note], [data-cl-read-only]:not(:empty) {
+  font-size:.875rem;line-height:1.5;padding:.55rem .8rem;
+  background:var(--color-kumo-tint);color:var(--color-kumo-default);border-radius:.5rem
+}
+[data-cl-read-only]:empty {display:none}
+.emdash-revision-bar button[hidden] {display:none!important}
+form[data-cl-restricted=view] [data-editorial-field] :disabled {opacity:1;cursor:default}
+
+form[data-cl-editor] .emdash-editor-page > .emdash-revision-dock,
+form[data-cl-editor] [data-emdash-revision-view] {grid-column:1/-1;min-width:0}

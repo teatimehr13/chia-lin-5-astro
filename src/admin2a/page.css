@@ -86,7 +86,8 @@ form:is([data-cl-editor=homepages],[data-cl-editor=site_pages],[data-cl-editor=s
   }
   @container sheet (max-width:515px) {
     & [data-cl-sections], & [data-cl-sections]+.cl-setting {grid-column:1/-1}
-    & [data-cl-sections]+.cl-setting {position:static;padding-inline-start:0}
+    & [data-cl-sections] {z-index:6}
+    & [data-cl-sections]+.cl-setting {position:static;z-index:auto;padding-inline-start:0}
     & .cl-language {grid-column:1/-1;justify-content:end;position:relative!important;top:auto}
   }
 }

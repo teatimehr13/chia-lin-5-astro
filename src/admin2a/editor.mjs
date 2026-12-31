@@ -1,3 +1,4 @@
+import {editorAccess} from './editor-access.mjs'
 import {FeaturedPicker} from './featured.mjs'
 import {FooterMenu,Social,mountSettings,SettingText} from './settings.mjs'
 import {createElement as h, useEffect} from 'react'
@@ -226,6 +227,10 @@ function syncEditor() {
     const translations = mountTranslations(form,collection,collection==='products' ? productComparison : undefined)
     const disposeGuard = id === 'new' ? null : guardConflicts(form, id, collection, item=>{
       if (collection==='site_settings' && active?.id===id && item?.data) active.initial ??= structuredClone(item.data)
+      if(active?.id===id&&active.collection===collection){
+        active.publicItem=item
+        active.access?.sync()
+      }
       translations?.compare(item)
     },(error,data)=>{
       if (!['homepages','site_pages'].includes(collection)) return
@@ -242,6 +247,7 @@ function syncEditor() {
     active = { translations,
       id, form, collection,
       dispose() {
+        this.access?.dispose()
         disposeComment()
         delete form.dataset.clEditor
         this.settings?.()
@@ -251,6 +257,8 @@ function syncEditor() {
       }
     }
   }
+  active.access ??= editorAccess(active)
+  active.access.sync()
   active.translations?.queue()
   active.tabs?.page?.queue()
   const fields = canvas.querySelector('[data-editorial-field]')?.parentElement
@@ -267,7 +275,7 @@ function syncEditor() {
 }
 
 const observer = new MutationObserver(syncEditor)
-observer.observe(document.body, { childList: true, subtree: true, attributeFilter: ['data-editorial-field','aria-checked','aria-expanded'] })
+observer.observe(document.body, { childList: true, subtree: true, attributeFilter: ['data-editorial-field','aria-checked','aria-expanded','aria-selected','href'] })
 syncEditor()
 if (import.meta.hot) import.meta.hot.dispose(() => {
   observer.disconnect()

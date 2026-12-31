@@ -45,7 +45,7 @@ export async function editorSession(origin, api) {
     const { user } = await auth('invite/complete', { token, name, credential })
     const who = await auth('me')
     assert.ok(who.id === user.id && who.role === 40)
-    return { request, close:async () => {
+    return { page, request, close:async () => {
       try { await auth('logout', {}) } finally { await browser.close() }
     } }
   } catch (error) { await browser.close(); throw error }

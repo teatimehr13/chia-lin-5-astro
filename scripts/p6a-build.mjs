@@ -69,19 +69,22 @@ function prepareText(file,s) {
   if(file==='public/mix/scenery.js')return '// Synthetic scene.\n'
   if(file==='public/mix/footer.js')s=change(s,/const wordmark = [\s\S]*?let current/,"const wordmark = ''\n  let current")
   if(file==='src/site/Home.astro') {
-    s=change(s,/const stats = \[[\s\S]+?\n\]/,"const stats = [['6A','Private test'],[catalog.items.length+'','Test items']]")
+    assert(!s.includes('const stats ='),'Review any reintroduced home statistics')
     s=change(s,/const breaks = \[[\s\S]*?const titles =/,'const serviceLines = (text: string) => [text]\nconst titles =')
     s=change(s,/home\.unchanged\.about_1[\s\S]*? : home\.about_1/,'home.about_1')
     s=change(s,/home\.unchanged\.about_2[\s\S]*? : home\.about_2/,'home.about_2')
     s=change(s,/<!-- Office locations[\s\S]+$/,'<template id="office-counties"><svg></svg></template>\n<template id="paper-map"><svg></svg></template>\n')
-    s=change(s,/const drawings = \[[\s\S]*?const illustration =/,"const drawings = Array(4).fill('<path d=\"M38 62h76M76 24v76\"/>')\nconst illustration =")
+
     s=s.replace('Since <b>2002</b>','Trial <b>6A</b>').replace('為醫院、診所與藥局供應藥品。','以下均為合成資料。')
   }
+  if(file==='src/site/service-art.ts')
+    s=change(s,/const drawings = \[[\s\S]*?export const serviceIcon =/, "const drawings = Array(4).fill('<path d=\"M38 62h76M76 24v76\"/>')\nexport const serviceIcon =")
   if(file==='src/site/catalogue.ts')s=change(s,/p\.title\.match\(\/\^\(\?:Chia Lin[^\n]*/,'p.title.match(/^Trial Sample /)')
-  if(file==='src/site/Footer.astro')s=change(s,/\{en\?'Portfolio project.*?\}<\/small>/,"{en?'Private test with synthetic data.':'私有測試，內容與圖片皆為合成資料。'}</small>")
+  if(file==='src/site/settings.mjs')s=change(s,/export const footerText[\s\S]*?export function socialLink/,"export const footerText = (en,front) => en ? 'Private test with synthetic data.' : '私有測試，內容與圖片皆為合成資料。'\nexport function socialLink")
   if(file==='src/site/metadata.ts')s=change(s,/=> en\s*\? 'A specialist[\s\S]*?export function excerpt/,"=> en ? 'Private test catalogue' : '合成資料測試型錄'\nexport function excerpt")
   if(file==='src/site/Inquiry.astro')s=s.replace('to this computer','to the private test site').replace('交給本機處理','交給私有測試站處理')
   if(file==='public/mix/inquiry.js'){
+    s=change(s,"credentials: form.dataset.access === 'required' ? 'same-origin' : 'omit'","credentials: 'omit'")
     assert.equal(s.match(/credentials: 'omit'/g)?.length,2)
     s=s.replaceAll("credentials: 'omit'","credentials: 'same-origin'").replaceAll('本機','私有站').replaceAll('Local simulation','Private simulation')
   }
@@ -135,7 +138,7 @@ function prepareText(file,s) {
       "      const denied = authBoundary"
     ].join('\n'))
   }
-  if(file==='astro.config.mjs')s=change(s,"'import.meta.env.CHIA_PUBLIC':", "'import.meta.env.CHIA_LOCK_SETUP': JSON.stringify(JSON.parse(process.env.CHIA_CLOUD_PROFILE || '{}').phase !== 'bootstrap'),\n    'import.meta.env.CHIA_PUBLIC':")
+  if(file==='astro.config.mjs')assert(s.includes("'import.meta.env.CHIA_LOCK_SETUP': JSON.stringify(JSON.parse(process.env.CHIA_CLOUD_PROFILE || '{}').phase !== 'bootstrap')"))
   return s.replaceAll('嘉林藥品有限公司','合成型錄').replaceAll('嘉林藥品','合成型錄').replaceAll('嘉林','測試站')
     .replaceAll('Chia Lin Pharmaceuticals','Trial Catalogue').replaceAll('Chia Lin','Test Site').replaceAll('Chia-Lin','Test Site')
 }
@@ -152,7 +155,7 @@ async function createSource() {
     sanitized[file]=digest(data)
   }
   const expected=digest(JSON.stringify(snapshot))
-  assert.equal(expected,'dd46f75df8bcbe137b7ae6c72c979fa2c96149ad5bed544737358a8843e390c9','Re-audit changed Phase 5 inputs')
+  assert.equal(expected,'d030f684f8bc7e8a1aeb4e23afdd26bf1b3e734f9d182f9ce85f9e27a7312e26','Re-audit changed Phase 5 inputs')
   put(join(base,'ops/cloud-inputs.json'),json({...inputs,seedSHA256:sanitized['cms/seed.json']}))
   for(const f of ['ops/cloud-example.json','cms/start.sql','src/images/access.sql','src/inquiry/schema.sql','scripts/p5-init.mjs','scripts/p5-cloud-check.mjs','scripts/p5-cloud.mjs']){
     let content=readInput(f)

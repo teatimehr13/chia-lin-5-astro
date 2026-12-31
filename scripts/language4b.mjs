@@ -41,7 +41,12 @@ async function open(path) {
   current=path
   await page.goto('/_emdash/admin'+path+'?locale=zh-TW')
   await page.locator('[data-cl-translation][data-compared=true]').waitFor()
-  await page.locator('[data-cl-section=basic]').waitFor()
+  const basic=page.locator('[data-cl-section=basic]')
+  await basic.waitFor({state:'attached'})
+  if(['/content/news_categories/','/content/product_categories/'].some(prefix=>path.startsWith(prefix))){
+    assert(await basic.isHidden())
+    await fields('title_en').waitFor()
+  }else await basic.waitFor()
   await page.waitForTimeout(350)
 }
 async function check(state, type=current.split('/')[2]) {

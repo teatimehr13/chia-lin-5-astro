@@ -21,10 +21,10 @@ export const save=(name,obj)=>{
 }
 const img=/\.(?:svg|jpg|webp|png|ico)$/i
 const knownOrigin='https://chia-lin-trial-p6a.offline6a.workers.dev'
-const sourceHash='dd46f75df8bcbe137b7ae6c72c979fa2c96149ad5bed544737358a8843e390c9'
+const sourceHash='d030f684f8bc7e8a1aeb4e23afdd26bf1b3e734f9d182f9ce85f9e27a7312e26'
 const list='ops/cloud-inputs.json'
 const files=json(list).files
-const fingerprint=(subdir='')=>Object.fromEntries(files.map(file=>[file,dig(bytes(subdir,file))]))
+const fingerprint=(subdir='',names=files)=>Object.fromEntries(names.map(file=>[file,dig(bytes(subdir,file))]))
 const imageHashes=new Set()
 const textTerm=(s)=>s.toLowerCase().replace(/\\u([0-9a-f]{4})/g,(_,v)=>String.fromCharCode(parseInt(v,16)))
 const terms=new Set()
@@ -61,9 +61,13 @@ export function verify(id) {
   assert.deepEqual(replaced,files.filter(k=>img.test(k)))
   replaced.forEach(k=>imageHashes.add(source[k]))
   assert.deepEqual(json(base,'src/site/paths.json'),{products:[],categories:[],stories:[]})
-  const prev=fingerprint(trialPath(baseline))
+  // Verify the pinned baseline against its own staged manifest, before
+  // comparing additions, removals and edits across different file lists.
+  const previousList=bytes(trialPath(baseline),list)
+  assert.equal(dig(previousList),'0de8a3539787bceffdd9f213fc73f0475f97c9e1720e40408ab323915a2d4483')
+  const prev=fingerprint(trialPath(baseline),JSON.parse(previousList).files)
   assert.equal(dig(JSON.stringify(prev)),json('evidence/6a','build-'+baseline+'.json').staged)
-  const delta=files.filter(k=>prev[k]!==stage[k]).sort()
+  const delta=[...new Set([...files,...Object.keys(prev)])].filter(k=>prev[k]!==stage[k]).sort()
   const packs={}
   const result={
     checkedAt:new Date(),verifier:dig(read(import.meta.filename)),id,source:sourceHash,

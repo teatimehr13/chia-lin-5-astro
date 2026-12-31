@@ -2,6 +2,7 @@
 // the demo user's first-login preference. Editing tests run on a separate DB.
 import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
+import {startFour} from './four-lab.mjs'
 import { localBrowser } from './browser.mjs'
 import { collections } from '../cms/site.mjs'
 import { siteSections } from '../src/site/admin.mjs'
@@ -9,7 +10,8 @@ import { siteSections } from '../src/site/admin.mjs'
 const folder = 'evidence/cms-ui'
 mkdirSync(folder, { recursive: true })
 const report = { start: new Date(), collections: {}, screenshots: [], contentWrites: 0, complete: false }
-const { browser, page, context } = await localBrowser('http://localhost:4633')
+const {origin,server}=await startFour('ui',4738)
+const { browser, page, context } = await localBrowser(origin)
 const base = '/_emdash/admin/content/'
 const shot = async name => {
   await page.evaluate(() => document.fonts.ready)
@@ -22,7 +24,7 @@ const shot = async name => {
   report.screenshots.push(name)
 }
 const welcome = async () => {
-  const box = page.getByRole('dialog')
+  const box = page.getByRole('dialog').first()
   if (await box.isVisible()) {
     await page.keyboard.press('Escape')
     await box.waitFor({ state: 'hidden' })
@@ -46,12 +48,13 @@ try {
     const { data: { items } } = await (await loaded).json()
     assert.equal(items.length, slug === 'news' ? 6 : 1)
     const item = items.find(i => slug === 'news' ? i.slug === 'article-2512' : true)
-    await page.getByText(item.data.title_zh, { exact: true }).last().waitFor()
+    await page.locator('main table tbody tr').first().waitFor()
     await welcome()
     if (slug === 'news') await shot('news-list')
     await page.goto(path + '/' + item.id + '?locale=zh-TW')
     const ui = page.locator('[data-editorial-field]')
-    await ui.first().waitFor()
+    await ui.first().waitFor({state:'attached'})
+    await page.locator('[data-cl-translation][data-compared=true]').waitFor()
     await welcome()
     await page.waitForTimeout(700)
     const hidden=slug==='news'?['topics']:slug==='site_settings'?['navigation','fax']:slug==='homepages'?['title_zh']:['rank']
@@ -93,6 +96,7 @@ try {
   report.complete = true
 } finally {
   await browser.close()
+  await server.close()
   report.end = new Date()
   writeFileSync('evidence/cms-ui.json', JSON.stringify(report, null, 2) + '\n')
 }
