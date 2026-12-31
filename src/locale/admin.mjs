@@ -29,6 +29,35 @@ function element(tag, text, parent) {
   return node
 }
 
+// Scroll the actual input, or the paragraph containing the current selection.
+// A whole repeater or a long ProseMirror document can span several screens.
+function focusField(input,row) {
+  if (!input) return row?.scrollIntoView({block:'center'})
+  input.focus({preventScroll:true})
+  const reveal=()=>{
+    if (!input.isConnected || document.activeElement!==input) return
+    const selection=input.isContentEditable && window.getSelection()
+    const range=selection?.rangeCount ? selection.getRangeAt(0).cloneRange() : null
+    let target=input
+    if (range && input.contains(range.startContainer)) {
+      range.collapse(true)
+      const start=range.startContainer
+      target=start.nodeType===Node.TEXT_NODE ? start.parentElement : start
+      if (target===input) target=input.children[range.startOffset] ?? input.firstElementChild ?? input
+    }
+    target.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'})
+    // When even one paragraph is taller than the canvas, center the caret.
+    const canvas=input.closest('[data-emdash-editor-canvas]')
+    const caret=range?.getBoundingClientRect()
+    if (canvas && caret?.height) {
+      const bounds=canvas.getBoundingClientRect()
+      canvas.scrollTop+=caret.top+caret.height/2-(bounds.top+bounds.bottom)/2
+    }
+  }
+  reveal()
+  requestAnimationFrame(reveal)
+}
+
 function showStatus(panel, summary, form) {
   const {state,type,name,review,notice,visible,needed,required,optional} = summary
   const block = element('div','',panel)
@@ -48,8 +77,7 @@ function showStatus(panel, summary, form) {
         const row = form.querySelector('[data-editorial-field="'+key.split('.')[0]+'"]')
         if (row?.hasAttribute('data-cl-hidden')) row.dispatchEvent(new Event('cl-reveal-field',{bubbles:true}))
         const input = row?.querySelector('.ProseMirror[contenteditable="true"]') ?? form.querySelector('[id="field-'+key+'"]')
-        row?.scrollIntoView({block:'center'})
-        input?.focus({preventScroll:true})
+        focusField(input,row)
       }
     }
   }

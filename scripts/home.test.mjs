@@ -14,13 +14,19 @@ import products from '../fixtures/full/products.json' with { type: 'json' }
 import paths from '../fixtures/paths.json' with { type: 'json' }
 
 const file = new URL('../src/site/Home.astro', import.meta.url)
-const source = transform(readFileSync(file, 'utf8'), {
-  filename: file.pathname, internalURL: import.meta.resolve('astro/runtime/server/index.js'), resolvePath: spec => spec,
-})
-assert.deepEqual(source.diagnostics, [])
-// Relative imports need an absolute URL when loading a compiled component via data:.
-const compiled = source.code.replace(/from "(\.\.?\/[^"]+)"/g, (_, spec) => 'from "' + new URL(spec, file).href + '"')
-const {default: Home} = await import('data:text/javascript;charset=utf-8,' + encodeURIComponent(compiled))
+// Node cannot load .astro imports from a data URL. Compile nested components too.
+function moduleURL(file) {
+  const source = transform(readFileSync(file, 'utf8'), {
+    filename: file.pathname, internalURL: import.meta.resolve('astro/runtime/server/index.js'), resolvePath: spec => spec,
+  })
+  assert.deepEqual(source.diagnostics, [])
+  const compiled = source.code.replace(/from "(\.\.?\/[^"]+)"/g, (_, spec) => {
+    const url = new URL(spec, file)
+    return 'from "' + (spec.endsWith('.astro') ? moduleURL(url) : url.href) + '"'
+  })
+  return 'data:text/javascript;charset=utf-8,' + encodeURIComponent(compiled)
+}
+const {default: Home} = await import(moduleURL(file))
 const container = await experimental_AstroContainer.create()
 const render = props => container.renderToString(Home, {props})
 const {records} = fixture

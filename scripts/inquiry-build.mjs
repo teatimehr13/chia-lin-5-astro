@@ -18,8 +18,13 @@ const put=(file,b)=>{mkdirSync(dirname(file),{recursive:true});assert.equal(real
 const {id:account}=verifiedProject()
 const db=get('db'),kv=get('private')
 assert(db.name===site+'-db'&&kv.title===site+'-session-private')
-// Keep the private runtime pinned. The admin and its sorting components ship together.
-const privateOverrides=new Set(['astro.config.mjs','src/worker.ts'])
+// Keep the private worker pinned. Build the admin with the current Vite
+// plugins and check that the private setup lock remains exactly as pinned.
+const privateOverrides=new Set(['src/worker.ts'])
+const config=readSafe(join(root,'astro.config.mjs')).toString()
+const setupLock=readSafe(join(orig,'astro.config.mjs')).toString().split(/\r?\n/).find(line=>line.includes('import.meta.env.CHIA_LOCK_SETUP'))
+assert(setupLock && config.split(/\r?\n/).includes(setupLock),'Private setup lock changed')
+assert(config.includes('medicineOptions()'),'Missing medicine picker adjustment')
 const out={}
 for(const f of inputs.files){
  const data=readSafe(join(privateOverrides.has(f)?orig:root,f))
@@ -50,4 +55,3 @@ assert(r.status===0&&s.includes('--dry-run: exiting now.')&&gzipKB>0&&gzipKB<307
 const result={site,dir:basename(folder),id,source:checked.sourceSHA256,digest:checked.outputSHA256,gzipKB}
 put(join(control,site+'-sorting-build.json'),JSON.stringify(result))
 log(result)
-

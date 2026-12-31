@@ -112,6 +112,15 @@ async function switchLanguage(destination) {
   await page.waitForLoadState('load')
   await inquiryReady()
 }
+async function openList(expected) {
+  await el('#carry').click()
+  await el('#quote-preview').waitFor()
+  assert.equal(await el('#quote-preview li button').count(),expected)
+  await page.keyboard.press('Escape')
+  await el('#mast [data-search]').click()
+  await el('#panel [data-list]').click()
+  assert.equal(await el('#panel [data-remove]').count(),expected)
+}
 async function validContact() {
   for (const [key,value] of Object.entries({name:'LOCAL QA',phone:'00000000',email:'test@example.invalid',message:'Local only'}))
     await input(key).fill(value)
@@ -150,7 +159,8 @@ async function checkPairs() {
 }
 async function verifyForm(lang) {
   const en = lang==='en'
-  start(lang+' 表單必填、電話、信箱、同意及隱藏欄位')
+  start(lang+' 表單必填、電話、信箱及隱藏欄位')
+  assert.equal(await input('consent').count(),0)
   const before = net.verification
   await submit()
   assert.equal(await page.evaluate(()=>document.activeElement.name),'name')
@@ -181,17 +191,24 @@ async function verifyForm(lang) {
   await el('#iq-preview').waitFor()
   assert.match(await el('#iq-status').innerText(),en ? /Nothing was sent/ : /尚未送出/)
   assert.equal(net.verification,before+1)
-  for (const [channel, count] of [['email',2],['line',0]]) {
+  for (const channel of ['email','line']) {
     const card = el('#iq-'+channel)
     await card.locator('summary').click()
     const lines = await card.locator('li').allInnerTexts()
-    assert.equal(lines.length,count)
+    assert.equal(lines.length,2)
     if(channel==='line') {
       assert.equal(await card.locator('dd').first().innerText(),'共 2 項。請查收公司信箱。')
-      assert.doesNotMatch(await card.textContent(),/LOCAL QA|example\.invalid|<em>QA|品號|0000/)
+      const mail=await el('#iq-email li').allInnerTexts()
+      assert.deepEqual(lines,mail.map(text=>{
+        const [code,title,...spec]=text.split(' · ')
+        return title+'　'+[code,...spec].join(' · ')
+      }))
+      assert.match(await card.textContent(),/聯絡人L＊/)
+      assert.doesNotMatch(await card.textContent(),/LOCAL QA|example\.invalid|<em>QA|0000|００００/)
       await capture(lang+'-'+channel,'#iq-'+channel)
       continue
     }
+    assert.doesNotMatch(await card.textContent(),/已同意|同意聲明/)
     assert.match(lines[0],/^品號 81 · .*1000T\(瓶\).*× 7$/)
     assert.match(lines[1],/^品號 230 · .*20P\(小盒\).*× 1$/)
     assert.equal(await card.locator('em').count(),0)
@@ -209,7 +226,7 @@ async function verifyForm(lang) {
   })))
   await input('message').fill('Local only')
   assert.equal(await el('#iq-preview').isVisible(),false)
-  pass('Email 保留 81 × 7、230 × 1，LINE 不含個資和品項明細。變更留言後舊結果失效')
+  pass('Email 保留 81 × 7、230 × 1，LINE 核對品號規格與數量，只顯示姓名首字。變更留言後舊結果失效')
 }
 
 try {
@@ -226,8 +243,7 @@ try {
   for(const code of ['81','230']) await card(code).click()
   assert.equal(await card('230').getAttribute('aria-disabled'),'true')
   await card('230').evaluate(button=>button.click())
-  await el('#carry').click()
-  assert.equal(await el('#panel [data-remove]').count(),2)
+  await openList(2)
   await el('#panel [data-remove]').first().click()
   assert.equal(await el('#panel [data-remove]').count(),1)
   await el('#panel .quote-undo button').click()
@@ -271,13 +287,17 @@ try {
   await size(1440)
   await switchLanguage(contact('zh'))
   await verifyForm('zh')
-  start('超過三項展開收合、移除、單次網址選品、LINE 十項上限')
+  start('超過三項展開收合、移除、單次網址選品、LINE 前三項及剩餘項數')
   assert.equal(await page.evaluate(()=>ChiaCatalog.items.length),2,'Only selected products loaded on contact')
   await open(catalogue('zh'),'catalog')
   const codes = await page.evaluate(()=>ChiaCatalog.items.slice(0,12))
   await open('/contact/'+selection(codes),'inquiry')
   assert.equal(new URL(page.url()).searchParams.has('items'),false)
   assert.equal(await rows.count(),12)
+  assert.equal(await el('#iq-rows li:visible').count(),12)
+  assert.equal(await el('#iq-expand').isVisible(),false)
+  await size(390)
+  await el('#iq-expand').waitFor()
   assert.equal(await el('#iq-rows li:visible').count(),3)
   await el('#iq-expand').click()
   assert.equal(await el('#iq-rows li:visible').count(),12)
@@ -292,7 +312,9 @@ try {
   await el('#iq-preview').waitFor()
   assert.equal(await el('#iq-email li').count(),11)
   assert.equal(await el('#iq-line dd:first-of-type').textContent(),'共 11 項。請查收公司信箱。')
-  pass('顯示三項、移除後重整未復活、Email 完整十一項、LINE 只列總項數')
+  assert.equal(await el('#iq-line li').count(),3)
+  assert.match(await el('#iq-line').textContent(),/另有 8 項，詳見 Email/)
+  pass('顯示三項、移除後重整未復活、Email 完整十一項、LINE 前三項及其餘八項提示')
   start('清空取消／確認，及不指定品項的一般留言')
   page.once('dialog',dialog=>dialog.dismiss())
   await el('#iq-clear').click()
@@ -306,7 +328,9 @@ try {
   await el('#iq-preview').waitFor()
   assert.match(await el('#iq-line strong').textContent(),/一般聯絡/)
   assert.equal(await el('#iq-line dd:first-of-type').textContent(),'請查收公司信箱。')
+  assert.equal(await el('#iq-line li').count(),0)
   pass('取消保留原清單，確認後可單獨預覽留言')
+  await size(1440)
   await checkPairs()
   start('已發布資料核對拒絕過期、重複與不合法數量')
   await open(catalogue('zh'),'catalog')
@@ -318,7 +342,7 @@ try {
     for (const items of cases) {
       const res=await fetch('/api/inquiry/',{
         method:'POST',mode:'same-origin',redirect:'error',credentials:'omit',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({nonce:'local',lang:'zh',consent:true,website:'',items})
+        body:JSON.stringify({nonce:'local',lang:'zh',website:'',items})
       })
       const result=await res.json()
       codes.push([res.status,result.success,Object.hasOwn(result,'data')])
@@ -360,7 +384,7 @@ try {
     assert.equal(await el('#results article').count(),12)
     if(lang==='en'){
       await el('#results [data-pick]').first().click()
-      await el('#carry').click()
+      await openList(1)
       await size(320)
       await capture('en-list-320','#panel')
       assert.doesNotMatch(await el('#panel').innerText(),/[\p{Script=Han}]/u)

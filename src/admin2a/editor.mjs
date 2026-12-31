@@ -46,9 +46,11 @@ function productFormValues() {
   async function read(input, init) {
     const url = new URL(input?.url ?? input, location.href)
     const method = init?.method ?? input?.method ?? 'GET'
+    const creating = method === 'POST' && /^\/_emdash\/api\/content\/products\/?$/.test(url.pathname)
     if (url.origin !== location.origin || !/^\/_emdash\/admin\/content\/products\/[\w-]+\/?$/.test(location.pathname) ||
-        !/^\/_emdash\/api\/content\/products\/[\w-]+\/?$/.test(url.pathname) || !['GET','PUT'].includes(method))
+        (!creating && (!/^\/_emdash\/api\/content\/products\/[\w-]+\/?$/.test(url.pathname) || !['GET','PUT'].includes(method))))
       return original(input, init)
+    const owner = active
     if (method === 'PUT' && previous && typeof init?.body === 'string') {
       const body = JSON.parse(init.body)
       if (body._rev && body._rev === previous.rev && body.data) {
@@ -63,14 +65,15 @@ function productFormValues() {
     }
     const response = await original(input, init)
     if (!response.ok) {
-      if (response.status===400 && method==='PUT') {
+      if (response.status===400 && (creating || method==='PUT')) {
         const result = await response.clone().json().catch(()=>null)
-        const owner=active
-        if (owner?.collection==='products' && url.pathname.split('/').filter(Boolean).at(-1)===owner.id)
+        const id=creating ? 'new' : url.pathname.split('/').filter(Boolean).at(-1)
+        if (owner && owner===active && owner.collection==='products' && id===owner.id)
           revealGalleryError(owner.form,result?.error)
       }
       return response
     }
+    if (creating) return response
     const result = await response.clone().json().catch(() => null)
     const item = result?.data?.item
     if (!item?.data) return response

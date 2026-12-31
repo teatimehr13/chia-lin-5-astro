@@ -33,6 +33,7 @@ export default defineConfig({
   }, define: {
     'import.meta.env.CHIA_DEV_LAB': JSON.stringify(/^(full|regress)-[0-9a-f]{8}-[0-9a-f]{3}$/.test(state)),
     'import.meta.env.CHIA_LOCAL_PROBE': JSON.stringify(!target && /^full-[0-9a-f]{8}-[0-9a-f]{3}$/.test(state) && process.env.CHIA_STUDIO !== '1'),
+    'import.meta.env.CHIA_LOCK_SETUP': JSON.stringify(JSON.parse(process.env.CHIA_CLOUD_PROFILE || '{}').phase !== 'bootstrap'),
     'import.meta.env.CHIA_PUBLIC': JSON.stringify(!!indexing)
   } },
   devToolbar: { enabled: false },

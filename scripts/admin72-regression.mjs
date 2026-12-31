@@ -50,17 +50,26 @@ try {
   assert.deepEqual(problems,[])
   console.log('B04 B05 list remount, sidebar and history OK')
 
-  for(const [name,slug,key] of [['site_pages','pages','privacy_body_en'],['news','article-2516','body_en']]) {
-    await go(name,slug)
-    const panel=page.locator('[data-cl-translation]')
-    for (const summary of await panel.locator('summary:visible').all()) await summary.click()
-    await panel.locator('[data-cl-field="'+key+'"]').first().press('Enter')
-    await page.waitForFunction(key=>document.activeElement.isContentEditable &&
-      document.activeElement.closest('[data-editorial-field]')?.dataset.editorialField===key,key)
-  }
-  console.log('B09 rich text keyboard focus OK')
   for(const [width,code] of [[1500,105],[390,107]]) {
-    await page.setViewportSize({width,height:900})
+    await page.setViewportSize({width,height:width===390?844:900})
+    for(const [name,slug,key] of [['site_pages','pages','privacy_body_en'],['news','article-2516','body_en'],['homepages','home','regions.2.short_en']]) {
+      await go(name,slug)
+      const panel=page.locator('[data-cl-translation]')
+      for (const summary of await panel.locator('summary:visible').all()) await summary.click()
+      const link=panel.locator('[data-cl-field="'+key+'"]').first()
+      if(width===390) await link.click()
+      else await link.press('Enter')
+      await page.waitForFunction(key=>{
+        const input=document.activeElement
+        const sel=getSelection()
+        const rich=input.isContentEditable
+        if(rich ? !sel.rangeCount || input.closest('[data-editorial-field]')?.dataset.editorialField!==key
+                : input.id!=='field-'+key) return false
+        const rect=(rich?sel.getRangeAt(0):input).getBoundingClientRect()
+        return rect.height && input.contains(document.elementFromPoint(rect.left+1,rect.top+rect.height/2))
+      },key)
+    }
+    console.log('B09 B14 nested field and rich text caret visible OK',width)
     const product=await go('products','product-'+code)
     const status=page.locator('[data-cl-translation]')
     assert.match(await status.innerText(),/翻譯已完成/)
@@ -82,6 +91,23 @@ try {
     assert(await page.locator('[id="field-gallery.0.photo"] button').first().isVisible())
     assert.deepEqual((await api('/content/products/'+gallery.id)).item.data,gallery.data)
     console.log('B11 B12 rank, genuine SEO edit and album required field OK',width)
+
+    await page.goto(admin+'products/new')
+    await page.locator('#field-code').fill('A3-'+width)
+    await page.locator('[data-cl-section=zh]').click()
+    await page.locator('#field-title_zh').fill('新增缺圖測試')
+    await page.locator('[data-cl-section=images]').click()
+    await page.locator('[data-editorial-field=gallery]').getByText('新增第一個項目').click()
+    await page.locator('[data-cl-section=packaging]').click()
+    const create=page.waitForResponse(r=>r.request().method()==='POST' && new URL(r.url()).pathname==='/_emdash/api/content/products')
+    await page.keyboard.press('Control+s')
+    const response=await create
+    assert.equal(response.status(),400)
+    assert.equal((await response.json()).error.details.issues[0].path,'gallery.0.photo')
+    await page.locator('[data-cl-section=images][aria-selected=true]').waitFor()
+    await page.locator('[id="field-gallery.0.photo"] button').first().waitFor()
+    await page.waitForFunction(()=>document.activeElement.closest('[data-editorial-field]')?.dataset.editorialField==='gallery')
+    console.log('B13 new product required photo visible and focused OK',width)
   }
   const base='/content/product_categories'
   for(let i=0;i<62;i++){
