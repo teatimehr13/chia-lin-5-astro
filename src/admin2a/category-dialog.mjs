@@ -191,10 +191,7 @@ function CategoryForm({collection,id,remove,dialog,close,refresh}) {
     state==='readonly' && h('p',{role:'status'},'僅供檢視。只有管理員可以修改分類。'),
     error ? h('p',{role:'alert'},error) :
       !remove && editable && h('div',null,
-        (prompt || (data.title_zh.trim() && summary.needed.length>0)) && h('p',{role:'status'},
-          prompt || h('strong',null,'英文名稱尚未填寫'),
-          !prompt && h('br'),!prompt && '填寫後才會顯示英文版，中文版不受影響。',' ',
-          h('button',{type:'button',onClick:()=>focus('title_en')},'前往填寫')),
+        prompt && h('p',{role:'status'},prompt),
         publish && h('p',{role:'status'},'目前為草稿，發佈後才會更新前台。')),
     h('footer',null,
       h(Button,{type:'button',variant:'secondary',disabled:pending,onClick:cancel},remove||dirty?'取消':'關閉'),
