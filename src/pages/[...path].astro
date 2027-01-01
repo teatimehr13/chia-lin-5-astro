@@ -33,9 +33,37 @@ if (nonce) Astro.response.headers.set('Content-Security-Policy', [
     // Replay against the enhanced nodes so their product IDs and return URLs are current.
     ;(()=>{
       const pending=[]
+      // The browser opens modified links itself. Pass only valid selection
+      // tuples via the same local fragment used by inquiryList.transfer.
+      function carrySelection(link,url) {
+        if(!link.matches('[data-switch],[data-inquiry]') || window!==window.parent ||
+           url.origin!==location.origin || url.hash || location.hash.startsWith('#clq=') ||
+           new URLSearchParams(location.search).has('items'))return
+        let rows
+        try{rows=JSON.parse(sessionStorage.getItem('chia-lin.preview.inquiry.v2'))}catch{return}
+        if(!Array.isArray(rows)||!rows.length||rows.length>50||!rows.every(row=>
+          Array.isArray(row)&&row.length===4&&typeof row[0]==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$/.test(row[0])&&
+          Number.isInteger(row[1])&&row[1]>0&&row[1]<=9999&&typeof row[2]==='string'&&/^[a-zA-Z0-9_-]{1,96}$/.test(row[2])&&
+          typeof row[3]==='string'&&/^[a-f0-9]{32}$/.test(row[3])))return
+        const href=link.getAttribute('href')
+        url.hash='clq='+rows.map(row=>row.join(':')).join(',')
+        link.href=url.href
+        setTimeout(()=>{if(link.href===url.href)link.setAttribute('href',href)},0)
+      }
       const capture=event=>{
-        const control=event.target.closest('button,a[data-return],a[data-product],a[data-inquiry],a[data-switch]')
-        if(!control||!control.closest('main,#mast'))return
+        const control=event.target.closest('button,a[href]')
+        if(!control || event.defaultPrevented)return
+        if(control.matches('a')){
+          const target=new URL(control.href,location.href)
+          if(control.hasAttribute('download') || target.origin!==location.origin)return
+          if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||control.target==='_blank'){
+            if(!event.altKey)carrySelection(control,target)
+            return
+          }
+          // A normal link must not leave before an earlier add is saved.
+          if(!pending.some(item=>item.hasAttribute('data-pick')) &&
+             !control.matches('[data-return],[data-product],[data-inquiry],[data-switch]'))return
+        }else if(!control.closest('main,#mast'))return
         event.preventDefault()
         event.stopImmediatePropagation()
         if(control===pending.at(-1)&&control.matches('[data-pick],#carry'))return
