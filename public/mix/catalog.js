@@ -59,7 +59,6 @@ const valid = v => /^[A-G]$/.test(v)
 const params = new URLSearchParams(location.search)
 let mode = valid(params.get('view')) ? params.get('view') : 'G'
 const initialFilters = ChiaWP.filter || {}
-const pageSizes = [12,24,48]
 // The server has already resolved legacy URLs, rank, ancestors and pagination.
 const pageSize=initialFilters.size
 let category=initialFilters.category, subcategory=initialFilters.subgroup
@@ -124,52 +123,10 @@ function rememberFilters(initial,found) {
   }
 }
 
-// 以片段保留這一次來自哪個列表。相關品項、重新整理、另開分頁都能延續，直接到站不繼承舊清單。
-function readCatalogPoint(prefix) {
-  if (!location.hash.startsWith(prefix)) return null
-  const raw = new URLSearchParams(location.hash.slice(prefix.length))
-  const code = raw.get('item')
-  if (!ChiaCatalog.byCode.has(code) && !(ChiaWP.page==='product' && code && code.length<=96)) return null
-  const point = new URLSearchParams({item:code})
-  const group = raw.get('category')
-  if (groups.includes(group)) {
-    point.set('category',group)
-    if (subgroups.get(group)?.includes(raw.get('subgroup'))) point.set('subgroup',raw.get('subgroup'))
-  }
-  if (raw.get('q')) point.set('q',raw.get('q'))
-  if (pageSizes.includes(Number(raw.get('size')))) point.set('size',raw.get('size'))
-  if (valid(raw.get('view'))) point.set('view',raw.get('view'))
-  if (['brand','name','oldest'].includes(raw.get('catalog_order'))) point.set('catalog_order',raw.get('catalog_order'))
-  if (/^[1-9]\d{0,5}$/.test(raw.get('catalog_page'))) point.set('catalog_page',raw.get('catalog_page'))
-  if (/^\d{1,7}$/.test(raw.get('y'))) point.set('y',raw.get('y'))
-  return point
-}
-const catalogPoint = ChiaWP.page === 'product' && readCatalogPoint('#from-catalog?')
 function productLink(p, y) {
   const url = new URL(p.url, location.href)
-  let point = catalogPoint
-  if (ChiaWP.page === 'catalog') {
-    point = new URLSearchParams({item:p.code})
-    for (const [k,v] of Object.entries(currentFilters())) if (v) point.set(k,v)
-    if (mode !== 'G') point.set('view',mode)
-    if (y != null) point.set('y',String(Math.max(0, Math.round(y))))
-  }
-  if (point) url.hash = 'from-catalog?' + point
-  return url.href
-}
-function returnToCatalog() {
-  // 只允許本站的產品目錄，絕不採用傳入的目的網址。
-  const url = new URL(catalogUrls.catalog,location.href)
-  if (catalogPoint) {
-    const focus = new URLSearchParams()
-    for (const [k,v] of catalogPoint) {
-      if (k === 'item' || k === 'y') focus.set(k,v)
-      else if(k!=='category'&&k!=='subgroup')url.searchParams.set(k,v)
-    }
-    const group=categoryBySlug.get(catalogPoint.get('subgroup')||catalogPoint.get('category'))
-    if(group)url.pathname=group.url
-    url.hash = 'resume?' + focus
-  }
+  if (ChiaWP.page === 'catalog') url.hash = catalogOrigin(p.code,currentFilters(),mode,y)
+  else if (catalogPoint) url.hash = 'from-catalog?' + catalogPoint
   return url.href
 }
 function capturePoint(e) {
@@ -493,10 +450,15 @@ document.addEventListener('click',e=>{
   if(!btn)return
   const d=btn.dataset
   // 新分頁和阻擋儲存的瀏覽器仍能將選品帶至站內頁面。
-  if(btn.matches('a') && btn.origin===location.origin && (!btn.hash || btn.pathname!==location.pathname)){
+  const newTab=btn.target==='_blank'||e.ctrlKey||e.metaKey||e.shiftKey
+  if(btn.matches('a') && btn.origin===location.origin && (newTab||!btn.hash||btn.pathname!==location.pathname)){
+    const original=btn.getAttribute('href')
     const target=new URL(btn.href)
-    inquiryList.transfer(target,!inquiryList.save()||btn.target==='_blank'||e.ctrlKey||e.metaKey||e.shiftKey)
-    btn.href=target.href
+    inquiryList.transfer(target,!inquiryList.save()||newTab)
+    if(btn.href!==target.href){
+      btn.href=target.href
+      setTimeout(()=>{if(btn.href===target.href)btn.setAttribute('href',original)},0)
+    }
   }
   if(ChiaWP.page==='inquiry' && !$('#iq-complete') && (btn.getAttribute('href')==='#iq-items'||btn.matches('#mast a[data-inquiry]')) &&
       !e.ctrlKey&&!e.metaKey&&!e.shiftKey){

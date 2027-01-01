@@ -37,10 +37,18 @@ if (nonce) Astro.response.headers.set('Content-Security-Policy', [
       // tuples via the same local fragment used by inquiryList.transfer.
       function carrySelection(link,url) {
         if(window!==window.parent || url.origin!==location.origin || !/^https?:$/.test(url.protocol) ||
-           url.hash.startsWith('#clq=') || location.hash.startsWith('#clq=') ||
+           url.hash.startsWith('#clq=') ||
            new URLSearchParams(location.search).has('items'))return
         let rows
-        try{rows=JSON.parse(sessionStorage.getItem('chia-lin.preview.inquiry.v2'))}catch{return}
+        const incoming=location.hash.match(/^#clq=([^&]*)/)
+        if(incoming){
+          if(incoming[1].length>12000)return
+          rows=incoming[1].split(',').map(item=>{
+            const row=item.split(':')
+            if(/^[1-9]\d{0,3}$/.test(row[1]))row[1]=Number(row[1])
+            return row
+          })
+        }else try{rows=JSON.parse(sessionStorage.getItem('chia-lin.preview.inquiry.v2'))}catch{return}
         if(!Array.isArray(rows)||!rows.length||rows.length>50||!rows.every(row=>
           Array.isArray(row)&&row.length===4&&typeof row[0]==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$/.test(row[0])&&
           Number.isInteger(row[1])&&row[1]>0&&row[1]<=9999&&typeof row[2]==='string'&&/^[a-zA-Z0-9_-]{1,96}$/.test(row[2])&&
@@ -58,7 +66,15 @@ if (nonce) Astro.response.headers.set('Content-Security-Policy', [
           const target=new URL(control.href,location.href)
           if(control.hasAttribute('download') || target.origin!==location.origin)return
           if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||control.target==='_blank'){
-            if(!event.altKey)carrySelection(control,target)
+            if(event.altKey)return
+            if(window.ChiaWP?.page==='catalog'&&control.matches('#results a[data-product]')){
+              const {q,category,subgroup,size,order,page}=ChiaWP.filter
+              const filters={q,category,subgroup,size:size!==12&&size,
+                catalog_order:order!=='default'&&order,catalog_page:page>1&&page}
+              control.hash=catalogOrigin(control.dataset.product,filters,new URLSearchParams(location.search).get('view'),scrollY)
+              target.hash=control.hash
+            }
+            carrySelection(control,target)
             return
           }
           // A normal link must not leave before an earlier add is saved.
@@ -98,6 +114,58 @@ if (nonce) Astro.response.headers.set('Content-Security-Policy', [
     <div id="content"></div>
   </dialog>
   <script is:inline {nonce} set:html={`window.ChiaWP=${json}; const edition='briefing'; const pageOptions=new URLSearchParams('hero=briefing');`}></script>
+  {!front && <script is:inline {nonce}>
+    // 以片段保留這一次來自哪個列表。相關品項、重新整理、另開分頁都能延續，直接到站不繼承舊清單。
+    function catalogOrigin(item,filters,view,y) {
+      const point=new URLSearchParams({item})
+      for(const [k,v] of Object.entries(filters))if(v)point.set(k,v)
+      if(/^[A-F]$/.test(view))point.set('view',view)
+      if(y!=null)point.set('y',String(Math.max(0,Math.round(y))))
+      return 'from-catalog?'+point
+    }
+    function readCatalogPoint(prefix) {
+      const hash = location.hash.replace(/^#clq=[^&]*&/, "#")
+      const tree = ChiaWP.catalog.tree
+      if (!hash.startsWith(prefix)) return null
+      const raw = new URLSearchParams(hash.slice(prefix.length))
+      const code = raw.get('item')
+      if (!code || code.length>96 || (ChiaWP.page!=='product' && !ChiaCatalog.byCode.has(code))) return null
+      const point = new URLSearchParams({item:code})
+      const group = raw.get('category')
+      if (tree.some(c=>!c.parentSlug && c.slug===group)) {
+        point.set('category',group)
+        if (tree.some(c=>c.parentSlug && c.rootSlug===group && c.slug===raw.get('subgroup'))) point.set('subgroup',raw.get('subgroup'))
+      }
+      if (raw.get('q')) point.set('q',raw.get('q'))
+      if ([12,24,48].includes(Number(raw.get('size')))) point.set('size',raw.get('size'))
+      if (/^[A-G]$/.test(raw.get('view'))) point.set('view',raw.get('view'))
+      if (['brand','name','oldest'].includes(raw.get('catalog_order'))) point.set('catalog_order',raw.get('catalog_order'))
+      if (/^[1-9]\d{0,5}$/.test(raw.get('catalog_page'))) point.set('catalog_page',raw.get('catalog_page'))
+      if (/^\d{1,7}$/.test(raw.get('y'))) point.set('y',raw.get('y'))
+      return point
+    }
+    const catalogPoint = ChiaWP.page === 'product' && readCatalogPoint('#from-catalog?')
+    function returnToCatalog() {
+      // 只允許本站的產品目錄，絕不採用傳入的目的網址。
+      const url = new URL(ChiaWP.urls.catalog,location.href)
+      if (catalogPoint) {
+        const focus = new URLSearchParams()
+        for (const [k,v] of catalogPoint) {
+          if (k === 'item' || k === 'y') focus.set(k,v)
+          else if(k!=='category'&&k!=='subgroup')url.searchParams.set(k,v)
+        }
+        const group=ChiaWP.catalog.tree.find(c=>c.slug===(catalogPoint.get('subgroup')||catalogPoint.get('category')))
+        if(group)url.pathname=group.url
+        url.hash = 'resume?' + focus
+      }
+      return url.href
+    }
+    // The SSR links must work even while boot.js is waiting for selected products.
+    if (catalogPoint) {
+      for (const a of document.querySelectorAll('#product [data-return]')) a.href=returnToCatalog()
+      for (const a of document.querySelectorAll('#product a[data-product]')) a.hash='from-catalog?'+catalogPoint
+    }
+  </script>}
   <script is:inline src="/mix/pictures.js"></script>
   <script is:inline src="/mix/boot.js" data-files={js}></script>
 </body></html>

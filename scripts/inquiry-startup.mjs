@@ -168,6 +168,8 @@ try {
     const page=await context.newPage()
     const gate=Promise.withResolvers(), held=Promise.withResolvers()
     const contact=selection===true
+    const related=tag.startsWith('related-')
+    const returning=tag.startsWith('page2-')||related
     let block=!selection
     await context.route('**/*',async route=>{
       const url=new URL(route.request().url())
@@ -184,7 +186,7 @@ try {
       await route.continue()
     })
     try{
-      if(selection){
+      if(selection&&selection!=='empty'){
         await page.goto(contact?'/en/products/':'/products/')
         const cards=await (await fetch(origin+'/api/catalogue.json?lang='+(contact?'en':'zh'))).json()
         await page.locator('#query').fill(cards.find(p=>p.code==='155').title)
@@ -196,11 +198,27 @@ try {
           await page.locator('#iq-rows [data-qty]').fill('42')
           await page.keyboard.press('Tab')
         }
-        block=true
       }
-      const navigation=page.goto(path,{timeout:60000})
+      if(returning){
+        await page.goto((tag.includes('-en')?'/en/products/':'/products/')+(related?'':'?catalog_page=2'))
+        await page.waitForFunction(()=>!!window.ChiaCatalog)
+        if(related)await page.locator('#query').fill('176')
+        await page.evaluate(async()=>{
+          await document.fonts.ready
+          scrollTo({top:92,behavior:'instant'})
+        })
+        if(related){
+          await page.locator('#results a[data-product="176"]').first().click()
+          await page.locator('#product .related a[data-product="175"]').first().waitFor()
+        }
+      }
+      block=true
+      const navigation=returning
+        ?page.locator(related?'#product .related a[data-product="175"]':'#results a[data-product="244"]').first().click({noWaitAfter:true})
+        :page.goto(path,{timeout:60000})
       if(stage==='ready'){
         await navigation
+        await page.waitForURL(u=>u.pathname===path)
         await page.waitForFunction(()=>document.querySelector('#carry b')?.textContent==='1')
       }else await Promise.race([held.promise,delay(30000,null,{ref:false}).then(()=>assert.fail('No startup delay'))])
       if(contact){
@@ -208,7 +226,7 @@ try {
         await page.locator('#iq-note').fill('Unsent note')
       }
       const link=page.locator(selector).first()
-      const destination=new URL(await link.getAttribute('href'),origin)
+      const destination=new URL(await link.getAttribute('href'),page.url())
       const opened=context.waitForEvent('page',{timeout:10000})
       await link.click({modifiers:['Control'],noWaitAfter:true})
       const other=await opened
@@ -230,6 +248,24 @@ try {
         assert.deepEqual(rows,[['155',42]])
         assert(!new URL(tab.url()).hash.startsWith('#clq='))
       }
+      if(selection==='empty')for(const tab of [page,other]){
+        await tab.waitForFunction(()=>!!window.ChiaCatalog)
+        assert.equal(await tab.locator('#carry b').textContent(),'')
+      }
+      if(returning){
+        await other.bringToFront()
+        const from=new URLSearchParams(new URL(page.url()).hash.split('?')[1])
+        const code=related?'176':'244', param=related?'q':'catalog_page', value=related?'176':'2'
+        assert.equal(from.get('item'),code)
+        assert.equal(from.get(param),value)
+        await other.waitForFunction(code=>document.activeElement.dataset.product===code,code,{timeout:5000})
+        await other.evaluate(()=>document.fonts.ready)
+        const y=await other.evaluate(()=>scrollY)
+        console.log('B58',tag,other.url(),'y',y,'original',from.get('y'))
+        assert.equal(new URL(other.url()).searchParams.get(param),value)
+        assert(Math.abs(y-Number(from.get('y')))<2)
+        await other.screenshot({path:folder+'/destination-'+tag+'.png'})
+      }
       if(destination.hash==='#service'||destination.hash==='#about'){
         await other.bringToFront()
         await other.waitForLoadState('load')
@@ -238,7 +274,7 @@ try {
         await other.waitForTimeout(600)
         const y=(await target.boundingBox()).y
         assert.equal(new URL(other.url()).hash,destination.hash)
-        console.log('B56',tag,stage,'section top',y)
+        console.log(tag.startsWith('home-')?'B57':'B56',tag,stage,'section top',y)
         assert(y>=0&&y<140,'section top '+y)
         await other.screenshot({path:folder+'/destination-'+tag+'.png'})
       }
@@ -276,6 +312,20 @@ try {
       ['/en/contact-us/','#mast .rail a[href="/en/#service"]','service-en'],
       ['/contact/','#mast .rail a[href="/#about"]','about-zh']
     ])await newTab(path,selector,tag,'cart',stage)
+    for(const lang of ['zh','en']){
+      const base=lang==='zh'?'/':'/en/'
+      for(const section of ['about','service']){
+        await newTab(base,'#mast .rail a[href$="#'+section+'"]','home-'+lang+'-'+section,'cart','ready')
+      }
+      const cards=await (await fetch(origin+'/api/catalogue.json?lang='+lang)).json()
+      await newTab(cards.find(c=>c.code==='175').url,'a[data-return]','related-'+lang,'cart',lang==='zh'?'query':'boot')
+      const detail=cards.find(c=>c.code==='244').url
+      if(lang==='zh')await newTab(detail,'a[data-return]','page2-zh-empty','empty','boot')
+      else await newTab(cards.find(c=>c.code==='175').url,'a[data-return]','related-en-empty','empty','boot')
+      for(const stage of ['boot','query','ready']){
+        await newTab(detail,'a[data-return]','page2-'+lang+'-'+stage,'cart',stage)
+      }
+    }
     assert.deepEqual(problems,[])
   } finally {await browser.close()}
 } finally {await server.close()}
