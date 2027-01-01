@@ -1,11 +1,12 @@
 import {contentRows} from './options.mjs'
+import {categoryAdmin, categoryDialog} from './category-dialog.mjs'
 import {lineage} from '../sorting/rank.ts'
 import './lists.css'
 
 const node = (tag,text,props) => Object.assign(document.createElement(tag),{textContent:text},props)
 const normalize = s => s.normalize('NFKC').trim().toLowerCase()
 
-function medicineList(toolbar,button) {
+function medicineList(toolbar,canEdit) {
   const host = node('section','')
   host.dataset.clTree = ''
   const bar = toolbar.parentElement
@@ -15,7 +16,7 @@ function medicineList(toolbar,button) {
   const parent = node('select','',{ariaLabel:'篩選上層分類'})
   toolbar.prepend(query,parent)
   const folded = new Set()
-  let rows = [], parents, paths, request
+  let rows = [], parents, paths, request, action='查看'
   function render() {
     const filter = parent.value, search = normalize(query.value)
     const include = new Set()
@@ -27,7 +28,7 @@ function medicineList(toolbar,button) {
     }
     const table = node('table','')
     const header = table.createTHead().insertRow()
-    for (const title of ['中文名稱','英文名稱','商品數','編輯']) header.append(node('th',title))
+    for (const title of ['中文名稱','英文名稱','商品數',action]) header.append(node('th',title))
     const toggle = node('button',folded.size ? '全部展開' : '全部收合',{type:'button',onclick(){
       if (folded.size) folded.clear()
       else parents.forEach(r => folded.add(r))
@@ -47,13 +48,14 @@ function medicineList(toolbar,button) {
       tr.insertCell().append(name)
       if (parents.has(row)) {
         const closed = folded.has(row)
-        const arrow = node('button',closed?'›':'⌄',{type:'button', ariaLabel:(closed?'展開':'收合')+title,
+        const arrow = node('button','',{type:'button', ariaLabel:(closed?'展開':'收合')+title,
           ariaExpanded:String(!closed),onclick(){
             if (closed) folded.delete(row)
             else folded.add(row)
             render()
             document.getElementById(arrow.id)?.focus({preventScroll:true})
           },id:'cl-fold-'+row.id})
+        arrow.className='cl-fold'
         name.append(arrow)
       } else name.append(node('span',''))
       const href = '/_emdash/admin/content/product_categories/'+row.id+'?locale=zh-TW'
@@ -61,7 +63,7 @@ function medicineList(toolbar,button) {
       if (row.draft) name.append(node('small','草稿'))
       tr.insertCell().textContent = row.title_en || '—'
       tr.insertCell().textContent = row.count
-      tr.insertCell().append(node('a','編輯',{href,ariaLabel:'編輯'+title}))
+      tr.insertCell().append(node('a',action,{href,ariaLabel:action+title}))
     }
     host.replaceChildren(table)
     if (!body.rows.length) host.append(node('p','沒有符合的分類',{role:'status'}))
@@ -72,8 +74,11 @@ function medicineList(toolbar,button) {
     request = new AbortController()
     const {signal} = request
     try {
-      const [categories,products] = await Promise.all(['product_categories','products'].map(k=>contentRows(k,signal,true)))
+      const [categories,products,admin] = await Promise.all([
+        contentRows('product_categories',signal,true),contentRows('products',signal,true),canEdit
+      ])
       if (signal.aborted) return
+      action=admin?'編輯':'查看'
       const index = new Map(categories.map(r=>[r.group,r]))
       const previous = new Set([...folded].map(r=>r.id))
       folded.clear()
@@ -107,6 +112,104 @@ function medicineList(toolbar,button) {
   }
   refresh()
   return {refresh,dispose(){request.abort(); host.remove(); parent.remove(); query.remove()}}
+}
+
+// A flat list uses the published menu order and the same CMS record IDs as
+// the article selector. A deleted term is recoverable via EmDash's Trash tab.
+function topicList(toolbar,canEdit) {
+  const host=node('section','',{ariaLabel:'消息分類'})
+  host.dataset.clTree='topics'
+  toolbar.parentElement.after(host)
+  const popup=node('div','',{popover:'auto'})
+  popup.dataset.clTopicActions=''
+  const edit=node('button','編輯',{type:'button'})
+  const remove=node('button','刪除',{type:'button'})
+  popup.append(edit,remove)
+  host.append(popup)
+  function menu(trigger,id) {
+    if (popup.matches(':popover-open')) return popup.hidePopover()
+    for (const action of [edit,remove]) {
+      action.onclick=()=>{
+        popup.hidePopover()
+        trigger.focus({preventScroll:true})
+        dialog.open(id,trigger,action===remove)
+      }
+    }
+    popup.showPopover()
+    const rect=trigger.getBoundingClientRect()
+    popup.style.left=Math.max(6,rect.right-popup.offsetWidth)+'px'
+    popup.style.top=(rect.bottom+popup.offsetHeight+6<innerHeight ? rect.bottom : rect.top-popup.offsetHeight)+'px'
+    edit.focus({preventScroll:true})
+  }
+  let request
+  const dialog=categoryDialog('news_categories',refresh)
+  async function refresh() {
+    request?.abort()
+    request=new AbortController()
+    const {signal}=request
+    try {
+      const [rows,admin]=await Promise.all([contentRows('news_categories',signal,true),canEdit])
+      if(signal.aborted)return
+      const table=node('table','')
+      const header=table.createTHead().insertRow()
+      header.append(node('th','名稱'))
+      if(admin)header.append(node('th','操作'))
+      const body=table.createTBody()
+      for (const row of rows) {
+        const tr=body.insertRow()
+        const title=row.title_zh || row.slug || '未命名'
+        const cell=tr.insertCell()
+        cell.append(node('a',title,{href:'/_emdash/admin/content/news_categories/'+row.id+'?locale=zh-TW'}))
+        if(row.draft)cell.append(node('small','草稿'))
+        cell.append(node('bdi','/'+row.slug))
+        if(!admin)continue
+        const trigger=node('button','⋯',{type:'button',ariaLabel:title+'操作',onclick:()=>menu(trigger,row.id)})
+        tr.insertCell().append(trigger)
+      }
+      host.replaceChildren(table,popup)
+      if(!rows.length)host.append(node('p','尚無消息分類',{role:'status'}))
+    }catch{
+      if(!signal.aborted)host.replaceChildren(node('button','分類讀取失敗，重新載入',{onclick:refresh}))
+    }
+  }
+  refresh()
+  return {refresh,dialog,dispose(){request.abort();host.remove()}}
+}
+
+function categoryControls(toolbar,name,startSorting) {
+  const main=toolbar.closest('main')
+  const events=new AbortController()
+  const {signal}=events
+  const path='/_emdash/admin/content/'+name+'/'
+  const medicine=name==='product_categories'
+  const canEdit=categoryAdmin(signal).catch(()=>false)
+  const list=medicine ? medicineList(toolbar,canEdit) : topicList(toolbar,canEdit)
+  const dialog=list.dialog ?? categoryDialog(name,list.refresh)
+  const original=main.querySelector('a[href^="'+path+'new"]')
+  const add=node('button',medicine?'＋ 新增藥品分類':'＋ 新增消息分類',{
+    type:'button',className:original?.className || '',onclick:()=>dialog.open(null,add)
+  })
+  const order=node('button','管理排序',{id:'chia-order',type:'button',onclick:()=>startSorting(order)})
+  canEdit.then(allowed=>{
+    if(signal.aborted || !allowed)return
+    original?.after(add)
+    if(medicine)toolbar.append(order)
+  })
+  main.addEventListener('click',event=>{
+    const link=event.target.closest?.('[data-cl-tree] a')
+    if(!link || !link.pathname.startsWith(path) || event.button!==0 ||
+      event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return
+    event.preventDefault()
+    dialog.open(link.pathname.slice(path.length),link)
+  },{signal})
+  return {toolbar,refresh:list.refresh,dispose(){
+    events.abort()
+    dialog.dispose()
+    list.dispose()
+    add.remove()
+    order.remove()
+    delete toolbar.dataset.clList
+  }}
 }
 
 // Keep the native list and editor back links. Use the mounted EmDash router
@@ -165,15 +268,6 @@ export function settingsShortcut(collection='site_settings',slug='global') {
 
 export function mountList(toolbar,name,startSorting) {
   toolbar.dataset.clList = name
-  let button
-  if (name.endsWith('_categories')) {
-    button = document.createElement('button')
-    button.id = 'chia-order'
-    button.type = 'button'
-    button.textContent = '管理排序'
-    button.onclick = () => startSorting(button)
-    toolbar.append(button)
-  }
-  const tree = name === "product_categories" ? medicineList(toolbar) : null
-  return {toolbar,refresh:tree?.refresh, dispose() { tree?.dispose(); button?.remove(); delete toolbar.dataset.clList }}
+  if (name==='product_categories'||name==='news_categories') return categoryControls(toolbar,name,startSorting)
+  return {toolbar,dispose() {delete toolbar.dataset.clList}}
 }

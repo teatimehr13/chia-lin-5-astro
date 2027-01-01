@@ -4,14 +4,14 @@ import {usePublished} from './options.mjs'
 
 const button = (label, click, props) => h('button', {type:'button', onClick:click, ...props}, label)
 
-export function Picker({id, label, value, onChange}) {
+export function Picker({id, label, value, onChange, categoryId}) {
   const field = id.slice('field-'.length)
   const {list, refresh} = usePublished('product_categories', true)
   const selected = value ?? []
   if (!Array.isArray(selected) || !selected.every(v=>typeof v === 'string'))
     return h('p', {role:'alert'}, label+'格式異常，請先核對原稿。')
   const index = new Map((list || []).map(item=>[item.group,item]))
-  const self = location.pathname.split('/').filter(Boolean).at(-1)
+  const self = categoryId ?? location.pathname.split('/').filter(Boolean).at(-1)
   const describe = item => lineage(item,r=>index.get(r.parent?.[0])).reverse().map(r=>r.title_zh).join(' › ')
   const allowed = item => {
     if (!item.group || selected.includes(item.group)) return false

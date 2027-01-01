@@ -1,6 +1,6 @@
 /* Layout is opt-in. EmDash keeps ownership of the form, media picker,
    draft, validation, comments and contenteditable surface. */
-form:is([data-cl-editor=homepages],[data-cl-editor=site_pages],[data-cl-editor=site_settings]):has(#cl-product-fields) {
+form:is([data-cl-editor=homepages],[data-cl-editor=site_pages],[data-cl-editor=site_settings],[data-cl-editor=news]):has(#cl-product-fields) {
   --pair:clamp(135px,22%,166px) minmax(0,480px);
   --gap:8px 24px;
   --rule:1px solid var(--color-kumo-line);
@@ -11,6 +11,7 @@ form:is([data-cl-editor=homepages],[data-cl-editor=site_pages],[data-cl-editor=s
   }
   & .emdash-editor-page > fieldset > :not([data-cl-sections],.cl-setting,.cl-language) {grid-column:1/-1;min-width:0}
   & [data-cl-translation] {margin:0 0 8px}
+  & .cl-page-heading {grid-column:1/-1;margin:0 0 16px;font-size:1.5rem;font-weight:600;line-height:1.25}
   & [data-cl-sections], & [data-cl-sections]+:is(.cl-language,.cl-setting) {
     position:sticky;top:var(--emdash-editor-sticky-top,0px);z-index:5;
     background:var(--color-kumo-elevated,Canvas);border-bottom:var(--rule);
@@ -39,7 +40,7 @@ form:is([data-cl-editor=homepages],[data-cl-editor=site_pages],[data-cl-editor=s
   & #cl-product-fields textarea {min-height:70px;height:auto;field-sizing:content;resize:vertical}
   & #cl-product-fields .cl-setting :is(a,button) {justify-self:start}
   & #cl-product-fields label:has(+button) {align-self:center}
-  & #cl-product-fields [id^=field-privacy_body] {--pair:clamp(135px,22%,166px) minmax(0,1fr)}
+  & #cl-product-fields :is([id^=field-privacy_body],[id^=field-body_]) {--pair:clamp(135px,22%,166px) minmax(0,1fr)}
   & .ProseMirror {padding:20px 26px;max-width:100%;overflow-wrap:anywhere;scroll-margin-top:140px}
   & .cl-contact {font-size:14px;grid-column:1/-1;overflow-wrap:anywhere}
   & .cl-pair {padding:16px 0;border-bottom:var(--rule)}
@@ -76,7 +77,7 @@ form:is([data-cl-editor=homepages],[data-cl-editor=site_pages],[data-cl-editor=s
   & [data-cl-default-image]+span>div {font-size:13px}
   @container sheet (max-width:680px) {
     & .emdash-editor-page {--pair:minmax(0,480px);--gap:8px;padding:16px 16px 56px}
-    & #cl-product-fields [id^=field-privacy_body] {--pair:minmax(0,1fr)}
+    & #cl-product-fields :is([id^=field-privacy_body],[id^=field-body_]) {--pair:minmax(0,1fr)}
     & .ProseMirror {padding:14px}
     & [data-cl-sections] {gap:14px}
     & [data-cl-section] {font-size:13px}
@@ -89,5 +90,29 @@ form:is([data-cl-editor=homepages],[data-cl-editor=site_pages],[data-cl-editor=s
     & [data-cl-sections] {z-index:6}
     & [data-cl-sections]+.cl-setting {position:static;z-index:auto;padding-inline-start:0}
     & .cl-language {grid-column:1/-1;justify-content:end;position:relative!important;top:auto}
+  }
+}
+
+form[data-cl-editor=news]:has(#cl-product-fields) {
+  & #cl-product-fields [data-cl-topics] {display:grid;grid-template-columns:var(--pair);gap:var(--gap);padding:0}
+  & #cl-product-fields textarea {height:5.5rem;line-height:1.4;field-sizing:fixed}
+  & #cl-product-fields .ProseMirror {min-height:16rem}
+  & #field-cover_image > button {min-height:5.5rem;height:auto}
+  @container sheet (min-width:340px) and (max-width:515px) {
+    & [data-cl-sections] {grid-column:1}
+    & [data-cl-sections]+.cl-language {grid-column:2;position:sticky!important;top:var(--emdash-editor-sticky-top,0px)}
+  }
+}
+
+/* Use a consistent inset on the studio's native HTML selects. Kumo controls
+   and high contrast mode keep the system indicator. */
+@media (forced-colors:none) {
+  :is(.cl-language,.cl-setting,[data-cl-topics],[data-cl-picker],[data-cl-list],[data-cl-products],[data-cl-order],[data-cl-editor] [data-editorial-field]) select:not([multiple],[size]) {
+    appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23747780' stroke-width='1.7'%3E%3Cpath d='m3 6 5 5 5-5'/%3E%3C/svg%3E")!important;
+    background-position:right 10px center!important;
+    background-repeat:no-repeat!important;
+    background-size:15px 15px!important;
+    padding-inline-end:32px!important;
   }
 }

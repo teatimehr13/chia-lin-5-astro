@@ -1,10 +1,50 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { allowsEnglish, requirements } from '../src/locale/rules.mjs'
-import { translationStatus } from '../src/locale/status.mjs'
+import { translationStatus, withEditorEnglish } from '../src/locale/status.mjs'
 
 const live = {english_enabled:true,title_zh:'甲',title_en:'A'}
 const body = text => [{_type:'block',children:[{_type:'span',text}]}]
+test('Editor projects complete translations and keeps empty or incomplete copy private',()=>{
+  for(const [type,detail] of [['products','ingredient'],['news','body']]) {
+    const zh={title_zh:'甲',[detail+'_zh']:type==='news'?body('中文'):'中文'}
+    const incomplete={...zh,title_en:'Title'}
+    const empty=withEditorEnglish(type,{...zh,english_enabled:true,original_slug_en:'old'})
+    assert.equal(empty.english_enabled,false)
+    assert(translationStatus(type,empty)[0].quiet)
+    const partial=withEditorEnglish(type,incomplete)
+    assert.equal(partial.english_enabled,false)
+    const warning=translationStatus(type,partial)[0]
+    assert.equal(warning.needed[0].key,detail+'_en')
+    assert.equal(warning.state,'翻譯未完成')
+    assert(!warning.quiet)
+    const done={...partial,...withEditorEnglish(type,{[detail+'_en']:type==='news'?body('English'):'English'},partial)}
+    assert.equal(done.english_enabled,true)
+    const removed=translationStatus(type,empty,done)[0]
+    assert(!removed.quiet)
+    assert.match(removed.notice,/將不再顯示/)
+    assert.equal(withEditorEnglish(type,{title_en:' '},done).english_enabled,false)
+    assert.equal(withEditorEnglish(type,{[detail+'_zh']:''},partial).english_enabled,true)
+  }
+})
+test('Legacy complete translations stay off through unrelated edits and are reviewed before release',()=>{
+  for(const type of ['products','news']) {
+    const old={...live,english_enabled:0,body_en:body('Test')}
+    for(const edit of [{title_zh:'乙'},{body_en:[{...body('Test')[0],_key:'different'}]},
+                       {seo_title_en:'New metadata'}, {english_enabled:true,rank:36}]) {
+      const row={...old,...withEditorEnglish(type,edit,old)}
+      assert.equal(row.english_enabled,0)
+      assert.match(translationStatus(type,row,old)[0].review,/原本未公開/)
+    }
+    const updated={...old,...withEditorEnglish(type,{title_en:'B'},old)}
+    assert.equal(withEditorEnglish(type,{rank:36},{...old,english_enabled:1}).english_enabled,1)
+    assert.equal(updated.english_enabled,true)
+    assert.match(translationStatus(type,updated,old)[0].review,/英文版也會公開/)
+    assert.equal(withEditorEnglish(type,{title_en:old.title_en},updated,old).english_enabled,false)
+    assert.equal(old.english_enabled,0)
+  }
+  assert.deepEqual(withEditorEnglish('site_pages',{title_en:'A'}),{title_en:'A'})
+})
 test('A shared record can have all five advisory states without making English mandatory for Chinese',()=>{
   const status = edits => translationStatus('products',{...live,...edits},live)[0]
   assert.equal(status({english_enabled:false}).state,'未啟用英文')
@@ -17,7 +57,7 @@ test('A shared record can have all five advisory states without making English m
   assert.equal(status({title_zh:'乙'}).notice,'')
   assert.equal(translationStatus('products',{},null)[0].notice,'')
 })
-test('Required product fields follow the source. Optional omissions stay visible',()=>{
+test('Required product fields follow the source. Optional omissions do not block publication',()=>{
   for (const key of ['ingredient','dosage','indication','specification']) {
     assert.deepEqual(requirements('products',{...live,[key+'_zh']:'甲'}),['title_en',key+'_en'])
     assert.ok(allowsEnglish('products',{...live,[key+'_zh']:' '}))

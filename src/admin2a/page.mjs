@@ -123,7 +123,7 @@ export function mountPage(owner,fields,nav,refresh) {
   tool.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.3" ry="10"/><path d="M2 12h20"/></svg><select aria-label="編輯語言"><option value="zh">繁體中文</option><option value="en">English</option></select>'
   const select=tool.querySelector('select')
   select.value=owner.lang||'zh'
-  const info=home ? null : contactLines(fields.parentElement)
+  const info=owner.collection==='site_pages' ? contactLines(fields.parentElement) : null
   const row=name=>fields.querySelector('[data-editorial-field="'+name+'"]')
   const lists=new Map(home ? ['slides','services','regions'].map(k=>[k,row(k)]) : [])
   let section,frame,settings,opened=false,requested,assigning=false
@@ -138,7 +138,7 @@ export function mountPage(owner,fields,nav,refresh) {
   select.onchange=change
   fields.addEventListener('input',queue,{signal})
   fields.addEventListener('change',queue,{signal})
-  fetch('/_emdash/api/content/site_settings/global?locale=zh-TW',{headers:{'X-EmDash-Request':'1'},signal,cache:'no-store'})
+  if (info || home) fetch('/_emdash/api/content/site_settings/global?locale=zh-TW',{headers:{'X-EmDash-Request':'1'},signal,cache:'no-store'})
     .then(r=>r.ok?r.json():null).then(res=>{
       const item=res?.data?.item
       settings=item?.liveData || (item?.status==='published'&&!item.draftRevisionId?item.data:null)

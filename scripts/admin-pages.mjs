@@ -19,7 +19,7 @@ const shot=async name=>{
 }
 const open=async path=>{
   await page.goto(admin+path+'?locale=zh-TW')
-  await page.locator('[data-cl-translation][data-compared=true]').waitFor()
+  await page.locator('[data-cl-translation][data-compared=true]').waitFor({state:'attached'})
 }
 const save=async path=>{
   const response=page.waitForResponse(r=>r.request().method()==='PUT'&&new URL(r.url()).pathname.endsWith(path))

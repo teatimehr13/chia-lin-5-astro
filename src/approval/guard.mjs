@@ -3,6 +3,13 @@
 const deny = (status, code, message) => Response.json({ success: false, error: { code, message } },
   { status, headers: { 'Cache-Control': 'no-store' } })
 
+// The category dialog reviews a single revision before confirming deletion.
+// Recheck inside the reference write lock since EmDash DELETE ignores _rev.
+function staleCategory(request, item) {
+  const version = request.headers?.get('X-ChiaLin-Category-Version')
+  return version != null && (!Number.isSafeInteger(item.version) || version !== String(item.version))
+}
+
 async function imageUsed(db, id) {
   // Cover the catalogue's local image IDs in photo and gallery, including
   // unpublished changes and recoverable rows. Avoid loading image data.
@@ -75,6 +82,8 @@ export async function catalogGuard({ request, url, params, locals }) {
         const result=await emdash.handleContentGetForWrite('news_categories',params.id,undefined,{includeTrashed:path.endsWith('/permanent')})
         if(!result.success)return deny(404,'NOT_FOUND','找不到消息分類。')
         const topicRow=result.data.item
+        if (removing && staleCategory(request,topicRow))
+          return deny(409,'CONFLICT','分類已更新，請重新核對後再刪除。')
         const key=topicRow.slug
         const next=changing?(await request.clone().json()).slug:null
         if ((removing || unpublishing || next!=null && key!==next) && await topicUsed(emdash.db,key))
@@ -99,6 +108,8 @@ export async function catalogGuard({ request, url, params, locals }) {
         url.searchParams.get('locale') || undefined, { includeTrashed: path.endsWith('/permanent') })
       if (!result.success && result.error.code === 'NOT_FOUND') return deny(404, 'NOT_FOUND', '找不到分類。')
       if (!result.success) throw Error('Cannot confirm category')
+      if (staleCategory(request,result.data.item))
+        return deny(409,'CONFLICT','分類已更新，請重新核對後再刪除。')
     }
   } catch {
     return deny(503, 'REFERENCE_CHECK_FAILED', '暫時無法確認引用狀態，請稍後再試。')

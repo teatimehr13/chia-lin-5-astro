@@ -6,7 +6,7 @@ const productSections = [
   ['basic', '基本資料', ['code', 'nhi', 'rank', 'categories']],
   ['images', '商品圖片', ['photo', 'gallery', 'alt_zh', 'alt_en']],
   ['zh', '中文內容', text.map(key => key + '_zh')],
-  ['en', '英文內容', ['english_enabled', ...text.map(key => key + '_en')]],
+  ['en', '英文內容', text.map(key => key + '_en')],
   ['packaging', '包裝規格', ['packs', 'specification_zh', 'specification_en']]
 ]
 const overrides = ['seo_title_zh', 'seo_description_zh', 'seo_title_en', 'seo_description_en']
@@ -18,6 +18,7 @@ export function mountSections(fields, previous, sections = productSections, owne
   const index = new Map(groups.flatMap(([key, , names]) => names.map(name => [name, key])))
   if (product) {
     index.set('related', null)
+    index.set('english_enabled', null)
     for (const name of overrides) index.set(name, 'basic')
   }
   if (!product) for (const key of ['rank','fax','navigation']) if (index.has(key)) index.set(key,null)
@@ -39,7 +40,8 @@ export function mountSections(fields, previous, sections = productSections, owne
   nav.setAttribute('aria-label', sections === productSections ? '商品編輯分區' : '網站內容編輯分區')
   nav.dataset.clSections = ''
   const panelId = 'cl-product-fields'
-  const buttons = groups.map(([key, title]) => {
+  const tabs = groups.filter(([key])=>key!==null)
+  const buttons = tabs.map(([key, title]) => {
     const button = document.createElement('button')
     button.type = 'button'
     button.role = 'tab'
@@ -75,7 +77,7 @@ export function mountSections(fields, previous, sections = productSections, owne
       if (input) input.placeholder = '留白自動產生'
     }
   }
-  const page = ['homepages','site_pages'].includes(owner?.collection)
+  const page = ['homepages','site_pages','news'].includes(owner?.collection)
     ? mountPage(owner,fields,nav,()=>select(nav.querySelector('[aria-selected=true]').dataset.clSection)) : null
   function select(key, scroll = false) {
     fields.setAttribute('aria-labelledby', 'cl-tab-' + key)
@@ -115,12 +117,21 @@ export function mountSections(fields, previous, sections = productSections, owne
   fields.addEventListener('cl-reveal-field', reveal)
   fields.id = panelId
   fields.role = 'tabpanel'
-  nav.hidden = groups.length === 1
+  nav.hidden = tabs.length === 1
   fields.before(nav)
+  const pageTitle = {homepages:'首頁',site_settings:'網站設定',site_pages:'聯絡與隱私'}[owner?.collection]
+  let heading
+  if (pageTitle) {
+    heading = document.createElement('h1')
+    heading.className = 'cl-page-heading'
+    heading.textContent = pageTitle
+    const notice = fields.parentElement.querySelector(':scope > [data-cl-translation]')
+    ;(notice ?? nav).before(heading)
+  }
   page?.reveal(new URLSearchParams(location.search).get('field')||'')
   const requested = new URLSearchParams(location.search).get('field')?.split('.')[0]
   if (product && overrides.includes(requested)) toggle.setAttribute('aria-expanded','true')
-  select(index.get(requested) || (groups.some(([k])=>k===previous) ? previous : 'basic'))
+  select(index.get(requested) || (tabs.some(([k])=>k===previous) ? previous : 'basic'))
 
   return {
     page,
@@ -130,6 +141,7 @@ export function mountSections(fields, previous, sections = productSections, owne
       rows.every((row, i) => row.parentElement === fields && row.dataset.editorialField === names[i]),
     dispose() {
       page?.dispose()
+      heading?.remove()
       advanced?.remove()
       nav.remove()
       fields.removeEventListener('invalid', reveal, true)

@@ -1,5 +1,8 @@
 main:has([data-cl-list="homepages"]) a[href*="/homepages/new"],
 main:has([data-cl-list="site_settings"]) a[href*="/site_settings/new"],
+main:has([data-cl-list="product_categories"]) a[href*="/product_categories/new"],
+main:has([data-cl-list="news_categories"]) a[href*="/news_categories/new"],
+main:has([data-cl-tree="topics"]) :has(> [data-cl-list="news_categories"]),
 [data-cl-list="product_categories"] > div:has(.emdash-status-filter-trigger),
 [data-cl-tree], [data-cl-list="product_categories"] > :is(input,select) {display:none}
 main > div:has([role=tablist] [role=tab]:first-of-type[aria-selected=true]):has([data-cl-tree]) {
@@ -21,6 +24,10 @@ main > div:has([role=tablist] [role=tab]:first-of-type[aria-selected=true]):has(
   & td:nth-child(2) {color:var(--text-color-kumo-subtle)}
   & td div {display:flex; align-items:center; gap:.3rem}
   & td :is(button,span) {flex:none; width:1.5rem; height:1.5rem; font-size:1.2rem}
+  & td button.cl-fold {display:grid;place-items:center;padding:0}
+  & .cl-fold::before {content:"";width:.47rem;height:.47rem;border:solid currentColor;
+    border-width:0 1.5px 1.5px 0;transform:translateX(-1px) rotate(-45deg)}
+  & .cl-fold[aria-expanded=true]::before {transform:translateY(-1px) rotate(45deg)}
   & button {cursor:pointer}
   & th button {margin-left:1rem; font-size:.75rem}
   & small {background:var(--color-kumo-fill); white-space:nowrap; padding:2px 5px; border-radius:4px}
@@ -28,8 +35,53 @@ main > div:has([role=tablist] [role=tab]:first-of-type[aria-selected=true]):has(
   & :is(button,a):hover {text-decoration:underline}
   & > :is(button,p) {margin:1rem}
 }
+[data-cl-tree="topics"] {
+  & :is(th,td):first-child {width:auto;text-align:start}
+  & :is(th,td):nth-child(2) {display:table-cell;width:4.5rem;text-align:center}
+  & :is(th,td) {padding:.65rem .85rem}
+  & small {margin-inline-start:.4rem}
+  & bdi {display:block;font-size:.8rem;color:var(--text-color-kumo-subtle)}
+  & td button {height:2rem;width:2rem;display:inline-grid;place-items:center;border-radius:6px}
+  & td button:hover {background:var(--color-kumo-fill);text-decoration:none}
+}
+[data-cl-topic-actions] {
+  position:fixed;margin:0;padding:4px;border:1px solid var(--color-kumo-line);border-radius:8px;
+  color:inherit;background:var(--color-kumo-base);box-shadow:0 4px 16px #0002;
+  & button {width:7rem;display:block;text-align:start;padding:7px 12px;border-radius:6px;font:inherit}
+  & button:last-child {color:var(--text-color-kumo-danger,#b33)}
+  & button:hover {background:var(--color-kumo-tint)}
+}
+[data-cl-category-dialog] {
+  margin:auto;width:min(438px,100vw - 32px);max-width:none;max-height:calc(100dvh - 32px);
+  padding:0;overflow:auto;border:1px solid var(--color-kumo-line);border-radius:14px;
+  box-shadow:0 20px 60px #11182730;color:var(--text-color-kumo-default,CanvasText);background:var(--color-kumo-base,Canvas);
+  font-size:14px;overflow-wrap:anywhere;
+  &::backdrop {background:rgb(24 28 36 / 32%)}
+  & form {padding:22px 24px 20px}
+  & header, & footer {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  & header {justify-content:space-between;margin-bottom:18px}
+  & h2 {font-size:18px;font-weight:600}
+  & header button {font-size:1.3rem;padding:0;width:32px}
+  & footer {margin-top:24px;justify-content:flex-end}
+  & footer a {margin-inline-end:auto;font-size:13px}
+  & footer button {height:36px}
+  & fieldset {min-width:0;display:grid;gap:16px}
+  & fieldset > div {min-width:0}
+  & fieldset label {font-size:14px;font-weight:500;display:block;margin-bottom:6px;flex:none}
+  & fieldset small {font-size:13px;color:var(--text-color-kumo-subtle)}
+  & fieldset :is(input,select) {width:100%;min-width:0;height:40px;border-radius:7px;font-size:14px}
+  & [data-cl-picker] {display:block;padding:0}
+  & [data-cl-picker] select {text-overflow:ellipsis;margin:0}
+  & p {margin-top:12px;line-height:1.5}
+  & [role=alert] {color:var(--text-color-kumo-danger,#b33)}
+  & :is(a,p button) {text-decoration:underline;cursor:pointer}
+  @media (max-width:390px) {
+    & form {padding:16px}
+    & fieldset :is(input,select) {font-size:16px}
+  }
+}
 @media(max-width:920px) {
-  [data-cl-tree] {
+  [data-cl-tree=""] {
     & :is(th,td):nth-child(2) {display:none}
     & :is(th,td):nth-last-child(-n+2) {width:3.75rem}
     & :is(th,td) {padding:.65rem .25rem}

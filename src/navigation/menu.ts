@@ -99,7 +99,8 @@ export function headerLinks(s:SitePage, slot:'header'|'footer'='header') {
     let hasMega = false
     function links(rows:MenuItem[],root=false):Link[] {
       return rows.flatMap((item):Link[]=>{
-        // Locations remain on the home page; keep any editor-added submenus.
+        // The seed's #area was intentionally hidden. New explicit links use
+        // /#area so visitors can reach the location from any page or locale.
         if(root && item.url==='#area' && !item.children.length)return []
         const href = resolve(item.url), label = item.label.trim()
         if (!label || !href) return []

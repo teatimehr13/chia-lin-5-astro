@@ -22,9 +22,8 @@ export const siteSections = {
     ['privacy', '隱私權政策', [...pair('privacy_title'), ...pair('privacy_body')]]
   ],
   news: [
-    ['basic', '標題與分類', [...pair('title'), 'article_date', 'english_enabled', 'topic_key', 'cover_image', 'topics']],
-    ['zh', '中文內容', ['summary_zh', 'body_zh']],
-    ['en', '英文內容', ['summary_en', 'body_en']],
-    ['links', '原站網址', [...pair('original_id'), ...pair('original_slug')]]
+    ['basic', '基本資料', [...pair('title'), 'article_date', 'topic_key', 'cover_image']],
+    ['article', '文章內容', [...pair('summary'), ...pair('body')]],
+    [null, '', ['english_enabled','topics',...pair('original_id'), ...pair('original_slug')]]
   ]
 }

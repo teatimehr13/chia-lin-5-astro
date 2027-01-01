@@ -5,10 +5,10 @@ import {startFour} from './four-lab.mjs'
 import {adminPage, localBrowser} from './browser.mjs'
 import {compareRank} from '../src/sorting/rank.ts'
 
-const folder = 'evidence/4b/topics/'
 const report = { start:new Date(), checks:[], captures:[], writes:[], diagnostics:[], passed:false }
-const {origin,project,api,server} = await startFour('topics',4612)
-assert.equal(origin,'http://localhost:4612')
+const {origin,project,api,server} = await startFour('ui',4712)
+assert.equal(origin,'http://localhost:4712')
+const folder = '.local/A12-categories/'+project.id+'/topics/'
 report.lab = project.id
 const articles = '/content/news', categories = '/content/news_categories'
 const list = async path => (await api(path + '?limit=100')).items
@@ -107,21 +107,24 @@ try {
   await seo(shipping)
   check('Chinese-only source category',await target.count()===1 && await rows.count()===3)
   await capture(guest,'shipping')
-  const incoming = context.waitForEvent('page')
-  await page.locator('[data-cl-topics] a').click()
+  assert.equal(await page.locator('[data-cl-topics] a').count(),0)
   const adminArticle=page
-  page=await incoming
+  page=await context.newPage()
   monitor(page)
-  await page.locator('#chia-order').waitFor()
-  await page.getByText('出貨公告',{exact:true}).first().waitFor()
-  check('management link and shared sorting',new URL(page.url()).pathname.endsWith(categories) &&
-    (await page.locator('#chia-order').getAttribute('href')).endsWith('collection=news_categories'))
+  await page.goto('/_emdash/admin'+categories)
+  const table=page.locator('[data-cl-tree=topics]')
+  const dialog=page.locator('[data-cl-category-dialog]')
+  const action=name=>dialog.getByRole('button',{name,exact:true})
+  await table.getByRole('link',{name:'出貨公告'}).waitFor()
+  assert.deepEqual(await table.locator('th').allTextContents(),['名稱','操作'])
+  check('flat category management without ordering or assignment',await page.locator('#chia-order').count()===0 &&
+    await table.locator('tbody tr').count()===terms.length)
   await capture(page,'list')
-  await page.locator('a[href*="news_categories/new"]').first().click()
+  await page.getByRole('button',{name:/新增消息分類/}).click()
   await field('title_zh').fill('活動消息')
   await field('title_en').fill('Events')
-  await field('rank').fill('0')
-  await page.getByLabel('代稱',{exact:true}).fill('events')
+  assert.equal(await dialog.locator('input').count(),2)
+  assert.equal(await dialog.locator('select').count(),0)
   await capture(page,'add')
   const create = response('POST',categories)
   await page.getByRole('button',{name:'儲存草稿',exact:true}).click()
@@ -130,9 +133,9 @@ try {
   const term=(await created.json()).data.item
   const termPath=categories+'/'+term.id
   const termZh=zh+'category/'+encodeURIComponent(term.slug)+'/',termEn=en+'category/'+encodeURIComponent(term.slug)+'/'
-  await page.waitForURL(url=>url.pathname.endsWith(termPath))
+  await action('發佈').waitFor()
   await live(zh)
-  check('create as draft, hidden in public filters',term.slug==='events' && term.status==='draft' &&
+  check('create as draft, hidden in public filters',!!term.slug && term.status==='draft' &&
     await guest.locator('.nr-filters a[href="'+termZh+'"]').count()===0)
   const save = async path => {
     const result=response('PUT',path)
@@ -142,9 +145,14 @@ try {
     return (await api(path)).item
   }
   const publish = async path => {
-    await page.getByRole('button',{name:/^(立即發佈|發佈變更|Publish changes|Publish now)$/}).first().click()
     const result=response('POST',path+'/publish')
-    await page.locator('[data-confirm-action]').click()
+    if(path===termPath){
+      await action('發佈').click()
+      await dialog.waitFor({state:'hidden'})
+    }else{
+      await page.getByRole('button',{name:/^(立即發佈|發佈變更|Publish changes|Publish now)$/}).first().click()
+      await page.locator('[data-confirm-action]').click()
+    }
     const r=await result
     assert.ok(r.ok(),(await r.text()).slice(0,240))
     const after=(await api(path)).item
@@ -153,10 +161,10 @@ try {
     return after
   }
   const trash = async (why,expected) => {
-    await open(termPath)
-    await page.locator('[data-testid="content-trash-actions"] button').first().click()
+    await table.getByRole('button',{name:'活動快訊操作'}).click()
+    await page.locator('[data-cl-topic-actions]').getByRole('button',{name:'刪除'}).click()
     const result=response('DELETE',termPath)
-    await page.locator('[data-confirm-action]').click()
+    await action('移至回收桶').click()
     const r=await result
     assert.equal(r.status(),expected)
     let code
@@ -164,27 +172,29 @@ try {
       code=(await r.json()).error.code
       assert.equal(code,'TOPIC_IN_USE')
       assert.equal((await api(termPath)).item.status,'published')
-      if (why==='draft') {
-        await page.getByText(/文章、草稿或回收桶/).first().waitFor()
-        await capture(page,'protected')
-      }
+      await dialog.getByText(/引用/).waitFor()
+      if (why==='draft') await capture(page,'protected')
+      await page.keyboard.press('Escape')
+      await dialog.waitFor({state:'hidden'})
     } else {
-      // The native editor navigates after successful trash. Verify persisted state.
-      await page.waitForURL(url=>url.pathname.endsWith(categories))
+      await table.getByRole('link',{name:'活動快訊'}).waitFor({state:'hidden'})
       assert.ok(!(await list(categories)).some(t=>t.id===term.id))
     }
     check('trash '+why,true,{status:r.status(),code})
   }
+  page.on('dialog',prompt=>prompt.accept())
   await publish(termPath)
   await live(termZh)
   await seo(termZh,termEn)
   const filters=guest.locator('.nr-filters a')
-  check('category publish and zero before ten',await filters.nth(1).innerText()==='活動消息' &&
+  check('category publish and existing order preserved',await filters.count()===terms.length+2 &&
     await guest.locator('.nr-filters a[aria-current]').innerText()==='活動消息')
-  await open(termPath)
+  await table.getByRole('link',{name:'活動消息'}).click()
   await field('title_zh').fill('活動快訊')
   await field('title_en').fill('Event updates')
-  const revision = await save(termPath)
+  await action('儲存草稿').click()
+  await action('發佈').waitFor()
+  const revision = (await api(termPath)).item
   await live(termZh)
   check('category draft isolated',revision.liveData?.title_zh==='活動消息'&&revision.data.title_zh==='活動快訊'&&
     await guest.locator('.nr-filters a[aria-current]').innerText()==='活動消息' && !(await guest.title()).includes('活動快訊'))
@@ -193,7 +203,7 @@ try {
   await page.bringToFront()
   await open(articles+'/new')
   check('new article defaults to unclassified, picker reads published name',await selected()==='-' &&
-    await picker().locator('option[value="events"]').innerText()==='活動消息' && await page.locator('[data-cl-topics]').getAttribute('data-raw')==='' && await field('topic_key').evaluate(n=>n.tagName==='SELECT'))
+    await picker().locator('option[value="'+term.slug+'"]').innerText()==='活動消息' && await page.locator('[data-cl-topics]').getAttribute('data-raw')==='' && await field('topic_key').evaluate(n=>n.tagName==='SELECT'))
   page=adminCategory
   await page.bringToFront()
   await publish(termPath)
@@ -203,12 +213,12 @@ try {
   page=adminArticle
   await page.bringToFront()
   await open(path)
-  assert.equal(await picker().locator('option[value="events"]').innerText(),'活動快訊')
-  await picker().selectOption('events')
+  assert.equal(await picker().locator('option[value="'+term.slug+'"]').innerText(),'活動快訊')
+  await picker().selectOption(term.slug)
   let saved=await save(path)
   assert.deepEqual(saved.data.topics,original.item.data.topics)
   await live(shipping)
-  check('article draft saved while shipping still live',saved.data.topic_key==='events'&&
+  check('article draft saved while shipping still live',saved.data.topic_key===term.slug&&
     !!saved.draftRevisionId&&saved.liveRevisionId===original.item.liveRevisionId&&await target.count()===1)
   await capture(page,'assigned-draft')
   await live(termZh)
@@ -217,10 +227,10 @@ try {
   await trash('draft',409)
   page=adminArticle
   await open(path)
-  assert.equal(await selected(),'events')
+  assert.equal(await selected(),term.slug)
   saved=await publish(path)
   await live(termZh)
-  check('article publish replaces single public category',saved.data.topic_key==='events'&&await target.count()===1&&
+  check('article publish replaces single public category',saved.data.topic_key===term.slug&&await target.count()===1&&
     await target.locator('.nr-tag').innerText()==='活動快訊')
   await capture(guest,'assigned')
   await live(shipping)
@@ -229,7 +239,7 @@ try {
   await picker().selectOption('-')
   saved=await save(path)
   await live(termZh)
-  check('explicit removal saved as a draft only',saved.data.topic_key==='-'&&saved.liveData?.topic_key==='events'&&await target.count()===1)
+  check('explicit removal saved as a draft only',saved.data.topic_key==='-'&&saved.liveData?.topic_key===term.slug&&await target.count()===1)
   page=adminCategory
   await trash('live',409)
   page=adminArticle
@@ -249,9 +259,9 @@ try {
   await trash('unused',200)
   await live(termZh,404)
   await open(articles+'/new')
-  assert.ok(!(await values()).includes('events'))
+  assert.ok(!(await values()).includes(term.slug))
   const bogus=await api(path)
-  await assert.rejects(api(path,'PUT',{_rev:bogus._rev,data:{topic_key:'events'}}),/409 .*TOPIC_UNAVAILABLE/)
+  await assert.rejects(api(path,'PUT',{_rev:bogus._rev,data:{topic_key:term.slug}}),/409 .*TOPIC_UNAVAILABLE/)
   assert.equal((await api(path))._rev,bogus._rev)
   check('deleted choice rejected and absent from menu',true)
   async function pagination() {

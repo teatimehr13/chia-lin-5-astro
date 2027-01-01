@@ -1,3 +1,5 @@
+import {withEditorEnglish} from '../locale/status.mjs'
+
 // The 1.8 editor fetches a fresh token after CONFLICT without replacing dirty
 // fields. A reload is the only way out of that state. A business error such as
 // TOPIC_UNAVAILABLE can be corrected in place without changing the token.
@@ -175,6 +177,10 @@ export function guardConflicts(form, id, collection = 'products', onSnapshot, on
     if (collection === 'products' && method === 'PUT' && Object.hasOwn(body.data ?? {}, 'categories')) {
       delete body.data.categories
       init.body = JSON.stringify(body)
+    }
+    if (method==='PUT' && body.data && (collection==='products'||collection==='news')) {
+      body.data=withEditorEnglish(collection,body.data,snapshot.item.data,snapshot.item.liveData)
+      init.body=JSON.stringify(body)
     }
     const reviewed = snapshot
     const response = await original.call(window, input, init).catch(error => {

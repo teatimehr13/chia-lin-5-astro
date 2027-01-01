@@ -155,7 +155,7 @@ async function createSource() {
     sanitized[file]=digest(data)
   }
   const expected=digest(JSON.stringify(snapshot))
-  assert.equal(expected,'a64cc041bd8b563ed0f9178b1833d7c07f0c8cf197224b72d761a726661257db','Re-audit changed Phase 5 inputs')
+  assert.equal(expected,'56a437f6612e645e3ce8e667f95219e4f9c6ce3353cd460e35eb41167326a195','Re-audit changed Phase 5 inputs')
   put(join(base,'ops/cloud-inputs.json'),json({...inputs,seedSHA256:sanitized['cms/seed.json']}))
   for(const f of ['ops/cloud-example.json','cms/start.sql','src/images/access.sql','src/inquiry/schema.sql','scripts/p5-init.mjs','scripts/p5-cloud-check.mjs','scripts/p5-cloud.mjs']){
     let content=readInput(f)

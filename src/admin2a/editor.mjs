@@ -5,6 +5,7 @@ import {createElement as h, useEffect} from 'react'
 import {Picker} from './picker.mjs'
 import {Topic} from '../topics/admin.mjs'
 import { mountTranslations, revealField } from '../locale/admin.mjs'
+import { withEditorEnglish } from '../locale/status.mjs'
 import { mountSections } from './sections.mjs'
 import { guardConflicts } from './conflicts.mjs'
 import { mountProductFilters } from './product-filters.mjs'
@@ -18,6 +19,7 @@ import {mountList,settingsShortcut} from './lists.mjs'
 const disposeMedicine = medicinePicker()
 const settingsNav = settingsShortcut()
 const homeNav = settingsShortcut('homepages','home')
+const contactNav = settingsShortcut('site_pages','pages')
 
 // Display auto-filled import values as empty overrides. Keep the exact
 // stored copies on unrelated saves, and stop copying if their source changes.
@@ -44,17 +46,34 @@ function productComparison(item,data) {
   }
   return fields
 }
-function productFormValues() {
+function editorFormValues() {
   const original = window.fetch
   let previous
   async function read(input, init) {
     const url = new URL(input?.url ?? input, location.href)
     const method = init?.method ?? input?.method ?? 'GET'
-    const creating = method === 'POST' && /^\/_emdash\/api\/content\/products\/?$/.test(url.pathname)
-    if (url.origin !== location.origin || !/^\/_emdash\/admin\/content\/products\/[\w-]+\/?$/.test(location.pathname) ||
-        (!creating && (!/^\/_emdash\/api\/content\/products\/[\w-]+\/?$/.test(url.pathname) || !['GET','PUT'].includes(method))))
-      return original(input, init)
+    if (url.origin !== location.origin) return original(input, init)
     const owner = active
+    // New records do not have a conflict guard until the first POST succeeds.
+    if (method==='POST' && owner?.id==='new' && url.pathname.replace(/\/$/,'')==='/_emdash/api/content/'+owner.collection) {
+      if (typeof init?.body==='string' && ['products','news'].includes(owner.collection)) {
+        const body=JSON.parse(init.body)
+        body.data=withEditorEnglish(owner.collection,body.data)
+        init={...init,body:JSON.stringify(body)}
+      }
+      const result=await original(input,init)
+      if (result.status===400 || result.status===422) {
+        const payload=await result.clone().json().catch(()=>null)
+        if (owner===active) {
+          owner.translations?.validation(payload?.error)
+          if (owner.collection==='products') revealGalleryError(owner.form,payload?.error)
+        }
+      }
+      return result
+    }
+    if (!/^\/_emdash\/admin\/content\/products\/[\w-]+\/?$/.test(location.pathname) ||
+        !/^\/_emdash\/api\/content\/products\/[\w-]+\/?$/.test(url.pathname) || !['GET','PUT'].includes(method))
+      return original(input, init)
     if (method === 'PUT' && previous && typeof init?.body === 'string') {
       const body = JSON.parse(init.body)
       if (body._rev && body._rev === previous.rev && body.data) {
@@ -68,16 +87,7 @@ function productFormValues() {
       }
     }
     const response = await original(input, init)
-    if (!response.ok) {
-      if (response.status===400 && (creating || method==='PUT')) {
-        const result = await response.clone().json().catch(()=>null)
-        const id=creating ? 'new' : url.pathname.split('/').filter(Boolean).at(-1)
-        if (owner && owner===active && owner.collection==='products' && id===owner.id)
-          revealGalleryError(owner.form,result?.error)
-      }
-      return response
-    }
-    if (creating) return response
+    if (!response.ok) return response
     const result = await response.clone().json().catch(() => null)
     const item = result?.data?.item
     if (!item?.data) return response
@@ -99,7 +109,7 @@ function productFormValues() {
   window.fetch = read
   return () => { if (window.fetch === read) window.fetch = original }
 }
-const disposeFormValues = productFormValues()
+const disposeFormValues = editorFormValues()
 
 // The existing JSON field is a catalogue projection, never a second input.
 const CategoryProjection = () => h('span', {hidden:true,'data-cl-medicine-projection':''})
@@ -218,6 +228,7 @@ function syncEditor() {
     active = null
   }
   if (form && collection==='homepages' && id==='new') return homeNav.legacy(form)
+  if (form && collection==='site_pages' && id==='new') return contactNav.legacy(form)
   if (form && collection==='site_settings' && id==='new') return settingsNav.legacy(form)
   if (form) syncPublicationDate()
   else document.querySelectorAll('[data-cl-date-toggle]').forEach(button => button.remove())
@@ -233,15 +244,14 @@ function syncEditor() {
       }
       translations?.compare(item)
     },(error,data)=>{
-      if (!['homepages','site_pages'].includes(collection)) return
-      let key=error?.details?.issues?.[0]?.path
-      if (error?.code==='HOME_SLIDES') {
+      if (error?.code==='HOME_SLIDES' && collection==='homepages') {
         const index=data?.slides?.findIndex(slide=>!slide?.desktop?.id)
-        key=index>=0?'slides.'+index+'.desktop':'slides'
+        const key=index>=0?'slides.'+index+'.desktop':'slides'
+        requestAnimationFrame(()=>{if (active?.form===form) revealField(form,key)})
+      } else {
+        translations?.validation(error)
+        if (collection==='products') revealGalleryError(form,error)
       }
-      if (typeof key==='string') requestAnimationFrame(()=>{
-        if (active?.form===form) revealField(form,key)
-      })
     })
     const disposeComment = followComment(canvas)
     active = { translations,
@@ -286,5 +296,6 @@ if (import.meta.hot) import.meta.hot.dispose(() => {
   disposeFormValues()
   settingsNav.dispose()
   homeNav.dispose()
+  contactNav.dispose()
   disposeMedicine()
 })

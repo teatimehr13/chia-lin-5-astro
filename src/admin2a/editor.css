@@ -123,13 +123,16 @@ body:has([data-cl-conflict]) #cl-product-fields { padding-bottom: 11rem; }
 [data-cl-products] > .emdash-byline-filter-trigger,
 [data-cl-products] > div:has(.emdash-date-field-filter-trigger),
 [data-cl-products] > div:has(.emdash-date-field-filter-trigger) + button { display:none!important; }
-[data-cl-products] > [data-cl-category], :is([data-cl-products],[data-cl-list]) > #chia-order {
+:is([data-cl-products],[data-cl-list="news"]) > [data-cl-category], :is([data-cl-products],[data-cl-list]) > #chia-order {
   height:1.625rem; font-family:inherit; line-height:1.25; font-size:.75rem; font-weight:400;
   padding:0 .65rem; border-radius:.375rem; cursor:pointer;
   background:var(--color-kumo-control); color:var(--text-color-kumo-default);
   border:1px solid var(--color-kumo-line); box-shadow:0 1px 2px rgb(0 0 0 / 5%);
 }
 [data-cl-products] > [data-cl-category] { width:10rem; max-width:100%; text-overflow:ellipsis; }
+[data-cl-list="news"] > [data-cl-category] {max-width:min(100%,11rem);order:1;text-overflow:ellipsis}
+table[data-cl-protected="news"]:has([data-testid="content-updated"]) :is(th:nth-last-child(2),td[data-testid="content-updated"]) {display:none}
+main:has([data-cl-list="site_pages"]) a[href*="/site_pages/new"] {display:none}
 :is([data-cl-products],[data-cl-list]) > #chia-order { margin-inline-start:auto; order:1; }
 @media(max-width:640px){
   [data-cl-products] > [data-cl-category] { width:0; min-width:5rem; flex:1; }

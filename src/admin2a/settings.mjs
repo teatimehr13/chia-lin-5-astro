@@ -57,7 +57,7 @@ export function FooterMenu({id,value,onChange}) {
     h('select',{id,value:value||'off',onChange:e=>onChange(e.target.value)},
       ...[['dedicated','獨立頁尾選單'],['header','沿用主選單'],['off','不顯示選單']].map(([value,text])=>h('option',{key:value,value},text))),
     h('a',{href:'/_emdash/admin/menus',target:'_blank',rel:'noopener noreferrer'},'管理選單'),
-    value==='dedicated' && h('p',null,'請在「選單」建立 footer-zh 與 footer-en。'))
+    value==='dedicated' && h('p',null,'請在「選單」建立頁尾選單，並填寫中英文名稱。'))
 }
 export function Social({value,onChange}) {
   const rows=value || []
@@ -109,7 +109,7 @@ function preview(data,footer) {
         const items=(await res.json()).data.items
         nav.textContent=[...new Set([...items.sort((a,b)=>a.sortOrder-b.sortOrder)
           .filter(previewItem).map(item=>item.label),privacy])].join('　')
-      } catch { nav.textContent=name+' 尚未建立或無法讀取　'+privacy }
+      } catch { nav.textContent=(data.footer_menu==='header'?'主選單':'頁尾選單')+'尚未建立或無法讀取　'+privacy }
     }
   }
   show('zh')

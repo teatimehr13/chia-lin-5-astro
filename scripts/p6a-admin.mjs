@@ -69,7 +69,7 @@ async function more({browser,api,mf,dir,manifest,cookies,origin,report,db}){
   const tab=key=>p.locator('[data-cl-section="'+key+'"]').click()
   const rows=p.locator('tbody tr')
   const editor=async()=>{
-    await p.locator('[data-cl-translation][data-compared=true]').waitFor()
+    await p.locator('[data-cl-translation][data-compared=true]').waitFor({state:'attached'})
     await p.locator('[data-cl-section=basic]').waitFor({state:'attached'})
   }
   const open=async(collection,slug)=>{
@@ -154,7 +154,8 @@ async function more({browser,api,mf,dir,manifest,cookies,origin,report,db}){
       await tab(key)
       keys.push(...await p.locator('[data-editorial-field]:visible').evaluateAll(nodes=>nodes.map(n=>n.dataset.editorialField)))
     }
-    assert.equal(new Set(keys).size,21)
+    assert.equal(new Set(keys).size,20)
+    assert(!keys.includes('english_enabled'))
     assert.equal(await p.locator('[data-cl-section]').count(),5)
     await tab('basic')
     assert.equal(await p.locator('[data-editorial-field]').count(),29)
@@ -291,6 +292,14 @@ async function more({browser,api,mf,dir,manifest,cookies,origin,report,db}){
           await probe.locator('a[href*="/admin/content/'+kind+'"]').first().click()
           await probe.waitForURL(u=>u.pathname===list+kind)
           await probe.locator('tbody tr').first().waitFor()
+          if(kind==='news_categories'){
+            await probe.locator('[data-cl-tree=topics] tbody button').first().click()
+            await probe.locator('[data-cl-topic-actions]:popover-open').waitFor()
+            assert.equal(await probe.locator('#chia-order').count(),0)
+            await probe.keyboard.press('Escape')
+            check('packaged flat news categories without manual ordering')
+            continue
+          }
           await probe.locator('#chia-order').waitFor()
           if(kind!=='products')await measure(kind,1440,960)
           else assert.equal(await probe.locator('button#chia-order').count(),1)

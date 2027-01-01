@@ -12,14 +12,16 @@ let browser,page
 const capture=async name=>page.screenshot({path:prefix+'-'+name+'.png',animations:'disabled'})
 const select=k=>page.locator('[data-cl-section="'+k+'"]').click()
 const status=async k=>{
-  await page.locator('[data-cl-locale][data-state="'+k+'"]').first().waitFor({timeout:4500})
+  const state=page.locator('[data-cl-locale][data-state="'+k+'"]').first()
+  await state.waitFor({state:'attached',timeout:4500})
+  if(k==='翻譯已完成') assert(await state.isHidden())
   ;(out.states ??= []).push(k)
 }
 const picker=k=>page.locator('[data-cl-picker="'+k+'"]')
 const open=async url=>{
   await page.goto('/_emdash/admin'+url+'?locale=zh-TW')
   await page.locator('[data-cl-section=basic]').waitFor({state:"attached"})
-  if (!url.endsWith('/new')) await page.locator('[data-cl-translation][data-compared=true]').waitFor()
+  if (!url.endsWith('/new')) await page.locator('[data-cl-translation][data-compared=true]').waitFor({state:'attached'})
 }
 const put=async url=>{
   const request=page.waitForResponse(r=>r.request().method()==='PUT'&&new URL(r.url()).pathname==='/_emdash/api'+url)
@@ -65,9 +67,7 @@ try {
   await page.locator('[data-cl-field=title_en]:visible').first().click()
   check('English warning jumps to field',await page.locator('#field-title_en').evaluate(el=>document.activeElement===el))
   await page.locator('#field-title_en').fill(product.data.title_en)
-  await page.locator('#field-english_enabled').click()
-  await status('未啟用英文')
-  await page.locator('#field-english_enabled').click()
+  assert(await page.locator('#field-english_enabled').isHidden())
   await status('翻譯已完成')
   await select('zh')
   await page.locator('#field-title_zh').fill(product.data.title_zh+'-UI')
@@ -200,7 +200,8 @@ try {
   await select('packaging')
   assert.deepEqual(await visibleFields(),['specification_zh','specification_en'])
   check('new product uses native bilingual specifications',await zhSpec.isVisible() && await enSpec.isVisible())
-  await status('未啟用英文')
+  await status('尚未翻譯')
+  assert(await page.locator('[data-cl-translation]').isHidden())
   check('new form fallback',await page.locator('[data-cl-translation][data-source=form]').count()===1)
   const article=await get('news/article-2516'), articleUrl='/content/news/'+article.id
   await page.route('**/_emdash/api/content/news_categories?*',r=>r.fulfill({status:503,json:{success:false}}),{times:1})

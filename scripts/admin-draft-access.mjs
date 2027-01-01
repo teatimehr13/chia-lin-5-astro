@@ -54,7 +54,7 @@ try {
       const publish = L('[data-emdash-editor-bar] button').filter({ hasText: '發佈變更' }).first()
       async function open() {
         await page.goto(url)
-        await L('[data-cl-translation][data-compared=true]').first().waitFor()
+        await L('[data-cl-translation][data-compared=true]').first().waitFor({state:'attached'})
         await L('form [data-cl-live][href]').first().waitFor({ state: 'attached' })
         if (!admin) {
           await L('[data-cl-read-only]').getByText(/僅供檢視/).waitFor()

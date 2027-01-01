@@ -6,11 +6,13 @@ import { links } from './nav4b-links.mjs'
 import { mkdirSync,writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 
-const folder='evidence/4b/nav/'
+const pairedOnly=process.argv.includes('--paired')
+const folder=pairedOnly?'.local/A12-menus/':'evidence/4b/nav/'
 mkdirSync(folder,{recursive:true})
 const result={start:new Date(),done:false,checks:[],captures:[],errors:[],writes:[]}
-const {origin,project,server,api:request}=await startFour('nav',4615)
-assert.equal(origin,'http://localhost:4615')
+const port=pairedOnly?4714:4615
+const {origin,project,server,api:request}=await startFour('nav',port)
+assert.equal(origin,'http://localhost:'+port)
 result.run=project.id
 async function limit(promise,where) {
   let timeout
@@ -67,11 +69,12 @@ const saved=async(method,suffix,action)=>{
 async function custom(label,url,parent) {
   if(parent){
     await row(parent).locator('[aria-haspopup="menu"]').click()
-    await admin.getByRole('menuitem',{name:/Add item inside|新增.*內/}).click()
-  } else await button(admin,'Add items').click()
+    await admin.getByRole('menuitem',{name:/Add item inside|新增.*內|新增子項目/}).click()
+  } else await button(admin,'新增項目').click()
   await dialog().getByRole('combobox').first().click()
-  await admin.getByRole('option',{name:'Custom link'}).click()
+  await admin.getByRole('option',{name:'自訂連結'}).click()
   await dialog().getByRole('textbox').first().fill(label)
+  await dialog().locator('input[name=labelEn]').fill('EN-'+label)
   await dialog().locator('input[name=url]').fill(url)
   const item=await saved('POST','/header-zh/items',()=>dialog().getByRole('button',{name:/^(Add|新增).*1/}).click())
   await row(label).waitFor()
@@ -80,6 +83,7 @@ async function custom(label,url,parent) {
 async function edit(item,label,url,newTab) {
   await button(admin,item.label).click()
   await dialog().getByRole('textbox').first().fill(label)
+  await dialog().locator('input[name=labelEn]').fill('EN-'+label)
   await dialog().locator('input[name=url]').fill(url)
   if(newTab)await dialog().getByRole('switch').click()
   await capture(admin,'03-edit')
@@ -100,10 +104,21 @@ async function drag(label,index) {
 }
 async function exerciseMenus() {
   await admin.goto(menus)
-  await button(admin,/^(建立選單|Create Menu)$/).first().click()
-  await dialog().getByRole('textbox').first().fill('Navigation trial')
-  await dialog().getByRole('textbox').last().fill('nav-trial')
+  await button(admin,'建立頁尾選單').first().click()
   await saved('POST','/menus',()=>dialog().locator('button[type=submit]').click())
+  await button(admin,'新增項目').first().waitFor()
+  check('create both footer menus', (await api('/menus')).filter(m=>m.name.startsWith('footer-')).length===2)
+  await button(admin,'新增項目').first().click()
+  await dialog().getByRole('combobox').first().click()
+  check('seven sources', (await admin.getByRole('option').allTextContents()).join('|')==='網站頁面|首頁區塊|藥品分類|商品|消息分類|最新消息|自訂連結')
+  await admin.getByRole('option',{name:'首頁區塊'}).click()
+  await dialog().getByText('服務據點',{exact:true}).first().click()
+  await capture(admin,'10-sections')
+  await saved('POST','/footer-zh/items',()=>dialog().getByRole('button',{name:/^(Add|新增).*1/}).click())
+  await row('服務據點').waitFor()
+  check('add explicit location link', (await api('/menus/footer-en')).items[0]?.customUrl==='/#area')
+  await api('/menus','POST',{name:'nav-trial',label:'Navigation trial',locale:'zh-TW'})
+  await admin.goto(menus+'/nav-trial')
   await button(admin,/重新命名選單|Rename menu/).click()
   await dialog().getByRole('textbox').fill('測試選單')
   await saved('PUT','/menus/nav-trial',()=>dialog().locator('button[type=submit]').click())
@@ -113,6 +128,74 @@ async function exerciseMenus() {
   await admin.getByRole('menuitem',{name:/刪除|Delete/}).click()
   await saved('DELETE','/menus/nav-trial',()=>button(admin,/^(刪除|Delete)$/).click())
   check('native menu create, rename and delete',!(await api('/menus')).some(m=>m.name==='nav-trial'))
+}
+async function exerciseSources() {
+  const path=origin+'/_emdash/api/menus/header-zh'
+  const headers={origin,'X-EmDash-Request':'1','X-Chia-Menu':'read'}
+  const send=(tab,method,suffix,version,data)=>tab.context().request.fetch(path+suffix,
+    {method,headers:{...headers,'X-Chia-Menu':version},data,maxRedirects:0})
+  const request=async()=>await send(admin,'GET','','read')
+  const initial=await request(),snapshot=(await initial.json()).data.items
+  const version=initial.headers()['x-chia-menu']
+  assert.ok(version)
+  const added={type:'custom',label:'測試',labelEn:'Test',customUrl:'/'}
+  const refused=await send(guest,'POST','/items',version,added)
+  check('anonymous paired writes are denied',[401,403].includes(refused.status()))
+  await admin.setViewportSize({width:390,height:844})
+  // An existing English bookmark must reach the same bilingual editor.
+  await admin.goto(menus+'/header-en')
+  await button(admin,'新增項目').first().click()
+  const picker=admin.getByRole('dialog',{name:'新增項目'})
+  await picker.getByRole('textbox',{name:'搜尋'}).fill('Privacy')
+  await picker.getByRole('checkbox',{name:'首頁',exact:true}).waitFor({state:'hidden'})
+  await picker.getByRole('checkbox',{name:'隱私權政策'}).click()
+  await capture(admin,'12-pages-mobile')
+  const source=async name=>{
+    await picker.getByRole('combobox').first().click()
+    await admin.getByRole('option',{name,exact:true}).click()
+    await picker.getByRole('checkbox').first().waitFor()
+  }
+  await source('首頁區塊')
+  await picker.getByRole('checkbox',{name:'服務據點'}).click()
+  for(const name of ['藥品分類','商品','消息分類','最新消息']){
+    await source(name)
+    await picker.getByRole('checkbox').first().click()
+  }
+  await capture(admin,'13-batch-mobile')
+  await button(picker,'新增 6 項').click()
+  await picker.waitFor({state:'hidden'})
+  await row('隱私權政策').waitFor()
+  await capture(admin,'14-menu-mobile')
+  const stale=await send(admin,'POST','/items',version,added)
+  check('outdated paired writes are denied',stale.status()===409)
+  const entries=(await request())
+  const created=(await entries.json()).data.items.filter(i=>!snapshot.some(s=>s.id===i.id))
+  check('batch add to both menus',created.length===6&&created.every(i=>i.labelEn)&&
+    (await read('en')).length===snapshot.length+6)
+  const zh=await html('/'),en=await html('/en/')
+  check('added location, privacy and topic use public per-language routes',
+    zh.includes('href="/#area"')&&en.includes('href="/en/#area"')&&
+    zh.includes('/privacy-policy/')&&en.includes('/en/privacy/')&&
+    zh.includes('/news/category/')&&en.includes('/en/latest-news/category/'))
+  for(const url of ['/','/en/']){
+    await guest.goto(url)
+    await guest.locator('#hamburger').click()
+    await guest.locator('#mobile a[href="'+url+'#area"]').click()
+    // The approved site handles same-page anchor clicks with moveTo().
+    await guest.waitForFunction(()=>{
+      const top=document.querySelector('#area')?.getBoundingClientRect().top
+      return scrollY>0&&top>=0&&top<innerHeight/2&&document.querySelector('#mobile').hidden
+    })
+    await capture(guest,url==='/'?'15-location-zh':'16-location-en')
+  }
+  let next=entries.headers()['x-chia-menu']
+  for(const row of created){
+    const r=await send(admin,'DELETE','/items/'+row.id,next)
+    assert.equal(r.status(),200)
+    next=r.headers()['x-chia-menu']
+  }
+  check('only the explicitly added location was public',!(await html('/')).includes('href="/#area"')&&
+    !(await html('/en/')).includes('href="/en/#area"')&&next===version)
 }
 try {
   const before=await html('/')
@@ -174,7 +257,9 @@ try {
   await guest.locator('#mobile a[href="/en/latest-news/"]').click()
   await guest.waitForURL('**/en/latest-news/')
   await guest.locator('#hamburger').click()
-  check('English independent of Chinese edits',await guest.locator('#mobile a[href="/en/contact-us/"]').isVisible()&&await guest.locator('#mobile ul').count()===0)
+  check('English shares order and hierarchy with own labels and URLs',await guest.locator('#mobile a[href="/en/contact-us/"]').isVisible()&&
+    await guest.locator('#mobile ul ul a').getAttribute('href')==='/en/latest-news/'&&
+    (await read('en'))[0].label==='EN-資訊服務'&&await guest.locator('#mobile a[target=_blank]').textContent()==='EN-參考網站')
   await capture(guest,'09-english')
   await row(top.label).locator('[aria-haspopup="menu"]').click()
   await admin.getByRole('menuitem',{name:/刪除|Delete/}).click()
@@ -182,7 +267,8 @@ try {
   await row(top.label).waitFor({state:'detached'})
   check('delete descendants and recover original header',await html('/')===before)
   await exerciseMenus()
-  await links({api,origin,guest,check,capture,html})
+  await exerciseSources()
+  if(!pairedOnly)await links({api,origin,guest,check,capture,html})
   check('no console, HTTP or page errors',!result.errors.length,{errors:result.errors})
   result.done=true
 }catch(e) {

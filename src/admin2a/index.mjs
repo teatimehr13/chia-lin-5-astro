@@ -1,3 +1,6 @@
+import {menuAdmin} from '../navigation/admin-build.mjs'
+import {newsAdmin} from '../topics/news-admin.mjs'
+
 // Configuration-time descriptor. Browser code is loaded only by the admin.
 export const identity = { id: 'chia-lin-product-editor', version: '0.1.0' }
 
@@ -15,6 +18,9 @@ export function productEditor() {
 // Keep its selection, keyboard handling and versioned saver intact. Scope the
 // adjustment to the medicine taxonomy and leave other pickers at 100.
 export function medicineOptions() {
+  return [medicinePicker(),menuAdmin(),newsAdmin()]
+}
+function medicinePicker() {
   return {
     name:'chia-medicine-options',
     enforce:'pre',

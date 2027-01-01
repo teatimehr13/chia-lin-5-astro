@@ -37,6 +37,15 @@ try {
   for(const name of ['products','product_categories','news_categories']){
     await view(390)
     await page.goto(admin+name)
+    if(name==='news_categories'){
+      await page.locator('[data-cl-tree=topics] tbody button').first().click()
+      const menu=page.locator('[data-cl-topic-actions]:popover-open')
+      assert.deepEqual(await menu.locator('button').allTextContents(),['編輯','刪除'])
+      assert.equal(await page.locator('#chia-order').count(),0)
+      await shot('news-category-actions')
+      await page.keyboard.press('Escape')
+      continue
+    }
     await page.locator('#chia-order').click()
     await page.locator('.rank-number').nth(1).click()
     const panel=page.locator('.rank-panel:popover-open')
@@ -74,7 +83,7 @@ try {
   const edit=async(name,slug)=>{
     const {item}=await api('/content/'+name+'/'+slug)
     await page.goto(admin+name+'/'+item.id+'?locale=zh-TW')
-    await page.locator('[data-cl-translation][data-compared=true]').waitFor()
+    await page.locator('[data-cl-translation][data-compared=true]').waitFor({state:'attached'})
     return item
   }
   const gallery=page.locator('[data-editorial-field=gallery]')
@@ -116,18 +125,23 @@ try {
   const home=await edit('homepages','home')
   await tab('regions')
   const handles=key=>page.locator('[data-editorial-field="'+key+'"] svg.cursor-grab')
+  // B23 creates its own autosave. Do not count that PUT as a touch reorder.
+  const regionSaved=page.waitForResponse(r=>r.request().method()==='PUT'&&
+    new URL(r.url()).pathname.endsWith('/content/homepages/'+home.id))
   const nested=page.locator('[id="field-regions.2.description_en"]')
+  await page.locator('[id="field-regions.2.description_zh"]').fill('確認異動後可前往英文說明')
   await handles('regions').nth(2).locator('..').locator('.cl-caption').click()
   await nested.waitFor({state:'detached'})
   await tab('basic')
   const panel=page.locator('[data-cl-translation]')
-  await panel.locator('summary').click()
   await panel.locator('[data-cl-field="regions.2.description_en"]').first().press('Enter')
   await page.waitForFunction(()=>{
     const e=document.activeElement,b=e.getBoundingClientRect()
     return e.id==='field-regions.2.description_en' && document.elementFromPoint(b.x+10,b.y+10)===e
   })
   await shot('translation')
+  assert.equal((await regionSaved).status(),200)
+  await edit('homepages','home')
   console.log('B23 expanded translation target OK')
 
   for(const key of ['slides','services','gallery']){

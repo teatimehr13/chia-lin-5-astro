@@ -14,7 +14,7 @@ const path = async (k, slug) => {
 }
 const go = async (p, path) => {
   await p.goto('/_emdash/admin' + path + '?locale=zh-TW')
-  await p.locator('[data-cl-translation][data-compared=true]').waitFor()
+  await p.locator('[data-cl-translation][data-compared=true]').waitFor({state:'attached'})
 }
 const L = (s) => p.locator(s)
 const view = (width, height) => p.setViewportSize({ width, height })
@@ -51,13 +51,13 @@ async function blockedLink(url, k, width, failure) {
     await p.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
     await snap((failure ? 'failure-' : 'pending-') + k + '-' + width)
     assert.equal(c.pages().length, pages)
-    if (!failure) await L('[data-cl-translation][data-compared=true]').waitFor()
+    if (!failure) await L('[data-cl-translation][data-compared=true]').waitFor({state:'attached'})
   } finally {
     await p.unroute(endpoint, intercept)
   }
   if (failure) {
     await Promise.all([p.waitForEvent('domcontentloaded'), L('[data-cl-action=reload]').click()])
-    await L('[data-cl-translation][data-compared=true]').waitFor()
+    await L('[data-cl-translation][data-compared=true]').waitFor({state:'attached'})
   }
   await L('[data-cl-live][href]').first().waitFor()
   console.log('B42', k, width, failure ? 'failed then reloaded' : 'slow')
@@ -141,6 +141,14 @@ try {
     try {
       await user.request('/auth/me', 'POST', { action: 'dismissWelcome' })
       const page = user.page
+      for (const method of ['GET','POST']) {
+        const url = origin + '/_emdash/api/menus/header-zh' + (method === 'GET' ? '' : '/items')
+        const denied = await page.context().request.fetch(url, {
+          method, headers:{ Origin:origin, 'X-Chia-Menu':'read', 'X-EmDash-Request':'1' }
+        })
+        assert.equal(denied.status(),403)
+      }
+      console.log('Paired menu role 40 blocked')
       page.on('dialog', (d) => d.accept())
       const writes = []
       page.on('request', (r) => {

@@ -83,7 +83,7 @@ async function publishBrowser(origin){
     const sending=req=>req.method()==='POST'&&new URL(req.url()).pathname==='/_emdash/api'+route+'/publish'
     page.on('request',req=>{if(sending(req))publications++})
     await page.goto('/_emdash/api/auth/dev-bypass?redirect=/_emdash/admin'+route+'?locale=zh-TW')
-    await page.locator('[data-cl-translation][data-compared=true]').waitFor()
+    await page.locator('[data-cl-translation][data-compared=true]').waitFor({state:'attached'})
     await page.getByRole('button',{name:/^(發佈變更|Publish changes)$/}).first().click()
     const [r]=await Promise.all([page.waitForResponse(r=>sending(r.request())),page.locator('[data-confirm-action]').click()])
     assert.equal(r.status(),500)

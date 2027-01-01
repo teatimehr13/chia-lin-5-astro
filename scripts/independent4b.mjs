@@ -72,7 +72,7 @@ const task=async(label,fn)=>{
 }
 const contentEdit=async path=>{
   await a.goto('/_emdash/admin'+path+'?locale=zh-TW')
-  await a.locator('[data-cl-translation][data-compared=true]').waitFor({timeout:40000})
+  await a.locator('[data-cl-translation][data-compared=true]').waitFor({state:'attached',timeout:40000})
   await a.waitForTimeout(350)
 }
 const request=async(method,path,run)=>{
@@ -156,14 +156,14 @@ async function bilingual(){
   const path='/content/products/'+live.id
   await contentEdit(path)
   await a.locator('[data-cl-section=en]').click()
-  await a.locator('#field-english_enabled').click()
-  await a.locator('[data-cl-locale=products][data-state="未啟用英文"]').waitFor()
+  await a.locator('#field-title_en').fill('')
+  await a.locator('[data-cl-locale=products][data-state="翻譯未完成"]').waitFor()
   const saved=await storeDraft(path)
   check('draft retains current English detail and search',!!saved.draftRevisionId&&saved.liveRevisionId===live.liveRevisionId&&!!(await read(other.url))&&(await json('/api/catalogue.json?lang=en&code=70')).length===1)
   await click(a,'發佈變更')
   const warning=a.locator('[data-cl-publish-warning]')
   const note=await warning.innerText()
-  check('explicit English withdrawal warning',/已關閉英文版/.test(note)&&/將不再顯示/.test(note),{note})
+  check('explicit English withdrawal warning',/缺少英文/.test(note)&&/將不再顯示/.test(note),{note})
   await capture(a,'withdraw')
   await request('POST',path+'/publish',()=>a.locator('[data-confirm-action]').click())
   await read(other.url,404)
@@ -172,7 +172,7 @@ async function bilingual(){
   check('published Chinese remains, withdrawn English absent from language switch, sitemap and search',missing&&!(await read('/sitemap.xml')).includes(origin+other.url+'</loc>')&&!(await json('/api/catalogue.json?lang=en&code=70')).length)
   await capture(g,'published')
   await a.goto('/robots.txt')
-  await api(path,'PUT',{data:{english_enabled:true},_rev:(await api(path))._rev})
+  await api(path,'PUT',{data:{english_enabled:true,title_en:live.data.title_en},_rev:(await api(path))._rev})
   await publish(path)
   check('English restored',!!(await read(other.url)))
 }

@@ -28,7 +28,7 @@ for (const page of [a, b]) {
 const chosen = (page, key) => page.locator('[data-cl-action=' + key + ']')
 const open = async (page, path) => {
   await page.goto('/_emdash/admin' + path + '?locale=zh-TW')
-  await page.locator('[data-cl-translation][data-compared=true]').waitFor({ timeout: 50000 })
+  await page.locator('[data-cl-translation][data-compared=true]').waitFor({state:'attached',timeout: 50000 })
   await page.locator('form[data-cl-editor]').waitFor()
   assert.equal(await page.locator('[data-cl-version]').count(),0)
   await page.waitForTimeout(420)

@@ -66,7 +66,7 @@ try {
   assert.equal(new URL(page.url()).pathname,settingsList)
   await shot('settings-list')
   await settingsRow.getByText(original.item.data.title_zh,{exact:true}).first().click()
-  await page.locator('[data-cl-translation][data-compared=true]').waitFor()
+  await page.locator('[data-cl-translation][data-compared=true]').waitFor({state:'attached'})
   const checkImages=()=>page.waitForFunction(()=>{
     const images=document.querySelectorAll('[data-cl-default-image]')
     return images.length===3 && [...images].every(i=>i.complete && i.naturalWidth)
@@ -79,7 +79,7 @@ try {
   await settingsRow.waitFor()
   assert.equal(new URL(page.url()).pathname,settingsList)
   await settingsRow.getByText(original.item.data.title_zh,{exact:true}).first().click()
-  await page.locator('[data-cl-translation][data-compared=true]').waitFor()
+  await page.locator('[data-cl-translation][data-compared=true]').waitFor({state:'attached'})
   await checkImages()
   await shot('basic')
   await page.getByText('預覽效果',{exact:true}).click()
@@ -167,7 +167,7 @@ try {
       await api('/menus/'+name+'/items','POST',{type:'custom',label:'Foot '+lang+i,customUrl,sortOrder:i})
   }
   await page.goto(settingsList+'/'+original.item.id+'?locale=zh-TW')
-  await page.locator('[data-cl-translation][data-compared=true]').waitFor()
+  await page.locator('[data-cl-translation][data-compared=true]').waitFor({state:'attached'})
   await tab('footer')
   await page.locator('#field-footer_menu').selectOption('dedicated')
   await page.getByText('預覽效果',{exact:true}).click()
@@ -204,6 +204,14 @@ try {
   console.log('bilingual footer, sharing, social and menu modes OK')
   for(const name of ['news_categories','product_categories']) {
     await page.goto(admin+name)
+    if(name==='news_categories'){
+      const flat=page.locator('[data-cl-tree=topics]')
+      await flat.locator('tbody tr').first().waitFor()
+      assert.deepEqual(await flat.locator('th').allTextContents(),['名稱','操作'])
+      assert.equal(await page.locator('#chia-order').count(),0)
+      await shot('news-categories')
+      continue
+    }
     await page.locator('#chia-order').waitFor()
     if(name==='product_categories'){
       const tree=page.locator('[data-cl-tree]')

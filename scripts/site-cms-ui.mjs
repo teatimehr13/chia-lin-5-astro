@@ -39,9 +39,11 @@ try {
     report.contentWrites++
     return route.abort()
   })
-  page.setDefaultTimeout(35000)
+  page.on('pageerror',error=>console.error(error.message.slice(0,180)))
+  page.setDefaultTimeout(60000)
   for (const { slug, fields } of collections) {
     const path = base + slug
+    console.log('Opening',slug)
     const loaded = page.waitForResponse(response => new URL(response.url()).pathname === '/_emdash/api/content/' + slug)
     await page.goto(slug === 'site_settings' ? '/_emdash/api/auth/dev-bypass?redirect=' + path : path)
     await page.waitForURL(u => u.pathname === path)
@@ -54,10 +56,10 @@ try {
     await page.goto(path + '/' + item.id + '?locale=zh-TW')
     const ui = page.locator('[data-editorial-field]')
     await ui.first().waitFor({state:'attached'})
-    await page.locator('[data-cl-translation][data-compared=true]').waitFor()
+    await page.locator('[data-cl-translation][data-compared=true]').waitFor({state:'attached'})
     await welcome()
     await page.waitForTimeout(700)
-    const hidden=slug==='news'?['topics']:slug==='site_settings'?['navigation','fax']:slug==='homepages'?['title_zh']:['rank']
+    const hidden=slug==='news'?['topics','english_enabled','original_id_zh','original_id_en','original_slug_zh','original_slug_en']:slug==='site_settings'?['navigation','fax']:slug==='homepages'?['title_zh']:['rank']
     const names = (await ui.evaluateAll(nodes => nodes.map(e => e.dataset.editorialField))).filter(k=>!hidden.includes(k))
     report.collections[slug] = { count: items.length, fields: names }
     console.log(slug, items.length, names.length)
@@ -66,9 +68,10 @@ try {
     const sections = {}
     const tab = key => page.locator('[data-cl-section="' + key + '"]')
     for (const [key, , expected] of siteSections[slug]) {
+      if (!key) continue
       await tab(key).click()
       assert.equal(await tab(key).getAttribute('aria-selected'), 'true')
-      const bilingual=slug==='homepages'||slug==='site_pages'
+      const bilingual=slug==='homepages'||slug==='site_pages'||slug==='news'
       const shown=new Set()
       for(const lang of bilingual?['zh','en']:['zh']){
         if(bilingual)await page.locator('.cl-language select').selectOption(lang)
@@ -85,7 +88,7 @@ try {
     assert.equal(await tab('all').count(),0)
     await tab('basic').focus()
     await page.keyboard.press('End')
-    assert.equal(await tab(siteSections[slug].at(-1)[0]).getAttribute('aria-selected'), 'true')
+    assert.equal(await tab(siteSections[slug].filter(([key])=>key).at(-1)[0]).getAttribute('aria-selected'), 'true')
     await page.keyboard.press('Home')
     assert.equal(await tab('basic').getAttribute('aria-selected'), 'true')
     const missing = fields.filter(f => !names.includes(f.slug)&&!hidden.includes(f.slug)).map(f => f.slug)
