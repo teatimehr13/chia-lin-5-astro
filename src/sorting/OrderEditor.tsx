@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { compareRank, moveRank, numericRank, lineage, type Entry, type Collection, type OrderData } from './rank'
 import ProductTable from './ProductTable'
 import { loadOrder, publishRank } from './save'
@@ -24,6 +24,9 @@ export default function OrderEditor({ name, onExit }: { name: Collection, onExit
   const summary = useRef<HTMLDialogElement>(null)
   const [published, setPublished] = useState<Outcome[]>([])
   const [failure, setFailure] = useState<Outcome>()
+  useLayoutEffect(() => {
+    if (failure && !summary.current?.open) summary.current?.showModal()
+  }, [failure])
   const initial = new Map(data.rows.map(row => [row.id, row]))
   const edited = data.rows.map(row => Object.hasOwn(changes, row.id)
     ? { ...row, rank: numericRank(changes[row.id]) } : row)
@@ -95,7 +98,6 @@ export default function OrderEditor({ name, onExit }: { name: Collection, onExit
       setFailure({ row, status })
       setNotice(errorMessage(error) + '。已停止，請核對逐筆結果並重新讀取。')
       setStale(true)
-      summary.current?.showModal()
     } finally { setBusy(false) }
   }
 

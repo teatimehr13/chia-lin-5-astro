@@ -60,7 +60,8 @@ function CategoryForm({collection,id,remove,dialog,close,refresh}) {
   const writing = useRef(false)
   const item = record?.item
   const dirty = JSON.stringify(valuesOf(item,medicine))!==JSON.stringify(data)
-  const loading = state==='loading'
+  const [parentsReady,setParentsReady] = useState(!medicine || remove)
+  const loading = state==='loading' || !parentsReady
   const pending = state==='saving'
   const editable = state==='edit'
   const publish = !!item && !dirty && (item.status==='draft' || !!item.draftRevisionId)
@@ -71,13 +72,13 @@ function CategoryForm({collection,id,remove,dialog,close,refresh}) {
   const allowExit = ()=>!writing.current && (!dirty || window.confirm('放棄尚未儲存的分類變更？'))
   const cancel = ()=>{if(allowExit())close()}
 
-  // Open only after React has mounted the full, disabled form. Keep the
-  // fields in place when a draft or translation notice appears below them.
+  // The picker, record and permission reads run in parallel behind a closed
+  // dialog. Open on the committed form or its recovery state, never a placeholder.
   useLayoutEffect(()=>{
-    if (!dialog.isConnected) return
+    if (loading || !dialog.isConnected || dialog.open) return
     dialog.showModal()
-    if (!remove) dialog.style.setProperty('--cl-form-half', dialog.offsetHeight / 2 + 'px')
-  },[dialog,remove])
+    if (editable && !remove) focus('title_zh')
+  },[dialog,loading,editable,remove])
 
   useEffect(()=>{
     const controller = new AbortController()
@@ -121,7 +122,6 @@ function CategoryForm({collection,id,remove,dialog,close,refresh}) {
       unblock?.()
     }
   })
-  useEffect(()=>{if(editable && !remove)focus('title_zh')},[loading])
 
   async function submit(event,explicit=false){
     event.preventDefault()
@@ -182,13 +182,12 @@ function CategoryForm({collection,id,remove,dialog,close,refresh}) {
     h('header',null,
       h('h2',{id:'cl-category-title'},(state==='readonly'?'查看':remove?'刪除':id||item?'編輯':'新增')+title),
       h(Button,{type:'button',variant:'ghost',disabled:pending,onClick:cancel,'aria-label':'關閉'},'×')),
-    remove && loading ? h('p',{role:'status'},'正在載入…') :
     remove ? item && state!=='readonly' && h('p',null,'確定將「'+data.title_zh+'」'+(item.draftRevisionId?'及其草稿':'')+'移至回收桶？') :
     h('fieldset',{disabled:!editable},
       textField('title_zh','中文名稱'),
       textField('title_en','英文名稱'),
       medicine && h('div',{'data-editorial-field':'parent'},
-        h(Picker,{id:'field-parent',loading,categoryId:item?.id,value:data.parent,onChange:v=>change('parent',v)}))),
+        h(Picker,{id:'field-parent',onReady:setParentsReady,categoryId:item?.id,value:data.parent,onChange:v=>change('parent',v)}))),
     state==='readonly' && h('p',{role:'status'},'僅供檢視。只有管理員可以修改分類。'),
     error ? h('p',{role:'alert'},error) :
       !remove && editable && h('div',null,
@@ -199,7 +198,6 @@ function CategoryForm({collection,id,remove,dialog,close,refresh}) {
         publish && h('p',{role:'status'},'目前為草稿，發佈後才會更新前台。')),
     h('footer',null,
       h(Button,{type:'button',variant:'secondary',disabled:pending,onClick:cancel},remove||dirty?'取消':'關閉'),
-      loading && !remove ? h(Button,{type:'button',disabled:true},'載入中…') :
       (editable||pending) && h(Button,{
         type:publish||remove?'button':'submit',variant:remove?'destructive':'primary',disabled:pending||(!remove&&!dirty&&!publish),
         onClick:publish||remove?e=>submit(e,true):undefined
@@ -218,7 +216,8 @@ export function categoryDialog(collection,refresh) {
     if(trigger.isConnected)trigger.focus({preventScroll:true})
   }
   return {dispose,open(id,trigger,remove=false){
-    if(active)return
+    if(active?.dialog.open || active?.trigger===trigger)return
+    if(active)dispose()
     const dialog=document.createElement('dialog')
     dialog.dataset.clCategoryDialog=''
     dialog.setAttribute('aria-labelledby','cl-category-title')

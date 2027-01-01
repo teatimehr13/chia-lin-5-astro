@@ -1,4 +1,4 @@
-import {createElement as h,useState,useEffect,useRef} from 'react'
+import {createElement as h,useState,useEffect,useLayoutEffect,useRef} from 'react'
 import {usePublished} from './options.mjs'
 import {Featured} from '../sorting/Featured'
 import './featured.css'
@@ -33,6 +33,9 @@ export function FeaturedPicker({value,onChange}){
     form.addEventListener('cl-language',sync)
     return ()=>form.removeEventListener('cl-language',sync)
   },[])
+  useLayoutEffect(()=>{
+    if(open && dialog.current && !dialog.current.open) dialog.current.showModal()
+  },[open])
   const selected=value??[]
   if(!Array.isArray(selected)||!selected.every(v=>typeof v==='string'))
     return h('p',{role:'alert'},'精選品項格式異常，請核對原稿。')
@@ -56,7 +59,7 @@ export function FeaturedPicker({value,onChange}){
     norm([p.code,p.title_zh,p.title_en,p.specification_zh,p.specification_en,p.nhi,p.slug].join(' ')).includes(norm(query))):[]
   return h('div',{ref:root,'data-cl-picker':'featured'},
     h('div',{className:'cl-feat-head'},h('strong',null,'精選品項'),h('span',{'aria-live':'polite'},'已選 '+selected.length+' 件'),
-      button('＋ 加入商品',()=>{search('');check([]);setOpen(true);dialog.current.showModal()},{disabled:!list})),
+      button('＋ 加入商品',()=>{search('');check([]);setOpen(true)},{disabled:!list})),
     list===false&&h('p',{role:'alert'},'讀取失敗，已保留原選擇。',button('重新讀取',refresh)),
     h('div',{className:'cl-feat-columns'},...['順位','商品','規格','操作'].map(t=>h('span',{key:t},t))),
     h(Featured,{selected,move,disabled:!list,label,detail,remove:id=>onChange(selected.filter(k=>k!==id))}),

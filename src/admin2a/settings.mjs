@@ -73,24 +73,23 @@ export function Social({value,onChange}) {
     h('button',{type:'button',onClick:()=>onChange([...rows,{platform:platforms[rows.length%platforms.length],url:''}])},'新增社群連結'))
 }
 
-function preview(data,footer) {
+async function preview(data,footer,signal) {
   const modal = node('dialog','',{ariaLabel:'預覽效果'})
   modal.dataset.clPreview = ''
-  const body = node('section','')
+  let revision=0
   const header=node('header','')
   const zh=button('中文',()=>show('zh')),english=button('English',()=>show('en'))
   header.append(zh,english,button('關閉',()=>modal.close()))
-  modal.append(header,body)
-  modal.onclose=()=>modal.remove()
-  document.body.append(modal)
+  modal.onclose=()=>{revision++;modal.remove()}
   async function show(lang) {
+    // Build the next language off-screen so the preview never contains a
+    // half-loaded menu. Ignore older responses after a switch or close.
+    const current=++revision
+    const body=node('section','')
     const value = k=>data[k+'_'+lang]?.trim()||defaults[k+'_'+lang]||''
     const company=value('title')
     const image=k=>thumbnail(k,picture(k,data[k]))
     const en=lang==='en'
-    zh.setAttribute('aria-pressed',String(!en))
-    english.setAttribute('aria-pressed',String(en))
-    body.replaceChildren()
     if (!footer) {
       const tab = node('div','')
       tab.append(image('favicon'),company)
@@ -105,14 +104,22 @@ function preview(data,footer) {
     if (['header','dedicated'].includes(data.footer_menu)) {
       const name=(data.footer_menu==='header'?'header-':'footer-')+lang
       try {
-        const res=await fetch('/_emdash/api/menus/'+name,{headers:{'X-EmDash-Request':'1'}})
+        const res=await fetch('/_emdash/api/menus/'+name,{signal:AbortSignal.any([signal,AbortSignal.timeout(10000)]),headers:{'X-EmDash-Request':'1'}})
         const items=(await res.json()).data.items
         nav.textContent=[...new Set([...items.sort((a,b)=>a.sortOrder-b.sortOrder)
           .filter(previewItem).map(item=>item.label),privacy])].join('　')
       } catch { nav.textContent=(data.footer_menu==='header'?'主選單':'頁尾選單')+'尚未建立或無法讀取　'+privacy }
     }
+    await Promise.all([...body.querySelectorAll('img')].map(img=>img.decode().catch(()=>{})))
+    if (signal.aborted || current!==revision) return
+    zh.setAttribute('aria-pressed',String(!en))
+    english.setAttribute('aria-pressed',String(en))
+    modal.replaceChildren(header,body)
   }
-  show('zh')
+  await show('zh')
+  if (signal.aborted) return
+  document.body.append(modal)
+  signal.addEventListener('abort',()=>modal.remove(),{once:true})
   modal.showModal()
 }
 
@@ -129,11 +136,17 @@ export function mountSettings(owner,fields) {
       {expectedRevision:snapshot.revision})
     note.textContent=result.ok?'已還原編輯中的值':'無法還原，請核對目前的草稿。'
   }
-  actions.append(button('預覽效果',()=>{
+  let previewRequest
+  const openPreview=button('預覽效果',async()=>{
     const snapshot=owner.draft?.get()
-    if (snapshot) preview(snapshot.fields,owner.tabs.selected()==='footer')
-    else note.textContent='請等待編輯器就緒。'
-  }),button('重設',()=>reset(keys)),note)
+    if (!snapshot) {note.textContent='請等待編輯器就緒。';return}
+    previewRequest?.abort()
+    previewRequest=new AbortController()
+    openPreview.disabled=true
+    try {await preview(snapshot.fields,owner.tabs.selected()==='footer',previewRequest.signal)}
+    finally {openPreview.disabled=false}
+  })
+  actions.append(openPreview,button('重設',()=>reset(keys)),note)
   fields.before(actions)
   // Reuse the native media button and picker. Only decorate its empty state.
   const syncImages=()=>{
@@ -160,6 +173,7 @@ export function mountSettings(owner,fields) {
   observer.observe(fields,{childList:true,subtree:true})
   syncImages()
   return ()=>{
+    previewRequest?.abort()
     observer.disconnect()
     fields.querySelectorAll('[data-cl-default-image],[data-cl-restore]').forEach(n=>n.remove())
     actions.remove()

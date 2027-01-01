@@ -111,7 +111,10 @@ try{
   }
   await field('heading_zh').fill('')
   await language.selectOption('en')
-  await tab('regions')
+  // Use Kumo's keyboard navigation to reach the last tab outside the strip.
+  await page.locator('#cl-tab-basic').focus()
+  await page.keyboard.press('End')
+  await page.locator('#cl-tab-regions[aria-selected=true]').waitFor()
   const invalid=page.waitForResponse(r=>r.request().method()==='PUT'&&new URL(r.url()).pathname.endsWith(home))
   await page.keyboard.press('Control+s')
   assert.equal((await invalid).status(),400)
