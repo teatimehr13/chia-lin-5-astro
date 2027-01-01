@@ -136,10 +136,8 @@ try{
     await modal.getByRole('alert').waitFor()
     assert(await z.evaluate(el=>el===document.activeElement))
     await z.fill(title)
-    await one(modal,'前往填寫').click()
-    assert(await e.evaluate(el=>el===document.activeElement))
+    assert.doesNotMatch(await modal.innerText(),/英文名稱尚未填寫|填寫後才會顯示英文版|前往填寫/)
     await e.fill('Category demo')
-    await one(modal,'前往填寫').waitFor({state:'hidden'})
     decline=true
     await p.keyboard.press('Escape')
     assert.equal(await e.inputValue(),'Category demo')
