@@ -125,11 +125,17 @@ document.addEventListener('click', event => {
   if (!el.matches('a') || el.origin !== location.origin) return
 
   // Keep a link fallback for new tabs, embedded previews and disabled storage.
-  if (!el.hash) {
+  // Each modified click transfers the current list. Do not leave an old
+  // selection on a persistent link after the browser opens another tab.
+  if (!el.hash || el.hash.startsWith('#clq=') || el.pathname !== location.pathname) {
+    const original = el.getAttribute('href')
     const target = new URL(el.href)
     const transfer = !inquiryList.save() || el.target === '_blank' || event.ctrlKey || event.metaKey || event.shiftKey
     inquiryList.transfer(target, transfer)
-    el.href = target.href
+    if (el.href !== target.href) {
+      el.href = target.href
+      setTimeout(() => { if (el.href === target.href) el.setAttribute('href', original) }, 0)
+    }
   } else if (el.pathname === location.pathname && el.target !== '_blank' && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
     const index = blocks.indexOf(document.getElementById(el.hash.slice(1)))
     if (index < 0 && el.hash !== '#top') return

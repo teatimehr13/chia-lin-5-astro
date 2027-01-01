@@ -36,8 +36,8 @@ if (nonce) Astro.response.headers.set('Content-Security-Policy', [
       // The browser opens modified links itself. Pass only valid selection
       // tuples via the same local fragment used by inquiryList.transfer.
       function carrySelection(link,url) {
-        if(!link.matches('[data-switch],[data-inquiry]') || window!==window.parent ||
-           url.origin!==location.origin || url.hash || location.hash.startsWith('#clq=') ||
+        if(window!==window.parent || url.origin!==location.origin || !/^https?:$/.test(url.protocol) ||
+           url.hash.startsWith('#clq=') || location.hash.startsWith('#clq=') ||
            new URLSearchParams(location.search).has('items'))return
         let rows
         try{rows=JSON.parse(sessionStorage.getItem('chia-lin.preview.inquiry.v2'))}catch{return}
@@ -46,7 +46,8 @@ if (nonce) Astro.response.headers.set('Content-Security-Policy', [
           Number.isInteger(row[1])&&row[1]>0&&row[1]<=9999&&typeof row[2]==='string'&&/^[a-zA-Z0-9_-]{1,96}$/.test(row[2])&&
           typeof row[3]==='string'&&/^[a-f0-9]{32}$/.test(row[3])))return
         const href=link.getAttribute('href')
-        url.hash='clq='+rows.map(row=>row.join(':')).join(',')
+        const anchor=url.hash.slice(1)
+        url.hash='clq='+rows.map(row=>row.join(':')).join(',')+(anchor?'&'+anchor:'')
         link.href=url.href
         setTimeout(()=>{if(link.href===url.href)link.setAttribute('href',href)},0)
       }

@@ -110,11 +110,64 @@ try {
       await context.close()
     }
   }
+  async function repeatSwitch(lang,second,remove=false){
+    const context=await browser.newContext({baseURL:origin,viewport:{width:1440,height:960},reducedMotion:'reduce'})
+    const p=await context.newPage()
+    const tag=(remove?'clear-':'again-')+lang+'-'+second
+    const url=lang==='zh'?'/':'/en/'
+    const destination=lang==='zh'?'/en/':'/'
+    const link=p.locator('#mast a.lang')
+    await context.route('**/*',r=>{
+      const req=r.request(), u=new URL(req.url())
+      if(u.origin!==origin || !(req.method()==='GET'||u.pathname==='/api/catalogue.json')) return r.abort()
+      return r.continue()
+    })
+    const add=async text=>{
+      await p.locator('#mast [data-search]').click()
+      await p.locator('dialog input').fill(text)
+      await p.locator('dialog .results button').click()
+      await p.locator('dialog #close').click()
+    }
+    const check=async(kind,codes)=>{
+      const opened=kind==='ctrl'?context.waitForEvent('page'):p
+      await link.click({modifiers:kind==='ctrl'?['Control']:[]})
+      const tab=await opened
+      await tab.waitForURL(u=>u.pathname===destination)
+      await tab.waitForFunction(n=>!!window.ChiaCatalog&&document.querySelector('#carry b')?.textContent===(n?String(n):''),codes.length)
+      const items=await tab.evaluate(()=>JSON.parse(sessionStorage.getItem('chia-lin.preview.inquiry.v2')||'[]').map(r=>r.slice(0,2)))
+      assert.deepEqual(items,codes.map(code=>[code,1]))
+      await tab.locator('#carry').click()
+      await tab.locator('#quote-preview').waitFor()
+      await tab.screenshot({path:folder+'/'+tag+'-'+codes.length+'.png'})
+      if(tab!==p){
+        assert(!new URL(await link.getAttribute('href'),origin).hash)
+        await tab.close()
+        await p.bringToFront()
+      }
+    }
+    try{
+      await p.goto(url)
+      await add('AC42570100')
+      await check('ctrl',['70'])
+      if(remove){
+        await p.locator('#carry').click()
+        await p.locator('#quote-preview li button').first().click()
+        await p.waitForFunction(()=>!sessionStorage.getItem('chia-lin.preview.inquiry.v2'))
+        await p.keyboard.press('Escape')
+        await check(second,[])
+      }else{
+        await add('233')
+        await check(second,['70','233'])
+      }
+      console.log('B54',tag,'latest selection OK')
+    }finally{await context.close()}
+  }
   // Leave browser-managed link gestures alone even before boot.js arrives.
   async function newTab(path,selector,tag,selection=false) {
     const context=await browser.newContext({baseURL:origin,viewport:{width:1440,height:960}})
     const page=await context.newPage()
     const gate=Promise.withResolvers(), held=Promise.withResolvers()
+    const contact=selection===true
     let block=!selection
     await context.route('**/*',async route=>{
       const url=new URL(route.request().url())
@@ -123,7 +176,7 @@ try {
         problems.push(url.pathname)
         return route.abort()
       }
-      if(block&&url.pathname===(selection?'/api/catalogue.json':'/mix/boot.js')){
+      if(block&&url.pathname===(selection&&path!=='/products/'?'/api/catalogue.json':'/mix/boot.js')){
         block=false
         held.resolve()
         await gate.promise
@@ -132,16 +185,22 @@ try {
     })
     try{
       if(selection){
-        await page.goto('/en/products/')
-        const cards=await (await fetch(origin+'/api/catalogue.json?lang=en')).json()
+        await page.goto(contact?'/en/products/':'/products/')
+        const cards=await (await fetch(origin+'/api/catalogue.json?lang='+(contact?'en':'zh'))).json()
         await page.locator('#query').fill(cards.find(p=>p.code==='155').title)
         await page.locator('[data-code="155"] [data-pick]').click()
         await page.waitForFunction(()=>document.querySelector('#carry b').textContent==='1')
+        if(!contact){
+          await page.locator('#carry').click()
+          await page.locator('#quote-preview .quote-actions a').click()
+          await page.locator('#iq-rows [data-qty]').fill('42')
+          await page.keyboard.press('Tab')
+        }
         block=true
       }
       const navigation=page.goto(path,{timeout:60000})
       await Promise.race([held.promise,delay(30000,null,{ref:false}).then(()=>assert.fail('No startup delay'))])
-      if(selection){
+      if(contact){
         await page.locator('#request [name=company]').fill('Sample organisation')
         await page.locator('#iq-note').fill('Unsent note')
       }
@@ -156,14 +215,20 @@ try {
       await page.waitForFunction(()=>!!window.ChiaCatalog)
       assert.equal(new URL(page.url()).pathname,path)
       assert.equal(context.pages().length,2)
-      if(selection){
+      if(contact){
         assert.equal(await page.locator('#request [name=company]').inputValue(),'Sample organisation')
         assert.equal(await page.locator('#iq-note').inputValue(),'Unsent note')
         for(const tab of [page,other])await tab.waitForFunction(()=>document.querySelector('#carry b')?.textContent==='1',null,{timeout:7500})
         await other.screenshot({path:folder+'/ctrl-zh.png'})
       }
+      if(selection==='cart')for(const tab of [page,other]){
+        await tab.waitForFunction(()=>document.querySelector('#carry b')?.textContent==='1')
+        const rows=await tab.evaluate(()=>JSON.parse(sessionStorage.getItem('chia-lin.preview.inquiry.v2')).map(row=>row.slice(0,2)))
+        assert.deepEqual(rows,[['155',42]])
+        assert(!new URL(tab.url()).hash.startsWith('#clq='))
+      }
       await page.screenshot({path:folder+'/ctrl-'+tag+'.png'})
-      console.log('B52',tag,'original retained and new page landed')
+      console.log(selection==='cart'?'B55':'B52',tag,'original retained and new page landed')
       return destination.pathname
     }finally{gate.resolve();await context.close()}
   }
@@ -180,6 +245,16 @@ try {
     const detail=await newTab('/products/','a[data-product]','product')
     await newTab(detail,'a[data-return]','return')
     await newTab('/en/contact-us/','#mast a.lang','selection',true)
+    for(const lang of ['zh','en'])for(const mode of ['ctrl','regular']){
+      await repeatSwitch(lang,mode)
+      await repeatSwitch(lang,mode,true)
+    }
+    const zh=await (await fetch(origin+'/api/catalogue.json?lang=zh')).json()
+    const product=zh.find(c=>c.code==='220').url
+    await newTab('/products/','#results [data-product]','cart-product','cart')
+    for(const [tag,selector] of [['return','a[data-return]'],['logo','#mast a.logo'],
+      ['news','#mast .rail a[href="/news/"]'],['switch','#mast a.lang'],['inquiry','#mast .rail a[data-inquiry]']])
+      await newTab(product,selector,'cart-'+tag,'cart')
     assert.deepEqual(problems,[])
   } finally {await browser.close()}
 } finally {await server.close()}
