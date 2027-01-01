@@ -152,7 +152,7 @@ export function mountPage(owner,fields,nav,refresh) {
     owner.form.dataset.clLang=lang
     for(const child of fields.children){
       const field=child.dataset.editorialField
-      if(!translated(field))continue
+      if(!field || !translated(field))continue
       child.toggleAttribute('data-cl-off',translated(field)!==lang || (home&&field==='title_zh'))
       caption(child,field.startsWith('privacy_body_')?'政策內文':undefined)
     }

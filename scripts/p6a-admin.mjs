@@ -150,22 +150,28 @@ async function more({browser,api,mf,dir,manifest,cookies,origin,report,db}){
     await rows.locator('a[href*="'+product.id+'"]').first().click()
     await editor()
     const keys=[]
-    for(const key of ['basic','images','zh','en','packaging']){
+    const language=lang=>p.locator('.cl-language select').selectOption(lang)
+    for(const lang of ['zh','en'])for(const key of ['basic','images','content','packaging']){
+      await language(lang)
       await tab(key)
       keys.push(...await p.locator('[data-editorial-field]:visible').evaluateAll(nodes=>nodes.map(n=>n.dataset.editorialField)))
     }
     assert.equal(new Set(keys).size,20)
     assert(!keys.includes('english_enabled'))
-    assert.equal(await p.locator('[data-cl-section]').count(),5)
+    assert.equal(await p.locator('[data-cl-section]').count(),4)
     await tab('basic')
     assert.equal(await p.locator('[data-editorial-field]').count(),29)
     await p.locator('[data-cl-advanced] button').click()
-    assert.equal(await p.locator('[data-editorial-field^=seo_]:visible').count(),4)
-    check('5 product tabs, optional SEO and preserved relations')
+    for(const lang of ['en','zh']){
+      await language(lang)
+      assert.equal(await p.locator('[data-editorial-field^=seo_]:visible').count(),2)
+      assert(await p.locator('#field-seo_title_'+lang).isVisible())
+    }
+    check('4 bilingual product tabs, optional SEO and preserved relations')
     await shot('advanced')
-    await tab('zh')
+    await tab('content')
     await p.locator('#field-title_zh').fill('雙語存稿測試')
-    await tab('en')
+    await language('en')
     await p.locator('#field-title_en').fill('Bilingual local draft')
     await save('products',product,{title_zh:'雙語存稿測試',title_en:'Bilingual local draft',related:product.data.related})
     await discard('products',product,true)

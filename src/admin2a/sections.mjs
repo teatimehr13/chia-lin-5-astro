@@ -5,8 +5,7 @@ const text = ['title', 'description', 'ingredient', 'indication', 'dosage', 'not
 const productSections = [
   ['basic', '基本資料', ['code', 'nhi', 'rank', 'categories']],
   ['images', '商品圖片', ['photo', 'gallery', 'alt_zh', 'alt_en']],
-  ['zh', '中文內容', text.map(key => key + '_zh')],
-  ['en', '英文內容', text.map(key => key + '_en')],
+  ['content', '商品內容', text.flatMap(key => [key + '_zh', key + '_en'])],
   ['packaging', '包裝規格', ['packs', 'specification_zh', 'specification_en']]
 ]
 const overrides = ['seo_title_zh', 'seo_description_zh', 'seo_title_en', 'seo_description_en']
@@ -77,7 +76,7 @@ export function mountSections(fields, previous, sections = productSections, owne
       if (input) input.placeholder = '留白自動產生'
     }
   }
-  const page = ['homepages','site_pages','news'].includes(owner?.collection)
+  const page = ['products','homepages','site_pages','news'].includes(owner?.collection)
     ? mountPage(owner,fields,nav,()=>select(nav.querySelector('[aria-selected=true]').dataset.clSection)) : null
   function select(key, scroll = false) {
     fields.setAttribute('aria-labelledby', 'cl-tab-' + key)
@@ -126,7 +125,7 @@ export function mountSections(fields, previous, sections = productSections, owne
   fields.role = 'tabpanel'
   nav.hidden = tabs.length === 1
   fields.before(nav)
-  const pageTitle = {homepages:'首頁',site_settings:'網站設定',site_pages:'聯絡與隱私'}[owner?.collection]
+  const pageTitle = {products:owner?.id==='new'?'新增商品':'編輯商品',homepages:'首頁',site_settings:'網站設定',site_pages:'聯絡與隱私'}[owner?.collection]
   let heading
   if (pageTitle) {
     heading = document.createElement('h1')

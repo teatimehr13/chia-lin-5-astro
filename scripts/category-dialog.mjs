@@ -25,6 +25,7 @@ const admin='/_emdash/admin/content/'
 const waitReady=async()=>{
   await z.waitFor()
   await modal.locator('#field-title_zh:enabled').waitFor()
+  assert.equal(await modal.locator('footer a').count(),0)
 }
 const save=async()=>{
   await one(modal,'儲存草稿').click()
@@ -229,7 +230,7 @@ try{
       const view=v.locator('[data-cl-category-dialog]')
       await view.getByText(/僅供檢視/).waitFor()
       assert.match(await view.locator('h2').innerText(),/^查看/)
-      await view.getByRole('link',{name:'完整檢視'}).waitFor()
+      assert.equal(await view.locator('footer a').count(),0)
       assert(await view.locator('#field-title_zh').isDisabled())
       assert.equal(await v.locator('#chia-order').count(),0)
       assert.equal(await v.locator('[data-cl-tree] tbody button[aria-label$="操作"]').count(),0)

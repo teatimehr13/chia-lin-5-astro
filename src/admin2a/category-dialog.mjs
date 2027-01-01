@@ -85,7 +85,7 @@ function CategoryForm({collection,id,remove,dialog,close,refresh}) {
         setData(valuesOf(current?.item,medicine))
         if(!admin)setState('readonly')
         else if(current?.item.scheduledAt){
-          setError('已有排程，請在完整編輯頁核對。')
+          setError('此分類已有排程，請先由管理員核對排程後再編輯。')
           setState('view')
         }else setState('edit')
       }catch{
@@ -189,10 +189,6 @@ function CategoryForm({collection,id,remove,dialog,close,refresh}) {
           h('button',{type:'button',onClick:()=>focus('title_en')},'前往填寫')),
         publish && h('p',{role:'status'},'目前為草稿，發佈後才會更新前台。')),
     h('footer',null,
-      item && !pending && !remove && h('a',{href:'/_emdash/admin'+path+'/'+item.id+'?locale=zh-TW',onClick:e=>{
-        if(!allowExit())e.preventDefault()
-        else close()
-      }},state==='readonly'?'完整檢視':'完整編輯'),
       h(Button,{type:'button',variant:'secondary',disabled:pending,onClick:cancel},remove||dirty?'取消':'關閉'),
       (editable||pending) && h(Button,{
         type:publish||remove?'button':'submit',variant:remove?'destructive':'primary',disabled:pending||(!remove&&!dirty&&!publish),

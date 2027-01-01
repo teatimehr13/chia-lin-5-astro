@@ -65,7 +65,6 @@ main > div:has([role=tablist] [role=tab]:first-of-type[aria-selected=true]):has(
   & h2 {font-size:18px;font-weight:600}
   & header button {font-size:1.3rem;padding:0;width:32px}
   & footer {margin-top:24px;justify-content:flex-end}
-  & footer a {margin-inline-end:auto;font-size:13px}
   & footer button {height:36px}
   & fieldset {min-width:0;display:grid;gap:16px}
   & fieldset > div {min-width:0}

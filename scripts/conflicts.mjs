@@ -110,7 +110,8 @@ async function form(page) {
 }
 async function fill(page, lang, text) {
   const input = field(page, lang)
-  await section(page, lang).click()
+  await section(page, 'content').click()
+  await page.locator('.cl-language select').selectOption(lang)
   await input.evaluate(el => el.scrollIntoView({ block: 'center' }))
   await input.fill(text)
 }
@@ -155,16 +156,17 @@ async function newForm(context) {
     await page.goto('/_emdash/admin/content/products/new?locale=zh-TW')
     await section(page, 'basic').waitFor()
     await fill(page, 'en', 'UNSAVED')
-    for (const key of ['basic','images','zh','en','packaging']) {
+    for (const lang of ['zh','en']) for (const key of ['basic','images','content','packaging']) {
+      await page.locator('.cl-language select').selectOption(lang)
       await section(page, key).click()
-      row.tabs[key] = await page.locator('[data-editorial-field]:visible').evaluateAll(nodes =>
+      row.tabs[lang+key] = await page.locator('[data-editorial-field]:visible').evaluateAll(nodes =>
         nodes.map(el => el.dataset.editorialField))
     }
-    assert.equal(await page.locator('[data-cl-section]').count(),5)
+    assert.equal(await page.locator('[data-cl-section]').count(),4)
     assert.equal(new Set(Object.values(row.tabs).flat()).size,21)
-    assert.deepEqual(row.tabs.packaging, ['specification_zh','specification_en'])
+    for (const lang of ['zh','en']) assert.deepEqual(row.tabs[lang+'packaging'], ['specification_'+lang])
     assert.equal(await page.locator('[data-editorial-field]').count(), 29)
-    await section(page, 'en').click()
+    await section(page, 'content').click()
     row.draftRetained = (await form(page)).en === 'UNSAVED'
     assert.ok(row.draftRetained && !await page.locator('#field-code').isVisible())
     row.invalidNativeForm = await field(page, 'en').evaluate(el => !el.form.checkValidity())
@@ -244,7 +246,7 @@ async function twoTabs(context, overlap) {
     assert.equal(row.stale.status, 409)
     assert.equal(row.stale.code, 'CONFLICT')
     assert.ok(row.newValueReadBack && row.latestUntouched && row.warningInViewport && row.confirmationInViewport)
-    row.stillInEnglish = await section(b, 'en').getAttribute('aria-selected') === 'true'
+    row.stillInEnglish = await section(b, 'content').getAttribute('aria-selected') === 'true' && await b.locator('.cl-language select').inputValue()==='en'
     assert.ok(row.stillInEnglish)
     // Keep editing after the 409 to exercise autosave's scheduling effect.
     await field(b, 'en').fill(newEn + ' changed')

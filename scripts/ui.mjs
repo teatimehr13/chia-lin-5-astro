@@ -62,6 +62,10 @@ try{
   await search('Fluoxetine',['70'])
   const tab=key=>page.locator('[data-cl-section="'+key+'"]')
   const click=async key=>{
+    if(key==='zh'||key==='en'){
+      await page.locator('.cl-language select').selectOption(key)
+      key='content'
+    }
     if(key==='seo'){
       await click('basic')
       const button=page.locator('[data-cl-advanced] button')
@@ -71,7 +75,7 @@ try{
     await tab(key).click()
     assert.equal(await tab(key).getAttribute('aria-selected'),'true')
   }
-  const keys=['basic','images','zh','en','packaging']
+  const keys=['basic','images','content','packaging']
   const open=async id=>{
     await page.goto(content+'/'+id+'?locale=zh-TW')
     await tab('basic').waitFor({timeout:20000})
@@ -81,15 +85,15 @@ try{
   await open(entry.id)
   assert.equal(await field('code').inputValue(),'70')
   result.groups={}
-  for(const key of keys){
+  for(const lang of ['zh','en'])for(const key of keys){
+    await page.locator('.cl-language select').selectOption(lang)
     await click(key)
-    result.groups[key]=await page.locator('[data-editorial-field]:visible').evaluateAll(rows=>rows.map(e=>e.dataset.editorialField))
-    await shot('tab-'+key)
+    result.groups[lang+key]=await page.locator('[data-editorial-field]:visible').evaluateAll(rows=>rows.map(e=>e.dataset.editorialField))
+    await shot('tab-'+lang+key)
   }
-  const names=keys.flatMap(k=>result.groups[k])
+  const names=Object.values(result.groups).flat()
   assert.equal(new Set(names).size,21)
-  assert.equal(names.length,21)
-  assert.deepEqual(result.groups.packaging,['specification_zh','specification_en'])
+  for(const lang of ['zh','en'])assert.deepEqual(result.groups[lang+'packaging'],['specification_'+lang])
   assert.equal(await page.locator('[data-editorial-field]').count(),29)
   assert.equal(await page.locator('[data-cl-section]').count(),keys.length)
   await open('new')
@@ -110,11 +114,13 @@ try{
   result.edits=[]
   const staged={basic:['nhi','LAB175'],images:['alt_zh','本機分區圖片'],zh:['title_zh','分區驗證 175'],en:['title_en','Test bilingual 175'],packaging:['specification_zh','測試規格欄'],seo:['seo_title_en','Test 175 SEO']}
   for(const [k,[name,v]] of Object.entries(staged)){
+    await page.locator('.cl-language select').selectOption(name.endsWith('_en')?'en':'zh')
     await click(k)
     await field(name).fill(v)
   }
   await click('images')
   for(const [k,[name,v]] of Object.entries(staged)){
+    await page.locator('.cl-language select').selectOption(name.endsWith('_en')?'en':'zh')
     await click(k)
     assert.equal(await field(name).inputValue(),v)
   }
@@ -126,6 +132,7 @@ try{
   await page.waitForTimeout(750)
   await open(created.id)
   for(const [k,[name,v]] of Object.entries(staged)){
+    await page.locator('.cl-language select').selectOption(name.endsWith('_en')?'en':'zh')
     await click(k)
     assert.equal(await field(name).inputValue(),v)
     result.edits.push(name)

@@ -155,7 +155,8 @@ async function bilingual(){
   const live=(await getEntry('products',item.slug)).item
   const path='/content/products/'+live.id
   await contentEdit(path)
-  await a.locator('[data-cl-section=en]').click()
+  await a.locator('[data-cl-section=content]').click()
+  await a.locator('.cl-language select').selectOption('en')
   await a.locator('#field-title_en').fill('')
   await a.locator('[data-cl-locale=products][data-state="翻譯未完成"]').waitFor()
   const saved=await storeDraft(path)

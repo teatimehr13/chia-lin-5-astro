@@ -1,6 +1,6 @@
 /* Layout is opt-in. EmDash keeps ownership of the form, media picker,
    draft, validation, comments and contenteditable surface. */
-form:is([data-cl-editor=homepages],[data-cl-editor=site_pages],[data-cl-editor=site_settings],[data-cl-editor=news]):has(#cl-product-fields) {
+form:is([data-cl-editor=products],[data-cl-editor=homepages],[data-cl-editor=site_pages],[data-cl-editor=site_settings],[data-cl-editor=news]):has(#cl-product-fields) {
   --pair:clamp(135px,22%,166px) minmax(0,480px);
   --gap:8px 24px;
   --rule:1px solid var(--color-kumo-line);
@@ -91,6 +91,12 @@ form:is([data-cl-editor=homepages],[data-cl-editor=site_pages],[data-cl-editor=s
     & [data-cl-sections]+.cl-setting {position:static;z-index:auto;padding-inline-start:0}
     & .cl-language {grid-column:1/-1;justify-content:end;position:relative!important;top:auto}
   }
+}
+
+form[data-cl-editor=products]:has(#cl-product-fields) {
+  & [data-cl-advanced] {border-top:0}
+  & [data-editorial-field=gallery] > button.absolute {top:18px!important}
+  & label[for=field-gallery] {padding-inline-start:1.5rem!important}
 }
 
 form[data-cl-editor=news]:has(#cl-product-fields) {

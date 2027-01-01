@@ -115,7 +115,7 @@ try {
 
     await page.goto(admin+'products/new')
     await page.locator('#field-code').fill('A3-'+width)
-    await page.locator('[data-cl-section=zh]').click()
+    await page.locator('[data-cl-section=content]').click()
     await page.locator('#field-title_zh').fill('新增缺圖測試')
     await page.locator('[data-cl-section=images]').click()
     await page.locator('[data-editorial-field=gallery]').getByText('新增第一個項目').click()

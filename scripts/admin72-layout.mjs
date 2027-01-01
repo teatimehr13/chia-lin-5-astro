@@ -176,7 +176,7 @@ try {
   }
   await view(1024,768)
   await edit('products','product-106')
-  await tab('zh')
+  await tab('content')
   const comment=page.locator('[data-editorial-field=title_zh] > button.absolute').first()
   const trigger=await comment.boundingBox()
   await finger('touchStart',trigger.x+trigger.width/2,trigger.y+trigger.height/2)
