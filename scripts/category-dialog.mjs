@@ -78,6 +78,9 @@ try{
     assert.equal(await tree.locator('tbody tr').count(),count)
     assert.equal(await p.locator('#chia-order').count(),medicine?1:0)
     if(medicine){
+      assert.equal(await tree.locator('th').count(),3)
+      assert.equal(await tree.locator('th').last().innerText(),'商品數')
+      assert(await tree.locator('tbody tr').evaluateAll(rows=>rows.every(row=>row.cells.length===3 && row.querySelectorAll('a').length===1)))
       const fold=tree.locator('.cl-fold').first()
       const rect=await fold.boundingBox()
       const txt=await fold.locator('+a').boundingBox()
