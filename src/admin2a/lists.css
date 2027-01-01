@@ -1,7 +1,9 @@
+/* The native toolbar unmounts in Trash. Only offer the category
+   dialog on the active list, retaining direct editor bookmarks. */
+main a[href^="/_emdash/admin/content/product_categories/new"],
+main a[href^="/_emdash/admin/content/news_categories/new"],
 main:has([data-cl-list="homepages"]) a[href*="/homepages/new"],
 main:has([data-cl-list="site_settings"]) a[href*="/site_settings/new"],
-main:has([data-cl-list="product_categories"]) a[href*="/product_categories/new"],
-main:has([data-cl-list="news_categories"]) a[href*="/news_categories/new"],
 main:has([data-cl-tree="topics"]) :has(> [data-cl-list="news_categories"]),
 [data-cl-list="product_categories"] > div:has(.emdash-status-filter-trigger),
 [data-cl-tree], [data-cl-list="product_categories"] > :is(input,select) {display:none}

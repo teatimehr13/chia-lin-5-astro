@@ -34,6 +34,32 @@ const publish=async()=>{
   await one(modal,'發佈').click()
   await modal.waitFor({state:'hidden'})
 }
+
+async function trash(page,c,viewer){
+  const trigger=page.locator('main a[href^="'+admin+c+'/new"]:visible')
+  const add=page.getByRole('button',{name:/新增(藥品|消息)分類/})
+  const tab=page.getByRole('tab',{name:/回收桶/})
+  for(const width of [1440,390]){
+    await page.setViewportSize({width,height:width===390?844:900})
+    await tab.click()
+    await page.locator('[data-cl-tree]').waitFor({state:'detached'})
+    assert.equal(await trigger.count(),0)
+    assert.equal(await add.count(),0)
+    await page.screenshot({path:dir+c+'-trash-'+(viewer?'viewer':'admin')+width+'.png'})
+    await page.getByRole('tab',{name:/全部/}).first().click()
+    await page.locator('[data-cl-tree] tbody a').first().waitFor()
+    assert.equal(await trigger.count(),0)
+    if(viewer)assert.equal(await add.count(),0)
+    else {
+      await add.click()
+      await page.locator('[data-cl-category-dialog] #field-title_zh:enabled').waitFor()
+      await page.keyboard.press('Escape')
+      await page.locator('[data-cl-category-dialog]').waitFor({state:'hidden'})
+    }
+  }
+  await page.setViewportSize({width:1500,height:980})
+  console.log('B47',c,viewer?'viewer':'admin','OK')
+}
 let decline=false
 p.on('dialog',dialog=>decline ? dialog.dismiss() : dialog.accept())
 try{
@@ -47,6 +73,7 @@ try{
     await tree.locator('tbody a').first().waitFor()
     const add=p.getByRole('button',{name:new RegExp('新增'+label)})
     await add.waitFor()
+    await trash(p,c,false)
     assert.equal(await tree.locator('tbody tr').count(),count)
     assert.equal(await p.locator('#chia-order').count(),medicine?1:0)
     if(medicine){
@@ -196,6 +223,8 @@ try{
     v.on('pageerror',e=>errors.push(e.message))
     for(const c of ['product_categories','news_categories']){
       await v.goto(admin+c)
+      await v.locator('[data-cl-tree] tbody a').first().waitFor()
+      await trash(v,c,true)
       await v.locator('[data-cl-tree] tbody a').first().click()
       const view=v.locator('[data-cl-category-dialog]')
       await view.getByText(/僅供檢視/).waitFor()

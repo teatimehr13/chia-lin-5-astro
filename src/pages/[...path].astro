@@ -28,6 +28,33 @@ if (nonce) Astro.response.headers.set('Content-Security-Policy', [
 <html lang={en?'en':'zh-TW'} class={front?'briefing noto cl-reading english-headings mixed-widths aligned-widths caption-above':'briefing noto english-headings caption-above aligned-widths cl-inner'} data-rhythm="I" data-facts={front?'FI':undefined}>
 <head><Head site={s} {nonce}/></head>
 <body id="top" class:list={{scrolled:!front}}>
+  <script is:inline {nonce}>
+    // SSR controls can be clicked before boot.js or the saved selection arrives.
+    // Replay against the enhanced nodes so their product IDs and return URLs are current.
+    ;(()=>{
+      const pending=[]
+      const capture=event=>{
+        const control=event.target.closest('button,a[data-return],a[data-product],a[data-inquiry],a[data-switch]')
+        if(!control||!control.closest('main,#mast'))return
+        event.preventDefault()
+        event.stopImmediatePropagation()
+        if(control===pending.at(-1)&&control.matches('[data-pick],#carry'))return
+        pending.push(control)
+      }
+      const release=()=>{
+        document.removeEventListener('click',capture,true)
+        document.removeEventListener('error',failure,true)
+        for(const control of pending)if(control.isConnected)control.click()
+        pending.length=0
+      }
+      const failure=event=>{
+        if(event.target.matches?.('script[src="/mix/boot.js"]'))release()
+      }
+      document.addEventListener('click',capture,true)
+      document.addEventListener('error',failure,true)
+      document.addEventListener('chia-controls-ready',release,{once:true})
+    })()
+  </script>
   <a class="skip" href={'#'+skip}>{en?'Skip to content':'跳至主要內容'}</a>
   <Header site={s}/>
   {front ? <Home {lang} {home} {info} {urls} {news} {catalog}/> : <>

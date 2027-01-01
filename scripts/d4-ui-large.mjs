@@ -46,25 +46,26 @@ try {
   })
   await page.goto('/_emdash/admin'+news+'?locale=zh-TW')
   const topic=page.locator('[data-cl-topics]'), select=topic.locator('select')
-  const refresh=()=>topic.getByRole('button',{name:'重新讀取'}).click()
+  const retry=topic.getByRole('button',{name:'重新讀取'})
   const shipped=select.locator('option[value=shipping]:not(:disabled)')
   await topic.locator('[role=alert]').waitFor()
   check('failure on second page, no partial results', await select.isDisabled() && await select.inputValue()==='shipping' && await select.locator('option').count()===2)
   mode='pass'
-  await refresh()
+  await retry.click()
   await shipped.waitFor({state:'attached'})
   const options=await select.locator('option').evaluateAll(options=>options.map(o=>o.value))
   const expected=['-',...all.map(t=>({...t.data,slug:t.slug})).sort(compareRank).map(t=>t.slug)]
   assert.deepEqual(options,expected)
   check('all sorted plus unclassified',options.length===103,options.length)
+  check('no retry after success',await retry.count()===0)
   if(second.items.some(t=>t.slug==='shipping')){
     mode='missing'
-    await refresh()
+    await page.reload()
     await select.locator('option:disabled').filter({hasText:'目前未發布'}).waitFor({state:'attached'})
     check('missing published option stays selected',await select.inputValue()==='shipping')
   }
   mode='delay'
-  await refresh()
+  await page.reload()
   await Promise.race([pending.promise,page.waitForTimeout(7000).then(()=>{throw Error('second page not requested')})])
   await page.locator('a[href*="/content/news"]:not([href*="news_categories"])').first().click()
   await page.locator('tbody tr').first().waitFor()

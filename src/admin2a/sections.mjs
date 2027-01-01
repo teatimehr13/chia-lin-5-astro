@@ -93,7 +93,14 @@ export function mountSections(fields, previous, sections = productSections, owne
       row.toggleAttribute('data-cl-hidden', hidden)
     })
     page?.sync(key)
-    if (scroll && page) buttons.find(b=>b.dataset.clSection===key)?.scrollIntoView({block:'nearest',inline:'nearest'})
+    // Validation and translation jumps also switch tabs. Scroll just the
+    // tab strip so focusing the target field keeps control of the canvas.
+    if (nav.scrollWidth > nav.clientWidth) {
+      const tab=nav.querySelector('[aria-selected=true]').getBoundingClientRect()
+      const bounds=nav.getBoundingClientRect()
+      const delta=tab.left<bounds.left ? tab.left-bounds.left : Math.max(0,tab.right-bounds.right)
+      if (delta) nav.scrollLeft+=delta
+    }
     if (scroll) fields.closest('[data-emdash-editor-canvas]')?.scrollTo(0, 0)
   }
   nav.onkeydown = event => {

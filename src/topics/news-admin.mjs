@@ -24,9 +24,34 @@ export function newsAdmin() {
       page=check(page,'=> fetchContentList(collection, {','=> clNewsList.fetchPage(collection, {')
       page=check(page,'items: contentList.items,','items: clNewsList.decorate(contentList.items), newsFilter:clNewsList.filter,')
       page=check(page,'dateField: collectionConfig.dateField,','dateField: collection==="news" ? "article_date" : collectionConfig.dateField,')
+      // The old product toggle records intent, not public availability.
+      // Keep the stored flag intact for existing drafts and native API users.
+      page=check(page,'const field = collectionConfig.fields[slug];',
+        'if(collection==="products" && slug==="english_enabled")return []; const field = collectionConfig.fields[slug];')
       page=check(page,'const listColumns = (collectionConfig.listColumns','const listColumns = collection==="news" ? clNewsList.columns : (collectionConfig.listColumns')
       let code=source.slice(0,start)+page+source.slice(end)
+      // EmDash reuses the list component across collections. Give each
+      // collection its own router key, keeping in-list sorting mounted.
+      code=check(code,'component: ContentListPage,',
+        'component: ContentListPage, remountDeps: ({params})=>params.collection,')
       code=check(code,'function ContentList({ collection,','function ContentList({ newsFilter, collection,')
+      // EmDash caches the shell role for five minutes and always renders
+      // both Trash commands. Recheck on entry with its native user query.
+      // Changing the row key also closes an open confirmation on role loss.
+      code=check(code,'const tabPagination = activeTab',`const clCategoryTrash = activeTab!=="all" &&
+          (collection==="product_categories" || collection==="news_categories");
+        const clTrashUser = useQuery({...currentUserQueryOptions(),
+          queryKey:["chia-category-trash",collection,activeTab],enabled:clCategoryTrash,staleTime:0,gcTime:0});
+        const clReadOnly = clCategoryTrash && (userRole!==50 || !clTrashUser.isSuccess ||
+          clTrashUser.fetchStatus!=="idle" || clTrashUser.data?.role!==50);
+        const tabPagination = activeTab`)
+      const row=code.match(/onRestore,\s*onPermanentDelete\s*\}, item\.id\)\)/)?.[0]
+      const menu=code.slice(code.indexOf('function TrashedListItem(')).match(/children: \[[^\n]*\bRowActionsMenu, \{/)?.[0]
+      if (!row || !menu || !code.includes('function currentUserQueryOptions()'))
+        this.error('Recheck EmDash category Trash after upgrade')
+      code=check(code,row,'onRestore:clReadOnly?undefined:onRestore, onPermanentDelete:clReadOnly?undefined:onPermanentDelete }, clReadOnly?"readonly-"+item.id:item.id))')
+      const trashStart=code.indexOf('function TrashedListItem(')
+      code=code.slice(0,trashStart)+check(code.slice(trashStart),menu,menu.replace('children: [','children: (onRestore || onPermanentDelete) && ['))
       // Native narrow rows collapse custom columns. Include the category
       // alongside the date in their existing wrapping metadata.
       const mobile=code.match(/statusBadge,\s*localeChip,\s*formattedDate\s*\]/)?.[0]

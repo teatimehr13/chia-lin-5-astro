@@ -3,22 +3,7 @@
 ;(()=>{
   const {catalog}=window.ChiaWP
   const files=document.currentScript.dataset.files.split(' ')
-  // A saved selection is asynchronous. Preserve the first click (especially
-  // "back to results" with its page/scroll fragment) while the picker starts.
-  let pending
-  const capture=event=>{
-    const control=event.target.closest('button,a[data-return],a[data-product],a[data-inquiry]')
-    if(!control||!control.closest('main,#mast'))return
-    pending=control
-    event.preventDefault()
-    event.stopImmediatePropagation()
-  }
-  const release=()=>{
-    document.removeEventListener('click',capture,true)
-    if(pending?.isConnected)pending.click()
-    pending=null
-  }
-  document.addEventListener('click',capture,true)
+  const release=()=>document.dispatchEvent(new Event('chia-controls-ready'))
   function start(){
     for(const file of files){
       const script=document.createElement('script')
