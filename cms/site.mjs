@@ -10,7 +10,7 @@ const pair = (key, label, type, required = false) => [
 ]
 const group = (slug, label, sortOrder, fields, listColumns = []) => ({
   slug, label, labelSingular: label, sortOrder, titleField: 'title_zh',
-  supports: ['drafts', 'revisions'], admin: { listColumns }, fields
+  supports: ['drafts', 'revisions'], admin: { listColumns, ...(['site_settings', 'homepages', 'site_pages'].includes(slug) ? {quickCreate:false} : {}) }, fields
 })
 export const collections = [
   group('site_settings', '網站設定', 3, [

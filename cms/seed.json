@@ -21,8 +21,7 @@
         "listColumns": [
           "code",
           "nhi",
-          "rank",
-          "english_enabled"
+          "rank"
         ]
       },
       "supports": [
@@ -286,7 +285,8 @@
         "listColumns": [
           "phone",
           "email"
-        ]
+        ],
+        "quickCreate": false
       },
       "fields": [
         {
@@ -381,7 +381,8 @@
         "revisions"
       ],
       "admin": {
-        "listColumns": []
+        "listColumns": [],
+        "quickCreate": false
       },
       "fields": [
         {
@@ -661,7 +662,8 @@
       "admin": {
         "listColumns": [
           "title_en"
-        ]
+        ],
+        "quickCreate": false
       },
       "fields": [
         {

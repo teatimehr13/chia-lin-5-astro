@@ -9,6 +9,7 @@ import { handleContentCreate, handleContentGet, handleContentList, handleContent
   handleContentUnpublish, handleMediaCreate } from 'emdash'
 import seed from '../fixtures/legacy-seed.json' with { type: 'json' }
 import { collections } from '../cms/site.mjs'
+import currentSeed from '../cms/seed.json' with {type:'json'}
 import fixture from '../fixtures/site/records.json' with { type: 'json' }
 import { importSite } from './site-cms.mjs'
 import { settings, homeContent, newsItems, renderBody } from '../src/site/content.ts'
@@ -61,10 +62,26 @@ async function memory(t) {
 
 test('非商品四組欄位與整合 seed 相同，保留原生雙語修訂、媒體、重複列、精選商品關聯', () => {
   const original=structuredClone(collections)
+  // The archived import predates native dashboard preferences.
+  for(const c of original)delete c.admin.quickCreate
   original.find(c=>c.slug==='homepages').fields.find(f=>f.slug==='featured').label='精選品項（依順序顯示前八件）'
   assert.deepEqual(seed.collections.filter(c => collections.some(s => s.slug === c.slug)), original)
   assert.equal(collections.find(c=>c.slug==='homepages').fields.find(f=>f.slug==='featured').label,'精選品項')
   assert.deepEqual(validateSeed(seed), { valid: true, errors: [], warnings: [] })
+})
+
+test('新站套用原生商品列表欄位，控制台僅關閉三個固定頁快速新增',async t=>{
+  const db=new Kysely({dialect:createDialect({url:':memory:'})})
+  t.after(()=>db.destroy())
+  await runMigrations(db)
+  await applySeed(db,currentSeed,{includeContent:false})
+  const rows=await db.selectFrom('_emdash_collections').select(['slug','admin_config']).execute()
+  const admin=Object.fromEntries(rows.map(r=>[r.slug,JSON.parse(r.admin_config ?? '{}')]))
+  assert.equal(rows.length,7)
+  assert.deepEqual(admin.products.listColumns,['code','nhi','rank'])
+  assert.deepEqual(Object.keys(admin).filter(slug=>admin[slug].quickCreate===false).sort(),['homepages','site_pages','site_settings'])
+  for(const c of collections)assert.deepEqual(admin[c.slug],c.admin)
+  assert.ok(await db.selectFrom('_emdash_fields').select('slug').where('collection_id','=',db.selectFrom('_emdash_collections').select('id').where('slug','=','products')).where('slug','=','english_enabled').executeTakeFirst())
 })
 
 test('原生記憶體 SQLite 匯入、唯讀比對、重跑不覆寫，已下架內容不重發', async t => {

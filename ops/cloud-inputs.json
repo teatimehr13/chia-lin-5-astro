@@ -1,5 +1,5 @@
 {
-  "seedSHA256": "a373045746fbfd8942fd1efc066e6292c38b3c54ebb73440658a10430aff19a4",
+  "seedSHA256": "1480a45f0b89506965db03ceafb7f5e543e334f72b482f4dfc39cdfac1d8be59",
   "files": [
     "astro.config.mjs",
     "cloudflare.config.ts",

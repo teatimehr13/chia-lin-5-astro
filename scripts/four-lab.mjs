@@ -25,7 +25,7 @@ export function makeFour(kind,port,opts={}){
   if(!opts.legacy) {
     project.conversion=installD4(project)
     installUI(project)
-    if (kind==='ui'||kind==='studio'||opts.settings) installSettings(project)
+    installSettings(project,kind==='ui'||kind==='studio'||!!opts.settings)
     installInquiry(project)
     if (kind==='studio' || kind==='ui' || opts.medicine) installMedicine(project)
   }

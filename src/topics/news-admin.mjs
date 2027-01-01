@@ -24,10 +24,6 @@ export function newsAdmin() {
       page=check(page,'=> fetchContentList(collection, {','=> clNewsList.fetchPage(collection, {')
       page=check(page,'items: contentList.items,','items: clNewsList.decorate(contentList.items), newsFilter:clNewsList.filter,')
       page=check(page,'dateField: collectionConfig.dateField,','dateField: collection==="news" ? "article_date" : collectionConfig.dateField,')
-      // The old product toggle records intent, not public availability.
-      // Keep the stored flag intact for existing drafts and native API users.
-      page=check(page,'const field = collectionConfig.fields[slug];',
-        'if(collection==="products" && slug==="english_enabled")return []; const field = collectionConfig.fields[slug];')
       page=check(page,'const listColumns = (collectionConfig.listColumns','const listColumns = collection==="news" ? clNewsList.columns : (collectionConfig.listColumns')
       let code=source.slice(0,start)+page+source.slice(end)
       // EmDash reuses the list component across collections. Give each
