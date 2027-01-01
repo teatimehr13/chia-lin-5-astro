@@ -163,7 +163,7 @@ try {
     }finally{await context.close()}
   }
   // Leave browser-managed link gestures alone even before boot.js arrives.
-  async function newTab(path,selector,tag,selection=false) {
+  async function newTab(path,selector,tag,selection=false,stage=selection&&path!=='/products/'?'query':'boot') {
     const context=await browser.newContext({baseURL:origin,viewport:{width:1440,height:960}})
     const page=await context.newPage()
     const gate=Promise.withResolvers(), held=Promise.withResolvers()
@@ -176,7 +176,7 @@ try {
         problems.push(url.pathname)
         return route.abort()
       }
-      if(block&&url.pathname===(selection&&path!=='/products/'?'/api/catalogue.json':'/mix/boot.js')){
+      if(block&&stage!=='ready'&&url.pathname===(stage==='query'?'/api/catalogue.json':'/mix/boot.js')){
         block=false
         held.resolve()
         await gate.promise
@@ -199,7 +199,10 @@ try {
         block=true
       }
       const navigation=page.goto(path,{timeout:60000})
-      await Promise.race([held.promise,delay(30000,null,{ref:false}).then(()=>assert.fail('No startup delay'))])
+      if(stage==='ready'){
+        await navigation
+        await page.waitForFunction(()=>document.querySelector('#carry b')?.textContent==='1')
+      }else await Promise.race([held.promise,delay(30000,null,{ref:false}).then(()=>assert.fail('No startup delay'))])
       if(contact){
         await page.locator('#request [name=company]').fill('Sample organisation')
         await page.locator('#iq-note').fill('Unsent note')
@@ -226,6 +229,18 @@ try {
         const rows=await tab.evaluate(()=>JSON.parse(sessionStorage.getItem('chia-lin.preview.inquiry.v2')).map(row=>row.slice(0,2)))
         assert.deepEqual(rows,[['155',42]])
         assert(!new URL(tab.url()).hash.startsWith('#clq='))
+      }
+      if(destination.hash==='#service'||destination.hash==='#about'){
+        await other.bringToFront()
+        await other.waitForLoadState('load')
+        const target=other.locator(destination.hash)
+        await target.waitFor()
+        await other.waitForTimeout(600)
+        const y=(await target.boundingBox()).y
+        assert.equal(new URL(other.url()).hash,destination.hash)
+        console.log('B56',tag,stage,'section top',y)
+        assert(y>=0&&y<140,'section top '+y)
+        await other.screenshot({path:folder+'/destination-'+tag+'.png'})
       }
       await page.screenshot({path:folder+'/ctrl-'+tag+'.png'})
       console.log(selection==='cart'?'B55':'B52',tag,'original retained and new page landed')
@@ -255,6 +270,12 @@ try {
     for(const [tag,selector] of [['return','a[data-return]'],['logo','#mast a.logo'],
       ['news','#mast .rail a[href="/news/"]'],['switch','#mast a.lang'],['inquiry','#mast .rail a[data-inquiry]']])
       await newTab(product,selector,'cart-'+tag,'cart')
+    for(const [path,selector,tag,stage] of [
+      ['/contact/','#mast .rail a[href="/#service"]','service-zh','boot'],
+      ['/contact/','#mast .rail a[href="/#service"]','service-zh-ready','ready'],
+      ['/en/contact-us/','#mast .rail a[href="/en/#service"]','service-en'],
+      ['/contact/','#mast .rail a[href="/#about"]','about-zh']
+    ])await newTab(path,selector,tag,'cart',stage)
     assert.deepEqual(problems,[])
   } finally {await browser.close()}
 } finally {await server.close()}

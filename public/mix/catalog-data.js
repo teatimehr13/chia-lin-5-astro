@@ -247,6 +247,13 @@
         for (const name of params) query.delete(name)
         url.hash = carried[2] || ''
         history.replaceState(history.state,'',url)
+        // replaceState restores the address but does not follow its fragment.
+        // Use the original section's scroll margin without adding history.
+        if (url.hash) {
+          let id = url.hash.slice(1)
+          try { id = decodeURIComponent(id) } catch { /* literal fragment */ }
+          document.getElementById(id)?.scrollIntoView({block:'start',behavior:'instant'})
+        }
       }
     } else if (enabled && oldLink) {
       const [codes, amounts, products, versions] = params.map(key=>query.get(key)?.split(','))
