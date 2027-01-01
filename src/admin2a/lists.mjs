@@ -6,7 +6,7 @@ import './lists.css'
 const node = (tag,text,props) => Object.assign(document.createElement(tag),{textContent:text},props)
 const normalize = s => s.normalize('NFKC').trim().toLowerCase()
 
-function medicineList(toolbar,canEdit) {
+function medicineList(toolbar) {
   const host = node('section','')
   host.dataset.clTree = ''
   const bar = toolbar.parentElement
@@ -16,7 +16,7 @@ function medicineList(toolbar,canEdit) {
   const parent = node('select','',{ariaLabel:'篩選上層分類'})
   toolbar.prepend(query,parent)
   const folded = new Set()
-  let rows = [], parents, paths, request, action='查看'
+  let rows = [], parents, paths, request
   function render() {
     const filter = parent.value, search = normalize(query.value)
     const include = new Set()
@@ -28,7 +28,7 @@ function medicineList(toolbar,canEdit) {
     }
     const table = node('table','')
     const header = table.createTHead().insertRow()
-    for (const title of ['中文名稱','英文名稱','商品數',action]) header.append(node('th',title))
+    for (const title of ['中文名稱','英文名稱','商品數']) header.append(node('th',title))
     const toggle = node('button',folded.size ? '全部展開' : '全部收合',{type:'button',onclick(){
       if (folded.size) folded.clear()
       else parents.forEach(r => folded.add(r))
@@ -63,7 +63,6 @@ function medicineList(toolbar,canEdit) {
       if (row.draft) name.append(node('small','草稿'))
       tr.insertCell().textContent = row.title_en || '—'
       tr.insertCell().textContent = row.count
-      tr.insertCell().append(node('a',action,{href,ariaLabel:action+title}))
     }
     host.replaceChildren(table)
     if (!body.rows.length) host.append(node('p','沒有符合的分類',{role:'status'}))
@@ -74,11 +73,10 @@ function medicineList(toolbar,canEdit) {
     request = new AbortController()
     const {signal} = request
     try {
-      const [categories,products,admin] = await Promise.all([
-        contentRows('product_categories',signal,true),contentRows('products',signal,true),canEdit
+      const [categories,products] = await Promise.all([
+        contentRows('product_categories',signal,true),contentRows('products',signal,true)
       ])
       if (signal.aborted) return
-      action=admin?'編輯':'查看'
       const index = new Map(categories.map(r=>[r.group,r]))
       const previous = new Set([...folded].map(r=>r.id))
       folded.clear()
@@ -183,7 +181,7 @@ function categoryControls(toolbar,name,startSorting) {
   const path='/_emdash/admin/content/'+name+'/'
   const medicine=name==='product_categories'
   const canEdit=categoryAdmin(signal).catch(()=>false)
-  const list=medicine ? medicineList(toolbar,canEdit) : topicList(toolbar,canEdit)
+  const list=medicine ? medicineList(toolbar) : topicList(toolbar,canEdit)
   const dialog=list.dialog ?? categoryDialog(name,list.refresh)
   const original=main.querySelector('a[href^="'+path+'new"]')
   const add=node('button',medicine?'＋ 新增藥品分類':'＋ 新增消息分類',{

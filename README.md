@@ -31,7 +31,7 @@ Astro、EmDash 與 Cloudflare Workers Free 專案。此私有庫保存站台原�
 | 後台入口 | 已發布筆數 | 欄位數 | 沿用原生功能後增加的操作 |
 | --- | ---: | ---: | --- |
 | 商品 `products` | 176 | 29 | 基本資料、商品圖片、商品內容、包裝規格四分頁，共用語言選單。列表加分類篩選與同頁排序，隱藏舊英文開關欄。相簿首張有效圖片同步主圖，可指定主圖。舊單圖載入相簿。舊包裝、關聯及英文開關留存並隱藏。[分頁](src/admin2a/sections.mjs)／[相簿](src/admin2a/gallery.mjs) |
-| 藥品分類 `product_categories` | 44 | 4 | 雙語名稱、上層與順位。自訂新增／編輯彈窗和階層排序，商品編輯沿用原生分類樹，加上先選上層、取消整支與搜尋保留上層。[彈窗](src/admin2a/category-dialog.mjs)／[分類樹](src/admin2a/medicine-tree.mjs) |
+| 藥品分類 `product_categories` | 44 | 4 | 列表顯示中文名稱、英文名稱及商品數，點中文名稱依權限編輯或查看，箭頭展開或收合子分類。自訂新增／編輯彈窗和階層排序，商品編輯沿用原生分類樹，加上先選上層、取消整支與搜尋保留上層。[彈窗](src/admin2a/category-dialog.mjs)／[分類樹](src/admin2a/medicine-tree.mjs) |
 | 網站設定 `site_settings` | 1 | 18 | 基本設定、聯絡資訊、頁尾設定。含雙語站名／簡介、Logo、網站圖示、分享圖、電話、Email、雙語地址、頁尾選單／文字、版權和社群。舊傳真與導覽欄位隱藏。[設定](src/admin2a/settings.mjs) |
 | 首頁 `homepages` | 1 | 17 | 六分頁共用語言選單，保留未儲存輸入。圖文與選品分開維護。副本有五組輪播、四組服務、八件精選及三處據點。八件是當前選品數量。[分頁](src/site/admin.mjs)／[選品](src/admin2a/featured.mjs) |
 | 聯絡與隱私 `site_pages` | 1 | 6 | 聯絡頁、隱私權政策兩分頁，對應兩個前台網址。共用一筆草稿與發布版本。政策內手填的聯絡資料需另外維護。[固定頁](src/admin2a/page.mjs) |
