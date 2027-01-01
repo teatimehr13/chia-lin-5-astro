@@ -1,4 +1,4 @@
-import {createElement as h, useEffect, useRef, useState} from 'react'
+import {createElement as h, useEffect, useLayoutEffect, useRef, useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {Button} from '@cloudflare/kumo/components/button'
 import {Input} from '@cloudflare/kumo/components/input'
@@ -60,6 +60,7 @@ function CategoryForm({collection,id,remove,dialog,close,refresh}) {
   const writing = useRef(false)
   const item = record?.item
   const dirty = JSON.stringify(valuesOf(item,medicine))!==JSON.stringify(data)
+  const loading = state==='loading'
   const pending = state==='saving'
   const editable = state==='edit'
   const publish = !!item && !dirty && (item.status==='draft' || !!item.draftRevisionId)
@@ -69,6 +70,14 @@ function CategoryForm({collection,id,remove,dialog,close,refresh}) {
   const focus = field=>dialog.querySelector('#field-'+field)?.focus()
   const allowExit = ()=>!writing.current && (!dirty || window.confirm('放棄尚未儲存的分類變更？'))
   const cancel = ()=>{if(allowExit())close()}
+
+  // Open only after React has mounted the full, disabled form. Keep the
+  // fields in place when a draft or translation notice appears below them.
+  useLayoutEffect(()=>{
+    if (!dialog.isConnected) return
+    dialog.showModal()
+    if (!remove) dialog.style.setProperty('--cl-form-half', dialog.offsetHeight / 2 + 'px')
+  },[dialog,remove])
 
   useEffect(()=>{
     const controller = new AbortController()
@@ -112,7 +121,7 @@ function CategoryForm({collection,id,remove,dialog,close,refresh}) {
       unblock?.()
     }
   })
-  useEffect(()=>{if(editable && !remove)focus('title_zh')},[state==='loading'])
+  useEffect(()=>{if(editable && !remove)focus('title_zh')},[loading])
 
   async function submit(event,explicit=false){
     event.preventDefault()
@@ -169,17 +178,17 @@ function CategoryForm({collection,id,remove,dialog,close,refresh}) {
     h('label',{htmlFor:'field-'+key},label,key==='title_en' && h('small',null,'（選填）')),
     h(Input,{id:'field-'+key,value:data[key],required:key==='title_zh',
       onChange:e=>change(key,e.target.value)}))
-  return h('form',{onSubmit:submit,noValidate:true},
+  return h('form',{onSubmit:submit,noValidate:true,'aria-busy':loading},
     h('header',null,
       h('h2',{id:'cl-category-title'},(state==='readonly'?'查看':remove?'刪除':id||item?'編輯':'新增')+title),
       h(Button,{type:'button',variant:'ghost',disabled:pending,onClick:cancel,'aria-label':'關閉'},'×')),
-    state==='loading' ? h('p',{role:'status'},'正在載入…') :
+    remove && loading ? h('p',{role:'status'},'正在載入…') :
     remove ? item && state!=='readonly' && h('p',null,'確定將「'+data.title_zh+'」'+(item.draftRevisionId?'及其草稿':'')+'移至回收桶？') :
     h('fieldset',{disabled:!editable},
       textField('title_zh','中文名稱'),
       textField('title_en','英文名稱'),
       medicine && h('div',{'data-editorial-field':'parent'},
-        h(Picker,{id:'field-parent',categoryId:item?.id,value:data.parent,onChange:v=>change('parent',v)}))),
+        h(Picker,{id:'field-parent',loading,categoryId:item?.id,value:data.parent,onChange:v=>change('parent',v)}))),
     state==='readonly' && h('p',{role:'status'},'僅供檢視。只有管理員可以修改分類。'),
     error ? h('p',{role:'alert'},error) :
       !remove && editable && h('div',null,
@@ -190,6 +199,7 @@ function CategoryForm({collection,id,remove,dialog,close,refresh}) {
         publish && h('p',{role:'status'},'目前為草稿，發佈後才會更新前台。')),
     h('footer',null,
       h(Button,{type:'button',variant:'secondary',disabled:pending,onClick:cancel},remove||dirty?'取消':'關閉'),
+      loading && !remove ? h(Button,{type:'button',disabled:true},'載入中…') :
       (editable||pending) && h(Button,{
         type:publish||remove?'button':'submit',variant:remove?'destructive':'primary',disabled:pending||(!remove&&!dirty&&!publish),
         onClick:publish||remove?e=>submit(e,true):undefined
@@ -216,6 +226,5 @@ export function categoryDialog(collection,refresh) {
     const root=createRoot(dialog)
     active={dialog,root,trigger}
     root.render(h(CategoryForm,{collection,id,remove,dialog,close:dispose,refresh}))
-    dialog.showModal()
   }}
 }

@@ -93,6 +93,27 @@ try{
       await p.setViewportSize({width,height:width===1440?900:800})
       await shot(c+'-list-'+width)
       assert(await tree.evaluate(el=>el.clientWidth>=el.scrollWidth))
+      // Hold the permission check so even a fast local API shows the first frame.
+      let release
+      const gate=new Promise(resolve=>{release=resolve})
+      const hold=async route=>{await gate;await route.continue()}
+      const auth='**/_emdash/api/auth/me'
+      await p.route(auth,hold,{times:1})
+      const bounds=()=>modal.evaluate(el=>[el,el.querySelector('#field-title_zh'),el.querySelector('#field-title_en')].map(node=>node.getBoundingClientRect().top))
+      let initial
+      try {
+        await Promise.all([p.waitForRequest(auth),tree.locator('tbody a').first().click()])
+        await modal.locator('form[aria-busy=true]').waitFor()
+        assert(await z.isDisabled() && await e.isDisabled())
+        if(medicine)assert(await roots.isDisabled())
+        initial=await bounds()
+      } finally {
+        release()
+      }
+      await waitReady()
+      if(medicine)await modal.locator('#field-parent:enabled').waitFor()
+      assert.deepEqual(await bounds(),initial)
+      await close()
       if(!medicine){
         await one(tree,'出貨公告操作').click()
         await one(p.locator('[data-cl-topic-actions]'),'編輯').click()

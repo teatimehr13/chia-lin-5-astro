@@ -4,9 +4,9 @@ import {usePublished} from './options.mjs'
 
 const button = (label, click, props) => h('button', {type:'button', onClick:click, ...props}, label)
 
-export function Picker({id, label, value, onChange, categoryId}) {
+export function Picker({id, label, value, onChange, categoryId, loading=false}) {
   const field = id.slice('field-'.length)
-  const {list, refresh} = usePublished('product_categories', true)
+  const {list, refresh} = usePublished('product_categories', !loading)
   const selected = value ?? []
   if (!Array.isArray(selected) || !selected.every(v=>typeof v === 'string'))
     return h('p', {role:'alert'}, label+'格式異常，請先核對原稿。')
@@ -26,7 +26,7 @@ export function Picker({id, label, value, onChange, categoryId}) {
   const choices = (list || []).filter(item=>selected.includes(item.group) || allowed(item))
   return h('div',{'data-cl-picker':field},h('label',{htmlFor:id},'上層分類'),
     h('select',{id,disabled:!list,value:selected[0] || '',onChange:e=>onChange(e.target.value ? [e.target.value] : [])},
-      h('option',{value:''},'無上層分類（主分類）'),
+      h('option',{value:''},loading || list===null?'正在載入…':'無上層分類（主分類）'),
       selected[0] && !index.has(selected[0]) && h('option',{value:selected[0],disabled:true},list?'原分類已失效，請重選':'正在載入…'),
       choices.map(item=>h('option',{key:item.group,value:item.group,'data-slug':item.slug},describe(item)))),
     list === false && button('讀取失敗，重新讀取',refresh))
