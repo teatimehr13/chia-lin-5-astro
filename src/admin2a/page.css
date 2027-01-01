@@ -14,17 +14,17 @@ form:is([data-cl-editor=products],[data-cl-editor=homepages],[data-cl-editor=sit
   & .cl-page-heading {grid-column:1/-1;margin:0 0 16px;font-size:1.5rem;font-weight:600;line-height:1.25}
   & [data-cl-sections], & [data-cl-sections]+:is(.cl-language,.cl-setting) {
     position:sticky;top:var(--emdash-editor-sticky-top,0px);z-index:5;
-    background:var(--color-kumo-elevated,Canvas);border-bottom:var(--rule);
-    padding:4px 0 0;gap:22px;align-items:end;
+    background:var(--color-kumo-elevated,Canvas);
   }
-  & [data-cl-sections] {min-width:0;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin}
-  & [data-cl-sections]+:is(.cl-language,.cl-setting) {padding:4px 0 6px 8px;gap:6px;align-items:center;display:flex}
+  & [data-cl-sections] {display:grid;min-width:0;align-items:end;padding-top:4px}
+  & [data-cl-sections]+:is(.cl-language,.cl-setting) {
+    padding:4px 0 6px 8px;gap:6px;align-items:center;display:flex;
+    border-bottom:1px solid var(--color-kumo-hairline);
+  }
   & .cl-setting [role=status]:empty {display:none}
   & .cl-language {justify-self:end;width:max-content}
   & .cl-language svg {position:absolute;left:19px;pointer-events:none}
   & .cl-language select {font-size:14px;background:var(--color-kumo-control);padding:6px 9px 6px 32px;border:var(--rule);border-radius:7px}
-  & [data-cl-section] {white-space:nowrap;background:none;color:inherit;border:0;border-radius:0;border-bottom:2px solid transparent;padding:10px 0 12px;opacity:.75}
-  & [data-cl-section][aria-selected=true] {border-color:currentColor;font-weight:650;opacity:1}
   & #cl-product-fields {margin:0;width:100%;min-width:0;grid-column:1/-1}
   & [data-cl-off] {display:none!important}
   & #cl-product-fields > [data-editorial-field] {width:100%;padding:14px 0;margin:0;border-bottom:var(--rule)}
@@ -79,8 +79,6 @@ form:is([data-cl-editor=products],[data-cl-editor=homepages],[data-cl-editor=sit
     & .emdash-editor-page {--pair:minmax(0,480px);--gap:8px;padding:16px 16px 56px}
     & #cl-product-fields :is([id^=field-privacy_body],[id^=field-body_]) {--pair:minmax(0,1fr)}
     & .ProseMirror {padding:14px}
-    & [data-cl-sections] {gap:14px}
-    & [data-cl-section] {font-size:13px}
     & .cl-caption {gap:6px}
     & .cl-caption img {height:32px;width:62px}
     & .cl-caption .cl-mobile {width:22px}

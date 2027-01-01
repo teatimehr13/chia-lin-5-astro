@@ -72,27 +72,13 @@ body:has([data-cl-conflict]) #cl-product-fields { padding-bottom: 11rem; }
 /* Keep native comment buttons below sticky tabs even on hover. */
 #cl-product-fields { isolation: isolate; }
 #cl-product-fields [data-editorial-field] { scroll-margin-top: 7rem; }
-[data-cl-sections] {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .3rem;
-  position: sticky;
-  top: var(--emdash-editor-sticky-top, 0px);
-  z-index: 5;
-  padding-block: .5rem;
-  background: var(--color-kumo-elevated, Canvas);
-}
-[data-cl-section], [data-cl-conflict] button {
+[data-cl-conflict] button {
   font-size: .875rem;
   line-height: 1.4;
   border: 1px solid var(--color-kumo-line, #bbb);
   border-radius: .375rem;
   padding: .45rem .6rem;
   cursor: pointer;
-}
-[data-cl-section][aria-selected="true"] {
-  background: var(--color-kumo-default, CanvasText);
-  color: var(--color-kumo-elevated, Canvas);
 }
 [data-cl-conflict] {
   position: fixed;

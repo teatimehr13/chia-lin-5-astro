@@ -1,3 +1,6 @@
+import {createElement as h, useLayoutEffect} from 'react'
+import {createRoot} from 'react-dom/client'
+import {Tabs} from '@cloudflare/kumo/components/tabs'
 import { mountPage } from './page.mjs'
 // Keep all original controls mounted in their original order. A changed schema
 // or missing field marker falls back to the native form, including new fields.
@@ -9,6 +12,21 @@ const productSections = [
   ['packaging', '包裝規格', ['packs', 'specification_zh', 'specification_en']]
 ]
 const overrides = ['seo_title_zh', 'seo_description_zh', 'seo_title_en', 'seo_description_en']
+
+// Kumo owns the tab strip. The existing EmDash form stays mounted as a
+// shared panel, including during validation and translation jumps.
+function SectionTabs({nav, label, value, tabs, onValueChange}) {
+  useLayoutEffect(() => {
+    const list = nav.querySelector('[role=tablist]')
+    list.setAttribute('aria-label', label)
+    if (list.scrollWidth <= list.clientWidth) return
+    // A field jump does not focus the tab. Reveal it without scrolling the canvas.
+    const tab = list.querySelector('[aria-selected=true]')?.getBoundingClientRect()
+    const bounds = list.getBoundingClientRect()
+    if (tab) list.scrollLeft += tab.left < bounds.left ? tab.left - bounds.left : Math.max(0, tab.right - bounds.right)
+  }, [nav, label, value])
+  return h(Tabs, {variant:'underline', activateOnFocus:true, tabs, value, onValueChange})
+}
 
 export function mountSections(fields, previous, sections = productSections, owner) {
   const product = sections === productSections
@@ -35,23 +53,18 @@ export function mountSections(fields, previous, sections = productSections, owne
   }
 
   const nav = document.createElement('div')
-  nav.role = 'tablist'
-  nav.setAttribute('aria-label', sections === productSections ? '商品編輯分區' : '網站內容編輯分區')
   nav.dataset.clSections = ''
   const panelId = 'cl-product-fields'
-  const tabs = groups.filter(([key])=>key!==null)
-  const buttons = tabs.map(([key, title]) => {
-    const button = document.createElement('button')
-    button.type = 'button'
-    button.role = 'tab'
-    button.id = 'cl-tab-' + key
-    button.setAttribute('aria-controls', panelId)
-    button.dataset.clSection = key
-    button.textContent = title
-    button.onclick = () => select(key, true)
-    nav.append(button)
-    return button
-  })
+  const root = createRoot(nav)
+  const label = product ? '商品編輯分區' : '網站內容編輯分區'
+  const tabs = groups.filter(([key]) => key !== null).map(([key, title]) => ({
+    value: key,
+    label: title,
+    render: props => h('button', {...props, type:'button', id:'cl-tab-' + key,
+      'aria-controls':panelId, 'data-cl-section':key})
+  }))
+  let selected
+  const onValueChange = key => select(key, true)
 
   // Do not move React-owned inputs. Insert one disclosure before the first
   // override and show the original controls only on the basic tab.
@@ -77,14 +90,13 @@ export function mountSections(fields, previous, sections = productSections, owne
     }
   }
   const page = ['products','homepages','site_pages','news'].includes(owner?.collection)
-    ? mountPage(owner,fields,nav,()=>select(nav.querySelector('[aria-selected=true]').dataset.clSection)) : null
+    ? mountPage(owner,fields,nav,()=>select(selected)) : null
   function select(key, scroll = false) {
     fields.setAttribute('aria-labelledby', 'cl-tab-' + key)
-    buttons.forEach(button => {
-      const selected = button.dataset.clSection === key
-      button.tabIndex = selected ? 0 : -1
-      button.setAttribute('aria-selected', String(selected))
-    })
+    if (selected !== key) {
+      selected = key
+      root.render(h(SectionTabs, {nav, label, value:key, tabs, onValueChange}))
+    }
     if (advanced) advanced.hidden = key !== 'basic'
     const expanded = toggle?.getAttribute('aria-expanded') === 'true'
     rows.forEach((row, i) => {
@@ -92,24 +104,7 @@ export function mountSections(fields, previous, sections = productSections, owne
       row.toggleAttribute('data-cl-hidden', hidden)
     })
     page?.sync(key)
-    // Validation and translation jumps also switch tabs. Scroll just the
-    // tab strip so focusing the target field keeps control of the canvas.
-    if (nav.scrollWidth > nav.clientWidth) {
-      const tab=nav.querySelector('[aria-selected=true]').getBoundingClientRect()
-      const bounds=nav.getBoundingClientRect()
-      const delta=tab.left<bounds.left ? tab.left-bounds.left : Math.max(0,tab.right-bounds.right)
-      if (delta) nav.scrollLeft+=delta
-    }
     if (scroll) fields.closest('[data-emdash-editor-canvas]')?.scrollTo(0, 0)
-  }
-  nav.onkeydown = event => {
-    const current = buttons.indexOf(event.target)
-    const next = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: -1 }[event.key]
-    if (next === undefined) return
-    event.preventDefault()
-    const tab = buttons.at(next % buttons.length)
-    tab.focus()
-    tab.click()
   }
   const reveal = event => {
     const row = event.target.closest('[data-editorial-field]')
@@ -137,11 +132,11 @@ export function mountSections(fields, previous, sections = productSections, owne
   page?.reveal(new URLSearchParams(location.search).get('field')||'')
   const requested = new URLSearchParams(location.search).get('field')?.split('.')[0]
   if (product && overrides.includes(requested)) toggle.setAttribute('aria-expanded','true')
-  select(index.get(requested) || (tabs.some(([k])=>k===previous) ? previous : 'basic'))
+  select(index.get(requested) || (tabs.some(tab=>tab.value===previous) ? previous : 'basic'))
 
   return {
     page,
-    selected: () => nav.querySelector('[aria-selected="true"]')?.dataset.clSection,
+    selected: () => selected,
     matches: current => current === fields && nav.parentElement === fields.parentElement &&
       rows.length + (advanced ? 1 : 0) === fields.childElementCount && (!advanced || advanced.parentElement === fields) &&
       rows.every((row, i) => row.parentElement === fields && row.dataset.editorialField === names[i]),
@@ -149,6 +144,7 @@ export function mountSections(fields, previous, sections = productSections, owne
       page?.dispose()
       heading?.remove()
       advanced?.remove()
+      root.unmount()
       nav.remove()
       fields.removeEventListener('invalid', reveal, true)
       fields.removeEventListener('cl-reveal-field', reveal)
